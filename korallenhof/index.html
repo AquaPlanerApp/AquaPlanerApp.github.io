@@ -141,6 +141,47 @@ textarea.bk{width:100%;min-height:110px;border-radius:14px;border:2px solid var(
 .mani{display:flex;justify-content:center;gap:4px;margin:-6px 0 6px}.mani img{width:54px;height:54px;animation:float 2.5s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
 .nav{max-width:680px;margin:0 auto}
 .garden.empty{height:104px}.garden.empty .gempty{inset:40px 0 0;font-size:13px}.garden.empty .gk{height:40px!important}
+/* ===== Iso-Welt ===== */
+.view.wmode{padding:0;overflow:hidden;touch-action:none;cursor:grab}.view.wmode.dragging{cursor:grabbing}
+.world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}.world .ground{position:absolute;left:0;top:0;pointer-events:none}
+.world>*{position:absolute}
+.world .bed{display:block;aspect-ratio:auto;background:none!important;box-shadow:none!important;border-radius:0;border:0;padding:0;overflow:visible}
+.world .bed .tile{position:absolute;left:0;bottom:0;pointer-events:none}.world .bed.ripe .tile{filter:drop-shadow(0 0 12px #ffd23c) drop-shadow(0 0 4px #fff)}
+.world .bed .pl{position:absolute;left:50%;bottom:36px;width:80px;height:80px;margin:0 0 0 -40px;object-fit:contain;transform-origin:50% 95%}
+.world .bed.ripe .pl{width:92px;height:92px;margin-left:-46px}
+.world .bed .cb{top:auto;bottom:66px;left:auto;right:8px;width:30px;height:30px}
+.world .bed .bt{bottom:10px;left:50%;right:auto;transform:translateX(-50%);background:rgba(6,38,58,.75);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}.world .bed .bt:empty{display:none}
+.world .bed .gl{inset:auto;left:20%;right:20%;bottom:20px;height:30px;border-radius:50%}
+.wbuy{border:0;background:none;padding:0}.wbuy .tile{position:absolute;left:0;bottom:0}.wlab{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;color:#fff;font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.35);white-space:nowrap}.wlab small{display:flex;gap:3px;align-items:center;background:rgba(6,38,58,.7);border-radius:99px;padding:1px 8px}.wlab img{width:16px}
+.wpen .pensvg,.wsite .bsvg,.wbld .bsvg,.wboard .bsvg,.wdock .bsvg{position:absolute;left:0;bottom:0;pointer-events:none}
+.wpen .ani{position:absolute;width:68px;height:80px;background:none!important;box-shadow:none!important;padding:0;border:0;display:block}
+.wpen .ani .aimg{position:absolute;left:4px;bottom:0;width:60px;height:60px;animation:wander 7s ease-in-out infinite;filter:drop-shadow(0 6px 3px rgba(0,30,60,.25))}
+@keyframes wander{0%,100%{transform:translate(0,0) scaleX(1)}25%{transform:translate(14px,6px) scaleX(1)}30%{transform:translate(14px,6px) scaleX(-1)}60%{transform:translate(-12px,-4px) scaleX(-1)}65%{transform:translate(-12px,-4px) scaleX(1)}}
+.wpen .ani .ast{position:absolute;left:50%;top:-26px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;min-width:34px;height:30px;padding:0 6px;border-radius:12px;background:#fff;box-shadow:0 3px 6px rgba(0,0,0,.25);font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap}
+.wpen .ani .ast::after{content:"";position:absolute;bottom:-6px;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.wpen .ani .ast img{width:22px;height:22px}.wpen .ani.eat .ast{background:rgba(255,255,255,.8)}.wpen .ani.ready .ast{background:#ffe27a;animation:ripe 1s infinite}.wpen .ani.hungry .ast{background:#ffe8d8}
+.wsign{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:14px;background:#fffaf0;box-shadow:0 4px 0 rgba(0,40,70,.25);white-space:nowrap;font-size:13px}.wsign img{width:26px;height:26px}.wsign .lock{padding:3px 8px}
+.wsign.pen{flex-direction:column;gap:2px;padding:4px 8px}.wsign .row{display:flex;gap:6px}
+.rb{position:relative;width:42px;height:42px;border:0;border-radius:12px;background:#e6f4fa;box-shadow:0 3px 0 #9ac4d4;display:flex;align-items:center;justify-content:center;padding:0}.rb img{width:30px;height:30px}.rb i{position:absolute;right:-4px;top:-6px;font-style:normal;font-size:10px;font-weight:800;background:#06263a;color:#fff;border-radius:99px;padding:0 5px}.rb.gold{background:linear-gradient(180deg,#ffe27a,#ffb020);box-shadow:0 3px 0 #b07a10}.rb.plus{flex-direction:column;font-weight:800;font-size:18px;line-height:1;width:auto;padding:0 8px}.rb.plus small{font-size:10px}
+.wbld,.wboard,.wdock{border:0;background:none;padding:0}.wbld .bico{position:absolute;left:50%;top:110px;width:44px;height:44px;margin-left:-22px;padding:4px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.08),0 3px 6px rgba(0,0,0,.25)}
+.wname{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);padding:2px 10px;border-radius:99px;background:rgba(6,38,58,.72);color:#fff;font-size:13px;font-weight:800;white-space:nowrap}
+.bub{position:absolute;left:50%;top:30px;transform:translateX(-50%);display:flex;align-items:center;gap:3px;padding:4px 10px 4px 5px;border-radius:16px;background:#fff;box-shadow:0 4px 8px rgba(0,0,0,.3);font-weight:800;font-size:14px;white-space:nowrap}.bub img{width:34px;height:34px}
+.bub::after{content:"";position:absolute;bottom:-7px;left:50%;margin-left:-7px;border:7px solid transparent;border-top-color:inherit;border-top-color:#fff;border-bottom:0}
+.bub.rdy{background:#ffe27a;animation:bubj 1s ease-in-out infinite}.bub.rdy::after{border-top-color:#ffe27a}@keyframes bubj{50%{transform:translate(-50%,-8px)}}.bub.idle{padding:4px 12px;opacity:.85;font-size:20px;color:#3ac06a}.bub:empty{display:none}
+.wbld:active .bsvg,.wboard:active .board{filter:brightness(1.1)}
+.board{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);width:170px;padding:8px;border-radius:12px;background:linear-gradient(#b8844a,#8a5a2a);box-shadow:0 6px 0 #5a3a1a,0 10px 14px rgba(0,0,0,.25);color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px}.board b{font-size:16px;text-shadow:0 2px 0 rgba(0,0,0,.3)}.bfish{display:flex;gap:2px;background:#fff8ec;border-radius:8px;padding:4px;min-height:36px}.bfish img{width:48px;height:30px;object-fit:contain}
+.board::before,.board::after{content:"";position:absolute;bottom:-46px;width:8px;height:46px;background:#6a4420;z-index:-1}.board::before{left:22px}.board::after{right:22px}
+.wbadge{top:auto;bottom:150px;right:auto;left:72%;min-width:28px;height:28px;font-size:15px;animation:ripe 1s infinite}
+.wdock .wsub{position:absolute;left:50%;top:40px;width:130px;margin-left:-40px;animation:float 3s ease-in-out infinite}.wdock .wsub.away{opacity:.25}
+.wdeco{pointer-events:none}.wdeco img{position:absolute;left:50%;bottom:24px;width:96px;margin-left:-48px;filter:drop-shadow(0 6px 3px rgba(0,30,60,.25))}.wdeco img.shine{filter:drop-shadow(0 0 12px #fff6a0)}
+.wkelp{pointer-events:none}.wkelp img{position:absolute;left:50%;bottom:20px;width:120px;margin-left:-60px;transform-origin:50% 100%;animation:sway 4s ease-in-out infinite;opacity:.9}
+.wtools{position:absolute;left:max(10px,env(safe-area-inset-left,0px));top:calc(56px + env(safe-area-inset-top,0px));z-index:15;display:flex;gap:6px}
+.wzoom{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:calc(56px + env(safe-area-inset-top,0px));z-index:15;display:flex;flex-direction:column;gap:6px}.wzoom button{width:40px;height:40px;border:0;border-radius:12px;background:rgba(255,255,255,.92);box-shadow:0 3px 0 rgba(0,40,70,.3);font-size:22px;font-weight:800;color:var(--ink)}
+.sheet .mach.wq{display:flex;flex-direction:column;gap:10px;border-top:5px solid var(--mc);padding-top:8px}
+.world .bed.coachme{box-shadow:none!important;animation:none!important}.world .bed.coachme .tile{filter:drop-shadow(0 0 10px #3ac06a) drop-shadow(0 0 4px #fff)}.world .bed.coachme::after{content:"👇";position:absolute;left:50%;bottom:70px;font-size:34px;margin-left:-17px;animation:bubj 1s infinite}
+.world .bed,.world .wbld,.world .wboard,.world .wdock,.world .wbuy,.world .wpen,.world .wsite{pointer-events:none}
+.world .bed .tile polygon,.world .bed .pl,.world .wbld .bsvg polygon,.world .wbld .bico,.world .wbld .bub,.world .wbld .wname,.world .wboard .board,.world .wboard .bsvg polygon,.world .wdock .bsvg polygon,.world .wdock .wsub,.world .wbuy .tile polygon,.world .wbuy .wlab,.world .wpen .ani,.world .wsign{pointer-events:auto}
+.world .bsvg,.world .tile,.world .pensvg{pointer-events:none}
 </style>
 
 </head>
@@ -537,6 +578,120 @@ view.addEventListener("pointerdown",e=>{const b=e.target.closest(".bed");if(!b)r
 addEventListener("pointermove",e=>{if(!sw)return;hv(document.elementFromPoint(e.clientX,e.clientY))},{passive:true});
 {const ob=ACT.bed;ACT.bed=(d,el)=>{if(window.SWT&&performance.now()-window.SWT<500)return;ob(d,el)}}
 const up=()=>{if(!sw)return;sw=false;if(n){save();setTimeout(render,120)}};addEventListener("pointerup",up);addEventListener("pointercancel",up)}
+
+
+/* ================= Iso-Welt (Hay-Day-Perspektive) ================= */
+const TW=128,TH=64,GW=26,OX=GW*TW/2,OY=120,WWID=GW*TW,WHEI=GW*TH+260;
+const WV={x:null,y:null,z:.7};
+function ipos(gx,gy,w,d,H){const cx=OX+((gx+w/2)-(gy+d/2))*TW/2,cy=OY+((gx+w/2)+(gy+d/2))*TH/2,W=(w+d)*TW/2;return{l:Math.round(cx-W/2),t:Math.round(cy+(w+d)*TH/4-H),W,H,z:Math.round((gx+w+gy+d)*10),cx,cy}}
+const pst=p=>`left:${p.l}px;top:${p.t}px;width:${p.W}px;height:${p.H}px;z-index:${p.z}`;
+/* Punkt im Fußabdruck (u,v in Kacheln) -> lokale Pixel im Element */
+function loc(w,d,H,u,v){return[(u-v)*TW/2+d*TW/2,H-(w+d)*TH/2+(u+v)*TH/2]}
+function dia(w,d,H,lift=0){const P=[[0,0],[w,0],[w,d],[0,d]].map(([u,v])=>{const[x,y]=loc(w,d,H,u,v);return x+","+(y-lift)});return P.join(" ")}
+const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=c=>Math.max(0,Math.min(255,Math.round(f>1?c+(255-c)*(f-1):c*f)));return"#"+[m(r),m(g),m(b)].map(c=>c.toString(16).padStart(2,"0")).join("")};
+/* Layout */
+const L={bed:i=>[9+(i%6),11+Math.floor(i/6)],
+pen:{muschel:[2,5],seekuh:[2,9],seestern:[2,13],qualle:[2,17],krake:[6,20]},
+mach:{muehle:[9,3],baeckerei:[12,3],molkerei:[15,3],schmiede:[18,5],saftbar:[19,8],konditor:[19,11],labor:[19,14],atelier:[19,17]},
+haus:[5,3],board:[12,17],dock:[15,20],
+deco:{muschelD:[7,9],anker:[16,9],steine:[8,16],amphore:[17,15],truhe:[6,14],laterne:[16,13],nixe:[11,8],wrack:[21,2],bogen:[13,8],thron:[3,2],schloss:[22,20],dreizack:[8,7],krakenD:[1,21]}};
+/* ---------- Grafiken ---------- */
+function tileSVG(w,d,H,top,side,lift){const[lx,ly]=loc(w,d,H,0,d),[bx,by]=loc(w,d,H,w,d),[rx,ry]=loc(w,d,H,w,0);
+return `<polygon points="${lx},${ly-lift} ${bx},${by-lift} ${bx},${by} ${lx},${ly}" fill="${shade(side,.85)}"/><polygon points="${bx},${by-lift} ${rx},${ry-lift} ${rx},${ry} ${bx},${by}" fill="${shade(side,.65)}"/><polygon points="${dia(w,d,H,lift)}" fill="${top}"/>`}
+function groundSVG(){const W=WWID,H=WHEI;const c=(gx,gy)=>[OX+(gx-gy)*TW/2,OY+(gx+gy)*TH/2];const P=[[0,0],[GW,0],[GW,GW],[0,GW]].map(([a,b])=>c(a,b).join(",")).join(" ");
+let lines="";for(let i=1;i<GW;i++){const[a1,b1]=c(i,0),[a2,b2]=c(i,GW),[a3,b3]=c(0,i),[a4,b4]=c(GW,i);lines+=`M${a1} ${b1}L${a2} ${b2}M${a3} ${b3}L${a4} ${b4}`}
+const[px,py]=c(9,11),[qx,qy]=c(15,11),[sx,sy]=c(15,15),[tx,ty]=c(9,15);
+let spots="";for(let i=0;i<70;i++){const gx=(i*7.31)%GW,gy=(i*11.7)%GW;const[x,y]=c(gx,gy);spots+=`<ellipse cx="${x}" cy="${y}" rx="${10+(i%5)*6}" ry="${5+(i%5)*3}" fill="#e8cc90" opacity=".5"/>`}
+const[e1x,e1y]=c(0,GW),[e2x,e2y]=c(GW,GW),[e3x,e3y]=c(GW,0);
+return `<svg class="ground" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><radialGradient id="gsd" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#fff0c8"/><stop offset="1" stop-color="#ecd29a"/></radialGradient></defs>
+<polygon points="${P}" transform="translate(0 26)" fill="#b8955a"/><polygon points="${e1x},${e1y} ${e2x},${e2y} ${e2x},${e2y+26} ${e1x},${e1y+26}" fill="#c8a468"/><polygon points="${e2x},${e2y} ${e3x},${e3y} ${e3x},${e3y+26} ${e2x},${e2y+26}" fill="#a88448"/>
+<polygon points="${P}" fill="url(#gsd)"/>${spots}<path d="${lines}" stroke="#c8a868" stroke-width="1" opacity=".22"/>
+<polygon points="${px},${py-10} ${qx+10},${qy} ${sx},${sy+10} ${tx-10},${ty}" fill="#d8b47a" opacity=".55"/>${meadows(c)}${pathSVG(c)}</svg>`}
+function meadows(c){return [[4,10,3.5],[3,17,3],[20,20,3],[22,9,2.6],[9,21,2.4],[14,7,2],[2,3,2.5]].map(([gx,gy,r],i)=>{const[x,y]=c(gx,gy);return `<ellipse cx="${x}" cy="${y}" rx="${r*TW*.55}" ry="${r*TH*.55}" fill="#7ac89a" opacity=".55"/><ellipse cx="${x+10}" cy="${y-4}" rx="${r*TW*.35}" ry="${r*TH*.35}" fill="#5ab880" opacity=".5"/>`}).join("")}
+function pathSVG(c){const pts=[[13,15.2],[13,17],[14,19.5],[16.5,20.5]];const d=pts.map(([a,b],i)=>{const[x,y]=c(a,b);return(i?"L":"M")+x+" "+y}).join("");const[a1,b1]=c(12,5);const[a2,b2]=c(12,10.6);return `<path d="${d}" stroke="#e8d2a0" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="#f4e2b8" stroke-width="30" stroke-linecap="round" stroke-dasharray="2 26" fill="none"/><path d="M${a1} ${b1}L${a2} ${b2}" stroke="#e8d2a0" stroke-width="44" stroke-linecap="round" fill="none"/>`}
+function bedSVG(){const H=96;const q=(u,v,l)=>{const[x,y]=loc(1,1,H,u,v);return[x,y-l]};const i=.08,j=.92;
+const fr=[q(i,i,10),q(j,i,10),q(j,j,10),q(i,j,10)],so=[q(.18,.18,12),q(.82,.18,12),q(.82,.82,12),q(.18,.82,12)];const pt=a=>a.map(p=>p.join(",")).join(" ");
+const[lx,ly]=q(i,j,0),[bx,by]=q(j,j,0),[rx,ry]=q(j,i,0);
+return `<svg class="tile" viewBox="0 0 ${TW} ${H}" width="${TW}" height="${H}"><polygon points="${lx},${ly-10} ${bx},${by-10} ${bx},${by} ${lx},${ly}" fill="#9a6a34"/><polygon points="${bx},${by-10} ${rx},${ry-10} ${rx},${ry} ${bx},${by}" fill="#7a4e22"/><polygon points="${pt(fr)}" fill="#c8944e"/><polygon points="${pt(so)}" fill="#7a4e26"/>${[.32,.5,.68].map(u=>{const[a,b]=q(u,.22,12),[c2,e]=q(u,.78,12);return`<path d="M${a} ${b}L${c2} ${e}" stroke="#5a3616" stroke-width="3.5" stroke-linecap="round" opacity=".55"/>`}).join("")}<path d="M${fr[3].join(" ")}L${fr[0].join(" ")}L${fr[1].join(" ")}" stroke="#e8b878" stroke-width="2" fill="none"/></svg>`}
+function penSVG(col){const w=3,d=3,H=230;const posts=[];const edge=(u0,v0,u1,v1)=>{for(let k=0;k<=6;k++){const u=u0+(u1-u0)*k/6,v=v0+(v1-v0)*k/6;const[x,y]=loc(w,d,H,u,v);posts.push([x,y])}};
+const rail=(u0,v0,u1,v1,back)=>{const[a,b]=loc(w,d,H,u0,v0),[c,e]=loc(w,d,H,u1,v1);return `<path d="M${a} ${b-22}L${c} ${e-22}M${a} ${b-10}L${c} ${e-10}" stroke="#ff8aa8" stroke-width="5" stroke-linecap="round" opacity="${back?.7:1}"/>`};
+const back=rail(0,0,3,0,1)+rail(0,0,0,3,1);edge(0,0,3,0);edge(0,0,0,3);const bp=posts.splice(0);edge(0,3,3,3);edge(3,0,3,3);const fp=posts;
+const post=([x,y])=>`<rect x="${x-4}" y="${y-30}" width="8" height="32" rx="4" fill="#ff6b8a"/><circle cx="${x}" cy="${y-30}" r="5" fill="#ffc0d0"/>`;
+let tufts="";for(let i=0;i<14;i++){const[x,y]=loc(w,d,H,.3+(i*.37)%2.4,.3+(i*.61)%2.4);tufts+=`<path d="M${x-6} ${y}q2-12 6-14q-1 8 0 14q3-10 8-12q-3 8-2 12Z" fill="${shade(col,.75)}" opacity=".8"/>`}
+return `<svg class="pensvg" viewBox="0 0 ${3*TW} ${H}" width="${3*TW}" height="${H}">${tileSVG(w,d,H,col,"#b8955a",6)}${tufts}${back}${bp.map(post).join("")}<g class="frontf">${rail(0,3,3,3)+rail(3,0,3,3)}${fp.map(post).join("")}</g></svg>`}
+function bldSVG(c,kind){const w=2,d=2,H=280,m=.22,wh=kind=="haus"?100:84,rh=kind=="haus"?70:58;
+const P=(u,v,z=0)=>{const[x,y]=loc(w,d,H,u,v);return[x,y-z]};const pt=a=>a.map(p=>p.join(",")).join(" ");
+const a=P(m,m),b=P(w-m,m),cc=P(w-m,d-m),dd=P(m,d-m);const up=(p,z)=>[p[0],p[1]-z];
+const left=[dd,cc,up(cc,wh),up(dd,wh)],right=[cc,b,up(b,wh),up(cc,wh)];
+const o=.12,ra=P(m-o,m-o,wh),rb=P(w-m+o,m-o,wh),rc=P(w-m+o,d-m+o,wh),rd=P(m-o,d-m+o,wh),ap=P(w/2,d/2,wh+rh);
+const roof=shade(c,1),wall=kind=="haus"?"#fff4e0":"#fdf6ea";
+const [dx,dy]=P(.62,d-m),[wx,wy]=P(w-m,.95);
+return `<svg class="bsvg" viewBox="0 0 ${4*TW/2} ${H}" width="${2*TW}" height="${H}">${tileSVG(w,d,H,"#d8c4a0","#a88a5a",6)}
+<ellipse cx="${(cc[0])}" cy="${cc[1]+2}" rx="${TW*.7}" ry="${TH*.35}" fill="#000" opacity=".12"/>
+<polygon points="${pt(left)}" fill="${wall}" stroke="${shade(c,.55)}" stroke-width="2"/><polygon points="${pt(right)}" fill="${shade("#fdf6ea",.82)}" stroke="${shade(c,.55)}" stroke-width="2"/>
+<path d="M${dd[0]} ${dd[1]-wh*.5}L${cc[0]} ${cc[1]-wh*.5}" stroke="${shade(c,.8)}" stroke-width="3" opacity=".35"/>
+<polygon points="${dx-14},${dy-4} ${dx+14},${dy+10} ${dx+14},${dy-38} ${dx-14},${dy-52}" fill="${shade(c,.55)}"/><circle cx="${dx+8}" cy="${dy-16}" r="2.5" fill="#ffd23c"/>
+<polygon points="${wx-16},${wy-40} ${wx+12},${wy-54} ${wx+12},${wy-30} ${wx-16},${wy-16}" fill="#9ae4ff" stroke="${shade(c,.55)}" stroke-width="3"/>
+<polygon points="${pt([ra,rb,ap])}" fill="${shade(roof,.75)}"/><polygon points="${pt([ra,rd,ap])}" fill="${shade(roof,.85)}"/>
+<polygon points="${pt([rd,rc,ap])}" fill="${roof}" stroke="${shade(c,.55)}" stroke-width="2" stroke-linejoin="round"/><polygon points="${pt([rc,rb,ap])}" fill="${shade(roof,.7)}" stroke="${shade(c,.55)}" stroke-width="2" stroke-linejoin="round"/>
+${[.25,.5,.75].map(f=>{const x1=rd[0]+(rc[0]-rd[0])*f,y1=rd[1]+(rc[1]-rd[1])*f;return`<path d="M${x1} ${y1}L${ap[0]+(x1-ap[0])*.15} ${ap[1]+(y1-ap[1])*.15}" stroke="#fff" stroke-width="2" opacity=".25"/>`}).join("")}
+${kind=="haus"?`<rect x="${ap[0]+18}" y="${ap[1]+14}" width="14" height="30" fill="${shade(c,.5)}"/>`:""}</svg>`}
+function siteSVG(w,d,H){const s=[[.3,.3],[w-.3,.3],[w-.3,d-.3],[.3,d-.3]].map(([u,v])=>{const[x,y]=loc(w,d,H,u,v);return`<rect x="${x-3}" y="${y-26}" width="6" height="28" fill="#c8843a"/><path d="M${x-3} ${y-24}l6 6" stroke="#fff" stroke-width="2"/>`}).join("");return `<svg class="bsvg" viewBox="0 0 ${(w+d)*TW/2} ${H}" width="${(w+d)*TW/2}" height="${H}">${tileSVG(w,d,H,"#e6d2a8","#b8955a",4)}<polygon points="${dia(w,d,H,4)}" fill="none" stroke="#c8a060" stroke-width="3" stroke-dasharray="10 8"/>${s}</svg>`}
+/* ---------- Welt-HTML ---------- */
+function worldHTML(){let h=`<div class="wtools"><button class="btn sm" data-act="harvAll" id="harvB">Alle ernten</button><button class="btn sm alt" data-act="plantAll">Alle bepflanzen</button></div><div class="wzoom"><button data-act="wz" data-z="1.2">+</button><button data-act="wz" data-z=".83">−</button></div>`;
+h+=`<div class="world" id="world" style="width:${WWID}px;height:${WHEI}px">${groundSVG()}`;
+/* Beete */
+SV.beds.forEach((b,i)=>{const[gx,gy]=L.bed(i),p=ipos(gx,gy,1,1,150);h+=`<button class="bed" data-act="bed" data-i="${i}" id="bed${i}" style="${pst(p)}">${bedSVG()}${b.c?`<img class="pl" alt=""><img class="cb" src="${icon(b.c)}" alt="">`:""}<span class="bt"></span>${b.gold?`<span class="gl"></span>`:""}</button>`});
+if(SV.beds.length<24){const i=SV.beds.length,[gx,gy]=L.bed(i),p=ipos(gx,gy,1,1,150),bc=Math.round(80*Math.pow(1.45,SV.beds.length-6));h+=`<button class="wbuy" data-act="buyBed" style="${pst(p)}"><svg class="tile" viewBox="0 0 ${TW} 96" width="${TW}" height="96"><polygon points="${dia(1,1,96,0)}" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="3" stroke-dasharray="8 6"/></svg><span class="wlab"><b>+ Beet</b><small><img src="${icon("muenze")}">${fk(bc)}</small></span></button>`}
+/* Gehege */
+ANIMALS.forEach(a=>{const[gx,gy]=L.pen[a.id],p=ipos(gx,gy,3,3,230),pn=SV.pens[a.id];
+if(!pn){h+=`<div class="wsite" style="${pst(p)}">${siteSVG(3,3,230)}<div class="wsign"><img src="${icon(a.id)}"><b>${a.n}</b>${SV.lvl<a.lvl?`<span class="lock">🔒 Level ${a.lvl}</span>`:`<button class="btn xs gold" data-act="buyPen" data-id="${a.id}" ${SV.coins<a.cost?"disabled":""}><img src="${icon("muenze")}">${fk(a.cost)}</button>`}</div></div>`;return}
+const col={muschel:"#8ad8a8",seekuh:"#9ad8c8",seestern:"#c8e0a0",qualle:"#a8c8f0",krake:"#c8b0e8"}[a.id];
+h+=`<div class="wpen" id="pen_${a.id}" style="${pst(p)}">${penSVG(col)}${pn.an.map((x,j)=>{const u=.7+((j*1.37)%1.7),v=.6+((j*.83+.4)%1.8);const[lx,ly]=loc(3,3,230,u,v);return `<button class="ani" data-act="ani" data-id="${a.id}" data-j="${j}" id="an_${a.id}_${j}" style="left:${lx-34}px;top:${ly-70}px;z-index:${Math.round((u+v)*10)}"><img src="${icon(a.id)}" class="aimg" style="animation-delay:-${j*1.3}s"><span class="ast"></span></button>`}).join("")}
+<div class="wsign pen"><b>${a.n}</b><span class="row"><button class="rb" data-act="feedAll" data-id="${a.id}" title="Alle füttern"><img src="${icon(a.eat)}"><i>${have(a.eat)}</i></button><button class="rb gold" data-act="collAll" data-id="${a.id}" title="Einsammeln"><img src="${icon(a.gives)}"></button>${pn.an.length<6?`<button class="rb plus" data-act="buyAni" data-id="${a.id}">+<small>${fk(Math.round(a.cost*(0.6+0.4*pn.an.length)))}</small></button>`:""}</span></div></div>`});
+/* Werkstätten */
+MACH.forEach(m=>{const[gx,gy]=L.mach[m.id],s=SV.mach[m.id];
+if(!s){const p=ipos(gx,gy,2,2,200);h+=`<div class="wsite" style="${pst(p)}">${siteSVG(2,2,200)}<div class="wsign"><img src="${icon(m.rec[0].out)}"><b>${m.n}</b>${SV.lvl<m.lvl?`<span class="lock">🔒 Level ${m.lvl}</span>`:`<button class="btn xs gold" data-act="buyMach" data-id="${m.id}" ${SV.coins<m.cost?"disabled":""}><img src="${icon("muenze")}">${fk(m.cost)}</button>`}</div></div>`;return}
+const p=ipos(gx,gy,2,2,280);h+=`<button class="wbld" data-act="wm" data-id="${m.id}" id="wb_${m.id}" style="${pst(p)}">${bldSVG(m.c,"m")}<img class="bico" src="${icon(m.rec[0].out)}"><span class="wname">${m.n}</span><span class="bub" id="bub_${m.id}"></span></button>`});
+/* Haus, Auftragstafel, U-Boot-Steg */
+{const p=ipos(...L.haus,2,2,280);h+=`<button class="wbld haus" data-act="tab" data-t="mehr" style="${pst(p)}">${bldSVG("#ff6b8a","haus")}<span class="wname">Korallenhaus</span></button>`}
+{const p=ipos(...L.board,2,2,220);const rdy=SV.orders.filter(o=>!o.wait&&canDo(o)).length;h+=`<button class="wboard" data-act="tab" data-t="auftrag" style="${pst(p)}"><svg class="bsvg" viewBox="0 0 ${2*TW} 220" width="${2*TW}" height="220">${tileSVG(2,2,220,"#d8c4a0","#a88a5a",6)}</svg><span class="board"><b>Aufträge</b><span class="bfish">${SV.orders.filter(o=>!o.wait).slice(0,3).map(o=>`<img src="${fishURL(o.f)}">`).join("")}</span></span>${rdy?`<i class="badge wbadge">${rdy}</i>`:""}</button>`}
+if(SV.lvl>=7){const p=ipos(...L.dock,3,2,200);h+=`<button class="wdock" data-act="tab" data-t="auftrag" style="${pst(p)}"><svg class="bsvg" viewBox="0 0 ${5*TW/2} 200" width="${5*TW/2}" height="200">${tileSVG(3,2,200,"#b8844a","#8a5a2a",10)}</svg><img class="wsub ${SV.sub&&SV.sub.away?"away":""}" src="${typeof SUBSVG!="undefined"?svgURL(SUBSVG,120):icon("schatz")}"><span class="wname">U-Boot</span></button>`}
+/* Deko */
+DECO.forEach(d=>{if(!SV.deco[d.id])return;const[gx,gy]=L.deco[d.id],p=ipos(gx,gy,1,1,130);h+=`<div class="wdeco" style="${pst(p)}"><img src="${decoURL(d.id)}" class="${d.r>=4?"shine":""}"></div>`});
+/* Riff-Rand */
+[[-1.5,4],[-1.5,11],[-1.2,19],[4,-1.5],[11,-1.6],[20,-1.4],[GW+.3,6],[GW+.4,15],[8,GW+.3],[18,GW+.4]].forEach(([gx,gy],i)=>{const p=ipos(gx,gy,1,1,170);h+=`<div class="wkelp" style="${pst(p)}"><img src="${icon(["seetang","koralle","seegras","goldkoralle","algen"][i%5])}" style="animation-delay:-${i*.7}s"></div>`});
+return h+`</div>`}
+/* ---------- Kamera: ziehen & zoomen ---------- */
+function wApply(){const w=$("world");if(!w)return;const vw=view.clientWidth,vh=view.clientHeight;const z=WV.z;
+if(WV.x==null){const rows=Math.ceil((SV.beds.length+1)/6),c=ipos(11.5,11+rows/2-.5,1,1,0);WV.x=vw/2-c.cx*z;WV.y=vh*.52-c.cy*z}
+const minX=vw-WWID*z-120,maxX=120,minY=vh-WHEI*z-80,maxY=140;WV.x=Math.min(maxX,Math.max(minX,WV.x));WV.y=Math.min(maxY,Math.max(minY,WV.y));
+w.style.transform=`translate(${WV.x}px,${WV.y}px) scale(${z})`}
+function wZoom(f,cx,cy){const vr=view.getBoundingClientRect();cx=cx==null?vr.width/2:cx-vr.left;cy=cy==null?vr.height/2:cy-vr.top;const z0=WV.z,z1=Math.min(1.35,Math.max(.4,z0*f));WV.x=cx-(cx-WV.x)*z1/z0;WV.y=cy-(cy-WV.y)*z1/z0;WV.z=z1;wApply()}
+ACT.wz=d=>wZoom(+d.z);
+{const pts=new Map();let drag=null,moved=0,pinch=null;
+view.addEventListener("pointerdown",e=>{if(TAB!="hof"||e.target.closest(".wtools,.wzoom"))return;const b=e.target.closest(".bed");if(b){const bd=SV.beds[+b.dataset.i];if(bd&&bd.c&&bd.end<=now())return}
+pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size==1){drag={x:e.clientX,y:e.clientY,wx:WV.x,wy:WV.y};moved=0}else if(pts.size==2){const[a,c]=[...pts.values()];pinch={d:Math.hypot(a.x-c.x,a.y-c.y),z:WV.z};drag=null}});
+addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+if(pinch&&pts.size>=2){const[a,c]=[...pts.values()];const dd=Math.hypot(a.x-c.x,a.y-c.y);wZoom(pinch.z*dd/pinch.d/WV.z,(a.x+c.x)/2,(a.y+c.y)/2);moved=99;return}
+if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.hypot(dx,dy));if(moved>7){WV.x=drag.wx+dx;WV.y=drag.wy+dy;wApply();view.classList.add("dragging")}}},{passive:true});
+const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size){drag=null;view.classList.remove("dragging");if(moved>7)window.WDRAG=performance.now()}};
+addEventListener("pointerup",end);addEventListener("pointercancel",end);
+document.addEventListener("click",e=>{if(window.WDRAG&&performance.now()-window.WDRAG<250&&e.target.closest("#world")){e.stopPropagation();e.preventDefault();window.WDRAG=0}},true);
+view.addEventListener("wheel",e=>{if(TAB!="hof")return;e.preventDefault();wZoom(e.deltaY<0?1.1:.91,e.clientX,e.clientY)},{passive:false});}
+/* ---------- Werkstatt-Bedienung ---------- */
+function machCard(id){const m=MACH.find(x=>x.id==id),s=SV.mach[id];return `<div class="mach wq" style="--mc:${m.c}" data-mqs="${id}"><div class="mh"><div class="mico"><img src="${icon(m.rec[0].out)}"></div><b>${m.n}</b><span class="qs">${s.q.length}/${s.slots}</span></div><div class="mq">${[...Array(s.slots)].map((_,i)=>{const j=s.q[i];return j?`<button class="job" data-act="job" data-id="${id}" data-i="${i}"><img src="${icon(j.out)}"><span class="jt" data-jm="${id}" data-ji="${i}"></span><i class="jbar"></i></button>`:`<button class="job empty" data-act="mpick" data-id="${id}">+</button>`}).join("")}${s.slots<5?`<button class="job up" data-act="slotUp" data-id="${id}"><small>+Platz</small><small><img src="${icon("muenze")}">${fk(slotCost(s.slots))}</small></button>`:""}</div><p class="mu small">Tippe auf + und wähle ein Rezept. Fertige Waren tippst du einfach an.</p></div>`}
+function machQ(id){sheet(machCard(id));tick()}
+ACT.wm=(d,el)=>{const s=SV.mach[d.id];if(!s)return;procQueue(d.id);let n=0;while(s.q.length&&s.q[0].end&&s.q[0].end<=now()){const j=s.q[0];if(!addItem(j.out,j.qn)){toast("Lager voll!","Verkaufe Waren oder baue das Lager aus");SFX.no();break}fly(icon(j.out),el,"#navLager",Math.min(3,j.qn));addXP(j.xp,el);s.q.shift();procQueue(d.id);SV.stats.made++;Q("make");n++}
+if(n){SFX.done();save();render();return}machQ(d.id)};
+{const oS=ACT.mstart;ACT.mstart=(d,el)=>{oS(d,el);if(TAB=="hof"&&SV.mach[d.id])machQ(d.id)}}
+{const oR=render;render=function(){oR();if(TAB=="hof"){view.classList.add("wmode");wApply()}else view.classList.remove("wmode");const q=document.querySelector(".sheet [data-mqs]");if(q&&SV.mach[q.dataset.mqs]){q.outerHTML=machCard(q.dataset.mqs);tick()}}}
+{const oT=tick;tick=function(){oT();if(TAB!="hof")return;const t=now();MACH.forEach(m=>{const s=SV.mach[m.id],b=$("bub_"+m.id);if(!s||!b)return;const r=s.q.filter(j=>j.end&&j.end<=t),run=s.q.find(j=>j.end&&j.end>t);let k,html;
+if(r.length){k="rdy";html=`<img src="${icon(r[0].out)}"><b>${r.length>1?"×"+r.length:"✓"}</b>`}else if(run){k="run";html=`<img src="${icon(run.out)}"><b>${fmtT(run.end-t)}</b>`}else{k="idle";html=`<b>+</b>`}
+if(b.dataset.k!=k||k=="run"){b.className="bub "+k;b.innerHTML=html;b.dataset.k=k}});
+const hb=$("harvB");if(hb){const n=SV.beds.filter(b=>b.c&&b.end<=t).length;hb.innerHTML=n?`Ernten <i class="cnt">${n}</i>`:"Alle ernten";hb.classList.toggle("gold",n>0)}}}
+hofHTML=worldHTML;
+
 /* ---------- Start ---------- */
 menu();render();
 
