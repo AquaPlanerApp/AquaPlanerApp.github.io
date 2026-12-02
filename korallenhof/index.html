@@ -143,7 +143,7 @@ textarea.bk{width:100%;min-height:110px;border-radius:14px;border:2px solid var(
 .garden.empty{height:104px}.garden.empty .gempty{inset:40px 0 0;font-size:13px}.garden.empty .gk{height:40px!important}
 /* ===== Iso-Welt ===== */
 .view.wmode{padding:0;overflow:hidden;touch-action:none;cursor:grab}.view.wmode.dragging{cursor:grabbing}
-.world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}.world .ground{position:absolute;left:0;top:0;pointer-events:none}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}.view.moving .world{will-change:transform}.world .ground{position:absolute;left:0;top:0;pointer-events:none}
 .world>*{position:absolute}
 .world .bed{display:block;aspect-ratio:auto;background:none!important;box-shadow:none!important;border-radius:0;border:0;padding:0;overflow:visible}
 .world .bed .tile{position:absolute;left:0;bottom:0;pointer-events:none}.world .bed.ripe .tile{filter:drop-shadow(0 0 12px #ffd23c) drop-shadow(0 0 4px #fff)}
@@ -205,6 +205,11 @@ textarea.bk{width:100%;min-height:110px;border-radius:14px;border:2px solid var(
 .world .wbld .bsvg path,.world .wbld .bsvg ellipse,.world .wdock .bsvg path{pointer-events:auto}.world .wsite{z-index:auto}.world .wsite .wsign{z-index:6000}
 .pill.cap{height:38px;gap:1px;padding:2px 10px}.capr{display:flex;align-items:center;gap:5px;line-height:1}.capr .capt{font-size:11px;white-space:nowrap}.capt i{font-style:normal;font-weight:700;opacity:.65;margin-right:2px}.capr .capbar{width:26px;height:5px}
 .world .bed .bt{white-space:nowrap}
+.view.moving .world *{animation-play-state:paused!important}
+.view.far .wschool,.view.far .wvent,.view.far .bbl,.view.far .wjelly,.view.far .wrays{display:none}
+.view.far .world *{animation:none!important}.view.far .wlamp .lg{box-shadow:0 0 14px 4px rgba(154,244,255,.5)}.view.far .wbld .bico,.view.far .wsign .row{filter:none}
+.view.far .world .bed.ripe .tile,.view.far .wdeco img{filter:none}
+.wrays{mix-blend-mode:normal}
 </style>
 
 </head>
@@ -878,16 +883,17 @@ ACT.wHome=()=>wFocus(21,20);
 /* ---------- Kamera: ziehen & zoomen ---------- */
 function wApply(){const w=$("world");if(!w)return;const vw=view.clientWidth,vh=view.clientHeight;const z=WV.z;
 if(WV.x==null){const c=ipos(20.5,19.5,1,1,0);WV.x=vw/2-c.cx*z;WV.y=vh*.5-c.cy*z}
-const minX=vw-WWID*z+200,maxX=-200,minY=vh-WHEI*z+100,maxY=-60;WV.x=Math.min(maxX,Math.max(minX,WV.x));WV.y=Math.min(maxY,Math.max(minY,WV.y));
+const cl=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.min(hi,Math.max(lo,v));WV.x=cl(WV.x,vw-WWID*z+200,-200);WV.y=cl(WV.y,vh-WHEI*z+100,-60);view.classList.toggle("far",z<.55);
 w.style.transform=`translate(${WV.x}px,${WV.y}px) scale(${z})`}
-function wZoom(f,cx,cy){const vr=view.getBoundingClientRect();cx=cx==null?vr.width/2:cx-vr.left;cy=cy==null?vr.height/2:cy-vr.top;const z0=WV.z,z1=Math.min(1.35,Math.max(.32,z0*f));WV.x=cx-(cx-WV.x)*z1/z0;WV.y=cy-(cy-WV.y)*z1/z0;WV.z=z1;wApply()}
+let wMT=0;function wMove(){view.classList.add("moving");clearTimeout(wMT);wMT=setTimeout(()=>view.classList.remove("moving"),220)}
+function wZoom(f,cx,cy){wMove();const vr=view.getBoundingClientRect();cx=cx==null?vr.width/2:cx-vr.left;cy=cy==null?vr.height/2:cy-vr.top;const z0=WV.z,z1=Math.min(1.35,Math.max(.36,z0*f));WV.x=cx-(cx-WV.x)*z1/z0;WV.y=cy-(cy-WV.y)*z1/z0;WV.z=z1;wApply()}
 ACT.wz=d=>wZoom(+d.z);
 {const pts=new Map();let drag=null,moved=0,pinch=null;
 view.addEventListener("pointerdown",e=>{if(TAB!="hof"||e.target.closest(".wtools,.wzoom"))return;const b=e.target.closest(".bed");if(b){const bd=SV.beds[+b.dataset.i];if(bd&&bd.c&&bd.end<=now())return}
 pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size==1){drag={x:e.clientX,y:e.clientY,wx:WV.x,wy:WV.y};moved=0}else if(pts.size==2){const[a,c]=[...pts.values()];pinch={d:Math.hypot(a.x-c.x,a.y-c.y),z:WV.z};drag=null}});
 addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
 if(pinch&&pts.size>=2){const[a,c]=[...pts.values()];const dd=Math.hypot(a.x-c.x,a.y-c.y);wZoom(pinch.z*dd/pinch.d/WV.z,(a.x+c.x)/2,(a.y+c.y)/2);moved=99;return}
-if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.hypot(dx,dy));if(moved>7){WV.x=drag.wx+dx;WV.y=drag.wy+dy;wApply();view.classList.add("dragging")}}},{passive:true});
+if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.hypot(dx,dy));if(moved>7){WV.x=drag.wx+dx;WV.y=drag.wy+dy;wMove();wApply();view.classList.add("dragging")}}},{passive:true});
 const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size){drag=null;view.classList.remove("dragging");if(moved>7)window.WDRAG=performance.now()}};
 addEventListener("pointerup",end);addEventListener("pointercancel",end);
 document.addEventListener("click",e=>{if(window.WDRAG&&performance.now()-window.WDRAG<250&&e.target.closest("#world")){e.stopPropagation();e.preventDefault();window.WDRAG=0}},true);
