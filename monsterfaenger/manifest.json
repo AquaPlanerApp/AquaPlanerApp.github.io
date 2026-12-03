@@ -1,7 +1,8 @@
 {
+  "id": "./",
   "name": "Monsterfänger",
   "short_name": "Monsterfänger",
-  "description": "Angle dich vom Gartenteich bis in den Marianengraben und fang den Kraken.",
+  "description": "Angle dich vom Gartenteich bis in den Marianengraben, sammle 67 Fischarten, züchte Mutationen und fang den Kraken.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
