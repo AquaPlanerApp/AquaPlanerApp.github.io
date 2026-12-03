@@ -318,6 +318,27 @@ textarea.bk{width:100%;min-height:110px;border-radius:14px;border:2px solid var(
 .tarrow{position:absolute;z-index:75;width:44px;height:50px;font-size:44px;line-height:1;text-align:center;color:#ffd23c;-webkit-text-stroke:2px #8a5a00;text-shadow:0 4px 6px rgba(0,0,0,.4);pointer-events:none;animation:tarr .8s ease-in-out infinite}.tarrow.up{transform:rotate(180deg)}@keyframes tarr{50%{margin-top:-12px}}
 .tglow{outline:4px solid #ffd23c;outline-offset:3px;border-radius:14px}.world .tglow{outline:none;filter:drop-shadow(0 0 10px #ffe27a) drop-shadow(0 0 4px #fff)}
 .wsign.psign{position:absolute;transform:translate(-50%,0);bottom:auto}
+/* ===== Cartoon-Stil für Kids ===== */
+:root{--ink:#2a1838}
+.btn{border-radius:18px;box-shadow:0 0 0 3px #2a1838,0 5px 0 3px #2a1838;font-weight:900}.btn:active{transform:translateY(3px);box-shadow:0 0 0 3px #2a1838,0 2px 0 3px #2a1838}
+.btn.gold{background:linear-gradient(180deg,#fff27a,#ffb020);box-shadow:0 0 0 3px #2a1838,0 5px 0 3px #2a1838}.btn.alt{background:#fff;box-shadow:0 0 0 3px #2a1838,0 5px 0 3px #2a1838}
+.sheet{border:4px solid #2a1838;border-bottom:0;background:linear-gradient(180deg,#fffbe8,#fff1c8)}.sheet h3{font-size:24px;font-weight:900;color:#ff5a8a;-webkit-text-stroke:2px #2a1838;paint-order:stroke fill;letter-spacing:.02em}
+.card,.bcard,.seed,.rec,.ord,.ii,.mks,.chc,.dc{box-shadow:0 0 0 3px #2a1838,0 5px 0 3px #2a1838!important;border-radius:20px}
+.bcard.can{background:#f4ffe8}.btab{box-shadow:0 0 0 3px #2a1838,0 4px 0 3px #2a1838}.btab.on{background:linear-gradient(180deg,#fff27a,#ffb020)}
+.nav button{box-shadow:0 0 0 4px #2a1838,0 6px 0 4px #2a1838,0 12px 16px rgba(0,0,0,.3)!important}
+.closeP,.pmb{box-shadow:0 0 0 4px #2a1838,0 6px 0 4px #2a1838!important}
+.hud .pill b{-webkit-text-stroke:3px #2a1838}.hud .pill.cap{box-shadow:0 0 0 3px #2a1838,0 4px 0 3px #2a1838}
+.wname{background:#fff;color:#2a1838;border:3px solid #2a1838;font-weight:900}
+.tutor .tb{box-shadow:0 0 0 4px #2a1838,0 8px 0 4px #2a1838}.tutor .kiemi{width:110px;height:74px}.tutor p{font-size:16px}
+.bub{border:3px solid #2a1838}.wsign{border:3px solid #2a1838;box-shadow:0 4px 0 #2a1838}.board{border:3px solid #2a1838}
+.toast{background:#fff;color:#2a1838;border:4px solid #2a1838;box-shadow:0 6px 0 #2a1838}
+.loader{background:linear-gradient(180deg,#3ad8ff 0%,#1aa0e8 45%,#0a5aa8 100%)}
+.lt i{display:inline-block;font-style:normal;animation:lbounce 1.6s ease-in-out infinite;animation-delay:calc(var(--i)*.09s)}@keyframes lbounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+.lt .l1 i:nth-child(6n+1){color:#ff6ab8}.lt .l1 i:nth-child(6n+2){color:#ffd23c}.lt .l1 i:nth-child(6n+3){color:#7aea7a}.lt .l1 i:nth-child(6n+4){color:#6ad0ff}.lt .l1 i:nth-child(6n+5){color:#ff9a3a}.lt .l1 i:nth-child(6n){color:#c8a0ff}
+.lt .l1,.lt .l2{-webkit-text-stroke:5px #2a1838!important;text-shadow:0 7px 0 #2a1838,0 14px 20px rgba(0,0,0,.35)!important}
+.lbar{box-shadow:inset 0 3px 6px rgba(0,0,0,.5),0 0 0 4px #fff,0 0 0 8px #2a1838}.ltip{border:3px solid #2a1838}
+.view.wmode{background:radial-gradient(ellipse at 50% 30%,#2ad0f0,#0a7ac8 60%,#064a8a)}
+.wbld .bico{bottom:58px!important;margin-left:-112px!important;width:46px!important;height:46px!important;background:#fff!important;border:3px solid #2a1838;box-shadow:0 3px 0 #2a1838!important}.wbld.haus .bico{display:none}
 </style>
 
 </head>
@@ -414,7 +435,7 @@ qualle:`<path d="M10 32C10 12 54 12 54 32Z" fill="#ff8ad8" opacity=".9"/><path d
 krake:`<path d="M12 30C12 10 52 10 52 30C52 38 46 40 46 40H18S12 38 12 30Z" fill="#e8604a"/><path d="M18 40q-6 10 0 18M26 40q-2 12 4 18M38 40q2 12-4 18M46 40q6 10 0 18" stroke="#e8604a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="25" cy="28" r="4" fill="#fff"/><circle cx="39" cy="28" r="4" fill="#fff"/><circle cx="26" cy="29" r="2" fill="#222"/><circle cx="40" cy="29" r="2" fill="#222"/>`
 };
 const svgURL=(inner,w)=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${w||128}" height="${w||128}">${inner}</svg>`);
-const FX=inner=>`<defs><filter id="fx" x="-20%" y="-20%" width="140%" height="145%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="d"/><feFlood flood-color="#10202e" flood-opacity=".6"/><feComposite in2="d" operator="in" result="ol"/><feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="b"/><feSpecularLighting in="b" surfaceScale="3.2" specularConstant="1" specularExponent="16" lighting-color="#ffffff" result="sp"><fePointLight x="14" y="4" z="38"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/><feComposite in="SourceGraphic" in2="sp2" operator="arithmetic" k2="1" k3=".5" result="lit"/><feOffset in="ol" dy="2.4" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="ol"/><feMergeNode in="lit"/></feMerge></filter></defs><g filter="url(#fx)">${inner}</g>`;
+const FX=inner=>`<defs><filter id="fx" x="-20%" y="-20%" width="140%" height="145%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="2.3" result="d"/><feFlood flood-color="#2a1838" flood-opacity=".95"/><feComposite in2="d" operator="in" result="ol"/><feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="b"/><feSpecularLighting in="b" surfaceScale="3.2" specularConstant="1" specularExponent="16" lighting-color="#ffffff" result="sp"><fePointLight x="14" y="4" z="38"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/><feComposite in="SourceGraphic" in2="sp2" operator="arithmetic" k2="1" k3=".5" result="lit"/><feOffset in="ol" dy="2.4" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="ol"/><feMergeNode in="lit"/></feMerge></filter></defs><g filter="url(#fx)">${inner}</g>`;
 /* SVG -> PNG-Zwischenspeicher (Bitmaps malen viel schneller als SVG mit Filtern) */
 const RQ=[];let RBUSY=0,RDONE=0;function rast(url,w,h,cb){RQ.push([url,w,h,cb]);if(!RBUSY)rastNext()}
 function rastNext(){const j=RQ.shift();if(!j){RBUSY=0;if(RDONE&&typeof render=="function"&&typeof TAB!="undefined"&&TAB=="hof"){clearTimeout(rastNext.t);rastNext.t=setTimeout(function rr(){try{if(document.querySelector(".view.dragging")){rastNext.t=setTimeout(rr,300);return}if(!document.querySelector(".sheetbg"))render()}catch(e){}},400)}RDONE=0;return}RBUSY=1;const[url,w,h,cb]=j;const im=new Image();im.onload=()=>{try{const s=Math.min(2,640/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{if(b){cb(URL.createObjectURL(b));RDONE++}setTimeout(rastNext,0)},"image/png")}catch(e){setTimeout(rastNext,0)}};im.onerror=()=>setTimeout(rastNext,0);im.src=url}
@@ -1049,7 +1070,7 @@ hofHTML=worldHTML;
 const TIPS=["Wische über reife Beete, um alles auf einmal zu ernten.","Baumaterial findest du beim Ernten, Herstellen und in Kisten.","Goldi, der goldene Fisch, bezahlt mit einer Kiste!","Neue Viertel bringen neue Werkstätten und Tiere.","Jede Deko erhöht deine Münzeinnahmen dauerhaft.","Füttere deine Tiere – sie arbeiten auch, wenn du offline bist.","Das U-Boot bringt dir eine Goldkiste für volle Ladung.","Im Marktstand verkaufst du Waren an Besucher."];
 function loader(){const l=$("loader");if(!l)return;$("app").classList.add("inmenu");
 l.innerHTML=`<div class="lrays"></div><div class="lcity">${["#4a8ad8","#ff6b8a","#e8843a","#3ab87a","#b46cff"].map((c,i)=>`<div class="ld d${i}">${domeSVG(c,"ld"+i,i==1)}</div>`).join("")}</div><div class="lsand"></div>
-<div class="llogo"><img src="${svgURL(FX(ICON.koralle))}" class="lk"><div class="lt"><span class="l1">KORALLEN</span><span class="l2">HOF</span></div><small>Deine Farm-Stadt unter dem Meer</small></div>
+<div class="llogo"><img src="${svgURL(FX(ICON.koralle))}" class="lk"><div class="lt"><span class="l1">${[..."KORALLEN"].map((c,i)=>`<i style="--i:${i}">${c}</i>`).join("")}</span><span class="l2">${[..."HOF"].map((c,i)=>`<i style="--i:${i+8}">${c}</i>`).join("")}</span></div><small>Deine Farm-Stadt unter dem Meer</small></div>
 <div class="lani">${["muschel","seekuh","seestern","qualle","krake","seepferd","schildkroete","wal"].map((a,i)=>`<img src="${icon(a)}" style="animation-delay:-${i*.4}s">`).join("")}</div>
 <div class="lfish">${Object.keys(ART).slice(0,6).map((f,i)=>`<img src="${fishURL(f)}" style="top:${18+i*9}%;animation-duration:${9+i*2}s;animation-delay:-${i*3}s">`).join("")}</div>
 <div class="lbot"><div class="ltip" id="ltip">${pick(TIPS)}</div><div class="lbar"><i id="lbarI"></i><span id="lpct">0 %</span></div><small class="lhint">Tippen zum Überspringen</small></div>`;
@@ -1160,7 +1181,7 @@ for(let i=0;i<150;i++){const side=i%4,t=hsh(i,3)*(GW+4)-2,o=-.6-hsh(i,9)*3.2;let
 for(let i=0;i<34;i++){const t=i/34*Math.PI*2,gx=GW/2+Math.cos(t)*(GW/2+3+hsh(i,1)*2),gy=GW/2+Math.sin(t)*(GW/2+3+hsh(i,2)*2);const p=ipos(gx,gy,1,1,260);st+=`<div class="wkelp big" style="${pst(p)}"><img src="${icon(["seetang","koralle","seegras","goldkoralle","feuerkoralle","seetang"][i%6])}"></div>`}
 return st+lifeHTML()}
 /* ---------- Objekte zeichnen ---------- */
-function imgSrc(svg){IMG(svg);return IMGC.get(svg).src}
+function imgSrc(svg){return IMG(svg).match(/src="([^"]*)"/)[1]}
 function lampHTML(){return `<i class="lp"></i><i class="lg"></i>`}
 function itemHTML(k,gx,gy){const K=kind(k),id=k.slice(K.length+1),[w,d]=fpOf(k),pk=`data-pk="${k}"`;
 if(K=="b"){const i=+id,b=SV.beds[i]||{},p=ipos(gx,gy,1,1,150);return `<button class="bed" data-act="bed" data-i="${i}" id="bed${i}" ${pk} style="${pst(p)}">${IMG(bedSVG())}${b.c?`<img class="pl" alt="">`:""}<span class="bt"></span>${b.gold?`<span class="gl"></span>`:""}</button>`}
@@ -1265,6 +1286,24 @@ document.querySelectorAll(".tglow").forEach(e=>{if(e!==el)e.classList.remove("tg
 ACT.tutNext=()=>{const S=TUT[SV.tb];try{S.done&&S.done()}catch(e){}SV.tb++;if(SV.tb>=TUT.length){SV.tb=99;SV.tut=5;SV.gems+=10;toast("Tutorial geschafft!","Geschenk: 10 Juwelen");document.querySelectorAll(".tglow").forEach(e=>e.classList.remove("tglow"));setTimeout(loginCheck,1500)}save();render();tut()};
 (function loop(){try{if(SV.tb<TUT.length&&SV.tb!=99)tArrow()}catch(e){}requestAnimationFrame(loop)})();
 setInterval(()=>{try{if(SV.tb<TUT.length&&SV.tb!=99)tut()}catch(e){}},250);
+
+/* ================= Kunterbunter Cartoon-Stil für Kids ================= */
+/* dicke Comic-Umrisse für alle Gebäude & Objekte (wird einmal in Bilder gebacken) */
+{const OL=`<defs><filter id="kol" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="3.4" result="d"/><feFlood flood-color="#2a1838"/><feComposite in2="d" operator="in" result="o"/><feOffset in="o" dy="3" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+const toon=s=>s.replace(/^(<svg[^>]*>)([\s\S]*)<\/svg>$/,(m,a,b)=>a+OL+`<g filter="url(#kol)">`+b+`</g></svg>`);const IMG0=IMG;IMG=function(s,extra){return IMG0(toon(s),extra)}}
+/* Gebäude mit lustigem Gesicht */
+{const D0=domeSVG;domeSVG=function(c,id,big){const s=D0(c,id,big);const W=(big?3:2)*TW,H=big?380:300,cx=W/2,cy=H-(big?3:2)*TH/2,rx=W*.39,hb=big?96:74,rd=big?120:92,ty=cy-hb;
+const ey=ty-rd*.48,ex=rx*.3,er=big?24:18,mood=(id.length+(id.charCodeAt(0)||0))%3;
+const eye=x=>`<ellipse cx="${x}" cy="${ey}" rx="${er}" ry="${er*1.15}" fill="#fff" stroke="#2a1838" stroke-width="4"/><circle cx="${x+er*.25}" cy="${ey+er*.2}" r="${er*.5}" fill="#2a1838"/><circle cx="${x+er*.42}" cy="${ey}" r="${er*.18}" fill="#fff"/>`;
+const mouth=mood==0?`<path d="M${cx-er*1.3} ${ty-rd*.2}Q${cx} ${ty-rd*.2+er*1.6} ${cx+er*1.3} ${ty-rd*.2}Z" fill="#c8203a" stroke="#2a1838" stroke-width="4" stroke-linejoin="round"/><path d="M${cx-er*.7} ${ty-rd*.2+er*.9}Q${cx} ${ty-rd*.2+er*.4} ${cx+er*.7} ${ty-rd*.2+er*.9}" fill="#ff8aa8"/>`:mood==1?`<path d="M${cx-er*1.1} ${ty-rd*.2}Q${cx} ${ty-rd*.2+er*1.1} ${cx+er*1.1} ${ty-rd*.2}" fill="none" stroke="#2a1838" stroke-width="5" stroke-linecap="round"/>`:`<ellipse cx="${cx}" cy="${ty-rd*.12}" rx="${er*.6}" ry="${er*.75}" fill="#c8203a" stroke="#2a1838" stroke-width="4"/>`;
+const cheeks=`<ellipse cx="${cx-ex*1.7}" cy="${ty-rd*.22}" rx="${er*.6}" ry="${er*.35}" fill="#ff8aa8" opacity=".75"/><ellipse cx="${cx+ex*1.7}" cy="${ty-rd*.22}" rx="${er*.6}" ry="${er*.35}" fill="#ff8aa8" opacity=".75"/>`;
+return s.replace(/<\/svg>$/,`${eye(cx-ex)}${eye(cx+ex)}${cheeks}${mouth}</svg>`)}}
+/* knalliger Boden mit Punkten und Muscheln */
+{const C0=citySVG;citySVG=function(){let s=C0();s=s.replace('fill="#45bfa0"','fill="#3fd6b4"').replace(/#30a088/g,"#22a88c").replace(/#7ae0c0/g,"#9cf4d8");
+const c=(gx,gy)=>[OX+(gx-gy)*TW/2,OY+(gx+gy)*TH/2];let add="";const cols=["#ff8ad8","#ffd23c","#8ad0ff","#ff9a5a","#c8a0ff","#7aea7a"];
+for(let i=0;i<220;i++){const gx=1+hsh(i,31)*(GW-2),gy=1+hsh(i,37)*(GW-2);const[x,y]=c(gx,gy);const r=5+hsh(i,41)*9;add+=`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.55}" fill="${cols[i%6]}" stroke="#2a1838" stroke-width="2" opacity=".85"/>`}
+for(let i=0;i<40;i++){const gx=1+hsh(i,43)*(GW-2),gy=1+hsh(i,47)*(GW-2);const[x,y]=c(gx,gy);add+=`<g transform="translate(${x} ${y})"><path d="M-12 4A12 12 0 0 1 12 4Z" fill="#fff0e0" stroke="#2a1838" stroke-width="2.5"/><path d="M0 4L-6 -6M0 4L0 -8M0 4L6 -6" stroke="#e8a0a0" stroke-width="2"/></g>`}
+return s.replace(/<\/svg>$/,add+"</svg>")}}
 
 /* ---------- Start ---------- */
 render();loader();
