@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="ff-store" content="1"><title>Quatschfische</title>
-<meta name="description" content="Quatschfische: Merge verrückte Fische zu immer besseren, verdiene Münzen und vergrößere dein Aquarium.">
+<meta name="ff-store" content="1"><title>Fish Merge</title>
+<meta name="description" content="Fish Merge: Merge verrückte Fische zu immer besseren, verdiene Münzen und vergrößere dein Aquarium.">
 <meta name="theme-color" content="#22b0ec"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--ink:#2a1838;--cream:#fff8e6}
@@ -103,7 +103,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0}[hidden]{displa
 <div class="loader" id="loader"></div>
 </div>
 <script>
-/* ================= Quatschfische – Merge-Aquarium ================= */
+/* ================= Fish Merge – Merge-Aquarium ================= */
 const STORE=!!document.querySelector('meta[name="ff-store"]');
 const $=id=>document.getElementById(id);
 const MAXL=30;
@@ -236,7 +236,7 @@ function shopWin(){const bo=S.boostEnd>Date.now();win("Extras",`${STORE?"":`<div
 ${STORE?`<p class="legal"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>`:""}`,"wshop")}
 function boost(){adShow(()=>{S.boostEnd=Math.max(Date.now(),S.boostEnd)+180000;toast("Turbo an!","3 Minuten doppelte Münzen");SFX.fan();save();ui();shopWin()})}
 function adShow(cb){if(STORE)return;const d=document.createElement("div");d.className="adov";d.innerHTML=`<small>Werbung (Platzhalter)</small><b id="adN">5</b><small>Hier läuft später ein Werbevideo</small>`;document.body.appendChild(d);let n=5;const t=setInterval(()=>{n--;const e=$("adN");if(e)e.textContent=n;if(n<=0){clearInterval(t);d.remove();cb()}},1000)}
-function discover(l){const d=document.createElement("div");d.className="disc";d.innerHTML=`<div class="rays"></div><small>NEUER QUATSCHFISCH!</small><img src="${fishImg(l)}" data-l="${l}"><h2>${NAMES[l-1]}</h2><p>Level ${l} · verdient 🪙 ${fmt(incOf(l)*mult())} pro Sekunde</p><button class="btn gold big" id="discOk">Juhu!</button>`;document.body.appendChild(d);SFX.fan();$("discOk").onclick=()=>d.remove();if(l==MAXL)setTimeout(()=>toast("Du hast den Goldenen Quatsch!","Der beste Fisch im ganzen Meer"),400)}
+function discover(l){const d=document.createElement("div");d.className="disc";d.innerHTML=`<div class="rays"></div><small>NEUER FISCH!</small><img src="${fishImg(l)}" data-l="${l}"><h2>${NAMES[l-1]}</h2><p>Level ${l} · verdient 🪙 ${fmt(incOf(l)*mult())} pro Sekunde</p><button class="btn gold big" id="discOk">Juhu!</button>`;document.body.appendChild(d);SFX.fan();$("discOk").onclick=()=>d.remove();if(l==MAXL)setTimeout(()=>toast("Du hast den Goldenen Quatsch!","Der beste Fisch im ganzen Meer"),400)}
 function toast(t,s){const e=$("toast");e.innerHTML=`<b>${t}</b>${s?`<small>${s}</small>`:""}`;e.classList.remove("go");void e.offsetWidth;e.classList.add("go")}
 /* ---------- Tutorial ---------- */
 const hand=$("hand"),tutor=$("tutor");
@@ -244,7 +244,7 @@ function tutorShow(txt,target,dragTo){tutor.innerHTML=txt;tutor.hidden=false;if(
 if(dragTo){const r2=dragTo.getBoundingClientRect();hand.style.setProperty("--dx",(r2.left-r.left)+"px");hand.style.setProperty("--dy",(r2.top-r.top)+"px");hand.className="hand drag"}else hand.className="hand tap"}
 function tutorHide(){}
 function tutTick(){if(DR||$("win")||document.querySelector(".disc")){hand.hidden=true;return}
-if(S.tut==0){tutorShow("Tippe auf <b>Kaufen</b>, um einen zweiten Quatschfisch zu holen!",$("buyB"));return}
+if(S.tut==0){tutorShow("Tippe auf <b>Kaufen</b>, um einen zweiten Fisch zu holen!",$("buyB"));return}
 if(S.tut==1){const ls={};let a=-1,b=-1;S.grid.forEach((l,i)=>{if(l>0){if(ls[l]!=null&&a<0){a=ls[l];b=i}else ls[l]=i}});if(a>=0){tutorShow("Zieh einen Fisch auf den <b>gleichen Fisch</b> – dann verschmelzen sie zu einem besseren!",CELLS[a],CELLS[b])}else tutorShow("Kaufe noch einen Fisch, dann kannst du mergen!",$("buyB"));return}
 if(S.tut==2){tutorShow("Super! 🎉 Jeder Fisch verdient jede Sekunde Münzen. Je besser der Fisch, desto mehr! Eier schlüpfen von allein.",null);setTimeout(()=>{if(S.tut==2){S.tut=3;save()}},6000);return}
 tutor.hidden=true;hand.hidden=true}
@@ -274,7 +274,7 @@ addEventListener("resize",()=>layout());
 {const p=$("plants");let h="";const cols=["#2ab86a","#1a9a5a","#ff6a8a","#ffb02e","#a86aff"];for(let i=0;i<14;i++){const x=i*7.3+Math.random()*3,hgt=40+Math.random()*90,c=cols[i%5];h+=i%3==2?`<svg class="pl" style="left:${x}%;height:${hgt*.7}px;animation-delay:-${i*.6}s" viewBox="0 0 40 60"><path d="M20 60V30M20 40L8 22V10M20 34L32 18V6" stroke="${c}" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="8" cy="9" r="5" fill="${c}"/><circle cx="32" cy="5" r="5" fill="${c}"/></svg>`:`<svg class="pl" style="left:${x}%;height:${hgt}px;animation-delay:-${i*.6}s" viewBox="0 0 30 100" preserveAspectRatio="none"><path d="M15 100C5 80 25 60 12 40S20 10 15 0" stroke="${c}" stroke-width="9" stroke-linecap="round" fill="none"/></svg>`}p.innerHTML=h;
 const bb=$("bubbles");let b="";for(let i=0;i<16;i++)b+=`<i style="left:${Math.random()*100}%;width:${6+Math.random()*14}px;height:${6+Math.random()*14}px;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*10}s"></i>`;bb.innerHTML=b}
 /* ---------- Ladebildschirm ---------- */
-function loader(){const l=$("loader");l.innerHTML=`<div class="lfish">${[1,4,7,10,13,16].map((n,i)=>`<img src="${fishImg(n)}" data-l="${n}" style="animation-delay:-${i*.5}s">`).join("")}</div><h1>${[..."QUATSCH"].map((c,i)=>`<i style="--i:${i}">${c}</i>`).join("")}<br>${[..."FISCHE"].map((c,i)=>`<i style="--i:${i+7}">${c}</i>`).join("")}</h1><p>Merge die verrücktesten Fische im Meer!</p><div class="lbar"><i id="lbi"></i></div><small>Tippen zum Starten</small>`;
+function loader(){const l=$("loader");l.innerHTML=`<div class="lfish">${[1,4,7,10,13,16].map((n,i)=>`<img src="${fishImg(n)}" data-l="${n}" style="animation-delay:-${i*.5}s">`).join("")}</div><h1>${[..."FISH"].map((c,i)=>`<i style="--i:${i}">${c}</i>`).join("")}<br>${[..."MERGE"].map((c,i)=>`<i style="--i:${i+4}">${c}</i>`).join("")}</h1><p>Merge die verrücktesten Fische im Meer!</p><div class="lbar"><i id="lbi"></i></div><small>Tippen zum Starten</small>`;
 let p=0;const t0=performance.now();const st=()=>{p=Math.min(1,(performance.now()-t0)/1800);const e=$("lbi");if(e)e.style.width=p*100+"%";if(p<1)requestAnimationFrame(st);else go()};requestAnimationFrame(st);
 let done=false;function go(){if(done)return;done=true;l.classList.add("out");setTimeout(()=>l.remove(),500);offline()}l.onclick=()=>{ac();go()}}
 /* ---------- Start ---------- */
