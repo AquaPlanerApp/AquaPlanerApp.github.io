@@ -339,6 +339,14 @@ textarea.bk{width:100%;min-height:110px;border-radius:14px;border:2px solid var(
 .lbar{box-shadow:inset 0 3px 6px rgba(0,0,0,.5),0 0 0 4px #fff,0 0 0 8px #2a1838}.ltip{border:3px solid #2a1838}
 .view.wmode{background:radial-gradient(ellipse at 50% 30%,#2ad0f0,#0a7ac8 60%,#064a8a)}
 .wbld .bico{bottom:58px!important;margin-left:-112px!important;width:46px!important;height:46px!important;background:#fff!important;border:3px solid #2a1838;box-shadow:0 3px 0 #2a1838!important}.wbld.haus .bico{display:none}
+/* ===== Helfer & Aufräumen ===== */
+.hud .pill.cap{display:none!important}
+.hint{position:absolute;left:max(10px,env(safe-area-inset-left,0px));top:calc(104px + env(safe-area-inset-top,0px));z-index:30;max-width:min(70vw,300px);display:flex;align-items:center;gap:6px;padding:6px 10px 6px 6px;border:0;border-radius:18px;background:#fffbe8;box-shadow:0 0 0 3px #2a1838,0 5px 0 3px #2a1838;text-align:left;font-weight:800;font-size:13px;line-height:1.2;color:#2a1838}
+.hint .hk{width:46px;height:30px;object-fit:contain;transform:scaleX(-1)}.hint .hi{width:34px;height:34px}.hint.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}#app:not([data-tab="hof"]) .hint{display:none}.view.building~.hint{display:none}
+.nav button.full span{color:#ff6a6a}
+.wname{font-size:11px;padding:1px 8px;bottom:8px}
+.wdock .wsub{top:auto!important;bottom:40px;left:50%!important;margin-left:-65px!important;width:130px!important}
+.bub.fl{position:absolute;transform:translateX(-50%);pointer-events:auto}.outs.fl{position:absolute;right:auto;bottom:auto;pointer-events:auto}
 </style>
 
 </head>
@@ -1185,18 +1193,22 @@ function imgSrc(svg){return IMG(svg).match(/src="([^"]*)"/)[1]}
 function lampHTML(){return `<i class="lp"></i><i class="lg"></i>`}
 function itemHTML(k,gx,gy){const K=kind(k),id=k.slice(K.length+1),[w,d]=fpOf(k),pk=`data-pk="${k}"`;
 if(K=="b"){const i=+id,b=SV.beds[i]||{},p=ipos(gx,gy,1,1,150);return `<button class="bed" data-act="bed" data-i="${i}" id="bed${i}" ${pk} style="${pst(p)}">${IMG(bedSVG())}${b.c?`<img class="pl" alt="">`:""}<span class="bt"></span>${b.gold?`<span class="gl"></span>`:""}</button>`}
-if(K=="m"){const m=MACH.find(x=>x.id==id),p=ipos(gx,gy,2,2,300);return `<button class="wbld" data-act="wm" data-id="${id}" id="wb_${id}" ${pk} style="${pst(p)}">${IMG(domeSVG(m.c,id),"dome")}<img class="bico" src="${icon(m.rec[0].out)}"><span class="wname">${m.n}</span><span class="bub" id="bub_${id}"></span><span class="outs" id="outs_${id}"></span></button>`}
-if(K=="p"){const a=ANIMALS.find(x=>x.id==id),pn=SV.pens[id]||{an:[{}]},p=ipos(gx,gy,3,3,230);return `<div class="wpen" id="pen_${id}" ${pk} style="${pst(p)}">${IMG(penSVG(PEN_COL[id]))}${pn.an.map((x,j)=>{const u=.7+((j*1.37)%1.7),v=.6+((j*.83+.4)%1.8);const[lx,ly]=loc(3,3,230,u,v);return `<button class="ani" data-act="ani" data-id="${id}" data-j="${j}" id="an_${id}_${j}" style="left:${lx-34}px;top:${ly-70}px;z-index:${Math.round((u+v)*10)}"><img src="${icon(id)}" class="aimg" style="animation-delay:-${j*1.3}s"><span class="ast"></span></button>`}).join("")}</div><div class="wsign pen psign" style="left:${p.l+p.W/2}px;top:${p.t+p.H-34}px;z-index:${90000+p.z}"><b>${a.n}</b><span class="row"><button class="rb" data-act="feedAll" data-id="${id}" title="Alle füttern"><img src="${icon(a.eat)}"><i>${have(a.eat)}</i></button><button class="rb gold" data-act="collAll" data-id="${id}" title="Einsammeln"><img src="${icon(a.gives)}"></button>${pn.an.length<6?`<button class="rb plus" data-act="buyAni" data-id="${id}">+<small>${fk(Math.round(a.cost*(0.6+0.4*pn.an.length)))}</small></button>`:""}</span></div></div>`}
+if(K=="m"){const m=MACH.find(x=>x.id==id),p=ipos(gx,gy,2,2,300);return `<button class="wbld" data-act="wm" data-id="${id}" id="wb_${id}" ${pk} style="${pst(p)}">${IMG(domeSVG(m.c,id),"dome")}<img class="bico" src="${icon(m.rec[0].out)}"><span class="wname">${m.n}</span></button><span class="bub fl" data-act="wm" data-id="${id}" id="bub_${id}" style="left:${p.l+p.W/2}px;top:${p.t+12}px;z-index:${94000+p.z}"></span><span class="outs fl" data-act="wm" data-id="${id}" id="outs_${id}" style="left:${p.l+p.W-130}px;top:${p.t+p.H-100}px;z-index:${93000+p.z}"></span>`}
+if(K=="p"){const a=ANIMALS.find(x=>x.id==id),pn=SV.pens[id]||{an:[{}]},p=ipos(gx,gy,3,3,230);return `<div class="wpen" id="pen_${id}" ${pk} style="${pst(p)}">${IMG(penSVG(PEN_COL[id]))}${pn.an.map((x,j)=>{const u=.7+((j*1.37)%1.7),v=.6+((j*.83+.4)%1.8);const[lx,ly]=loc(3,3,230,u,v);return `<button class="ani" data-act="ani" data-id="${id}" data-j="${j}" id="an_${id}_${j}" style="left:${lx-34}px;top:${ly-70}px;z-index:${Math.round((u+v)*10)}"><img src="${icon(id)}" class="aimg" style="animation-delay:-${j*1.3}s"><span class="ast"></span></button>`}).join("")}</div><div class="wsign pen psign" style="left:${p.l+p.W/2}px;top:${p.t+p.H-150}px;z-index:${95000+p.z}"><b>${a.n}</b><span class="row"><button class="rb" data-act="feedAll" data-id="${id}" title="Alle füttern"><img src="${icon(a.eat)}"><i>${have(a.eat)}</i></button><button class="rb gold" data-act="collAll" data-id="${id}" title="Einsammeln"><img src="${icon(a.gives)}"></button>${pn.an.length<6?`<button class="rb plus" data-act="buyAni" data-id="${id}">+<small>${fk(Math.round(a.cost*(0.6+0.4*pn.an.length)))}</small></button>`:""}</span></div></div>`}
 if(K=="haus"){const p=ipos(gx,gy,3,3,380);return `<button class="wbld haus" data-act="tab" data-t="mehr" ${pk} style="${pst(p)}">${IMG(domeSVG("#ff6b8a","haus",1),"dome")}<span class="wname">Rathaus</span></button>`}
 if(K=="board"){const p=ipos(gx,gy,3,3,260),rdy=SV.orders.filter(o=>!o.wait&&canDo(o)).length,fl=SV.orders.filter(o=>!o.wait).slice(0,3);const[vx,vy]=loc(3,3,260,2.3,1.2);
 return `<button class="wboard" data-act="tab" data-t="auftrag" id="wBoard" ${pk} style="${pst(p)}">${IMG(`<svg class="bsvg" viewBox="0 0 ${3*TW} 260" width="${3*TW}" height="260">${tileSVG(3,3,260,"#e8cc90","#b08a50",4)}</svg>`)}<span class="board"><b>Aufträge</b><span class="bfish">${fl.map(o=>`<img src="${fishURL(o.f)}">`).join("")}</span></span><span class="van" style="left:${vx-80}px;top:${vy-110}px">${IMG(vanSVG(),"van")}</span>${fl.map((o,i)=>{const[cx,cy]=loc(3,3,260,.6+i*.7,2.6);return `<img class="cust" src="${fishURL(o.f)}" style="left:${cx-35}px;top:${cy-70}px;animation-delay:-${i*1.1}s">`}).join("")}${rdy?`<i class="badge wbadge">${rdy}</i>`:""}</button>`}
 if(K=="market"){mkTick();const p=ipos(gx+.3,gy+.3,1.4,1.4,210),sold=SV.mk.s.filter(s=>s&&s.sold).length;return `<button class="wmarket" data-act="mkOpen" ${pk} style="${pst(p)}">${IMG(marketSVG(),"mk")}<span class="mkgoods">${SV.mk.s.filter(s=>s&&!s.sold).slice(0,4).map((s,i)=>`<img src="${icon(s.k)}" style="left:${i*26}px">`).join("")}</span><span class="wname">Marktstand</span>${sold?`<i class="badge wbadge2">${sold}</i>`:""}</button>`}
-if(K=="dock"){const p=ipos(gx,gy,3,2,200);return `<button class="wdock" data-act="tab" data-t="auftrag" ${pk} style="${pst(p)}">${IMG(`<svg class="bsvg" viewBox="0 0 ${5*TW/2} 200" width="${5*TW/2}" height="200">${tileSVG(3,2,200,"#3a6a8a","#1a4a6a",10)}<polygon points="${dia(3,2,200,10)}" fill="none" stroke="#ffd23c" stroke-width="4" stroke-dasharray="14 10"/></svg>`,"dk")}<img class="wsub ${SV.sub&&SV.sub.away?"away":""}" src="${typeof SUBSVG!="undefined"?svgURL(SUBSVG,120):icon("schatz")}"><span class="wname">U-Boot-Hafen</span></button>`}
+if(K=="dock"){const p=ipos(gx,gy,3,2,210);return `<button class="wdock" data-act="tab" data-t="auftrag" ${pk} style="${pst(p)}">${IMG(dockSVG(),"dk")}<img class="wsub ${SV.sub&&SV.sub.away?"away":""}" src="${typeof SUBSVG!="undefined"?svgURL(SUBSVG,120):icon("schatz")}"><span class="wname">U-Boot-Hafen</span></button>`}
 if(K=="d"){const dd=DECO.find(x=>x.id==id),p=ipos(gx,gy,1,1,150);return `<div class="wdeco pk" ${pk} style="${pst(p)}"><img src="${decoURL(id)}"></div>`}
 if(K=="x"){const t=id.split(":")[0],p=ipos(gx,gy,1,1,t=="kuppel"?150:t=="lampe"?170:130);if(t=="weg"){p.z=1;return `<div class="wweg pk" ${pk} style="${pst(p)}">${IMG(wegSVG())}</div>`}
 if(t=="lampe")return `<div class="wlamp pk" ${pk} style="${pst(p)}">${lampHTML()}</div>`;if(t=="kuppel")return `<div class="whome pk" ${pk} style="${pst(p)}">${IMG(homeSVG(+id.split(":")[1]||0,false))}</div>`;
 const x=XD.find(q=>q.id==t);return `<div class="wflora pk" ${pk} style="${pst(p)}"><img src="${icon(x.ic)}"></div>`}
 return ""}
+function dockSVG(){const w=3,d=2,H=210,P=(u,v,z=0)=>{const[x,y]=loc(w,d,H,u,v);return[x,y-z]},pt=a=>a.map(p=>p.join(",")).join(" ");
+const out=[P(0,0,14),P(w,0,14),P(w,d,14),P(0,d,14)],inn=[P(.35,.35,6),P(w-.35,.35,6),P(w-.35,d-.35,6),P(.35,d-.35,6)];let pl="";for(let i=0;i<=12;i++){const u=i/12*w;const a=P(u,0,14),b2=P(u,.35,14),c2=P(u,d-.35,14),e=P(u,d,14);pl+=`<path d="M${a.join(" ")}L${b2.join(" ")}M${c2.join(" ")}L${e.join(" ")}" stroke="#7a4418" stroke-width="2"/>`}
+const[lx,ly]=P(0,d),[bx,by]=P(w,d),[rx,ry]=P(w,0);
+return `<svg class="bsvg" viewBox="0 0 ${(w+d)*TW/2} ${H}" width="${(w+d)*TW/2}" height="${H}"><polygon points="${lx},${ly-14} ${bx},${by-14} ${bx},${by} ${lx},${ly}" fill="#9a5a24"/><polygon points="${bx},${by-14} ${rx},${ry-14} ${rx},${ry} ${bx},${by}" fill="#7a4418"/><polygon points="${pt(out)}" fill="#c8843a"/>${pl}<polygon points="${pt(inn)}" fill="#1a8ad8"/>${[.6,1.2,1.8,2.4].map((u,i)=>{const[x,y]=P(u,.7+i%2*.5,6);return `<path d="M${x-14} ${y}q7-5 14 0t14 0" stroke="#bff4ff" stroke-width="3" fill="none"/>`}).join("")}${[P(0,0,14),P(w,0,14),P(w,d,14),P(0,d,14)].map(([x,y])=>`<rect x="${x-6}" y="${y-26}" width="12" height="30" rx="4" fill="#8a4a1a"/><ellipse cx="${x}" cy="${y-26}" rx="6" ry="3" fill="#c8843a"/>`).join("")}</svg>`}
 function wegSVG(){const H=80;return `<svg class="tile" viewBox="0 0 ${TW} ${H}" width="${TW}" height="${H}"><polygon points="${dia(1,1,H,0)}" fill="#f0d49a" stroke="#d8b070" stroke-width="2"/>${[[.3,.3],[.7,.4],[.4,.7],[.75,.75]].map(([u,v])=>{const[x,y]=loc(1,1,H,u,v);return `<ellipse cx="${x}" cy="${y}" rx="7" ry="3.5" fill="#e0bc80"/>`}).join("")}</svg>`}
 /* ---------- Welt ---------- */
 let PM=null;
@@ -1304,6 +1316,62 @@ const c=(gx,gy)=>[OX+(gx-gy)*TW/2,OY+(gx+gy)*TH/2];let add="";const cols=["#ff8a
 for(let i=0;i<220;i++){const gx=1+hsh(i,31)*(GW-2),gy=1+hsh(i,37)*(GW-2);const[x,y]=c(gx,gy);const r=5+hsh(i,41)*9;add+=`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.55}" fill="${cols[i%6]}" stroke="#2a1838" stroke-width="2" opacity=".85"/>`}
 for(let i=0;i<40;i++){const gx=1+hsh(i,43)*(GW-2),gy=1+hsh(i,47)*(GW-2);const[x,y]=c(gx,gy);add+=`<g transform="translate(${x} ${y})"><path d="M-12 4A12 12 0 0 1 12 4Z" fill="#fff0e0" stroke="#2a1838" stroke-width="2.5"/><path d="M0 4L-6 -6M0 4L0 -8M0 4L6 -6" stroke="#e8a0a0" stroke-width="2"/></g>`}
 return s.replace(/<\/svg>$/,add+"</svg>")}}
+
+/* ================= Texturen, Abstände & Helfer ================= */
+/* ---------- 1) Nichts überlappt: große Gebäude brauchen 1 Feld Abstand ---------- */
+const BIG=new Set(["m","p","haus","board","market","dock"]);const isBig=k=>BIG.has(kind(k));const isWeg=k=>k.startsWith("x:weg");
+cellMap=function(except){const M=new Map();for(const k in SV.pl){if(k===except)continue;const[gx,gy]=SV.pl[k],[w,d]=fpOf(k);for(let x=gx;x<gx+w;x++)for(let y=gy;y<gy+d;y++)M.set(x+","+y,k)}for(const o in SV.obs)M.set(o,"o:"+o);return M};
+function ringMap(except){const R=new Map();for(const k in SV.pl){if(k===except||!isBig(k))continue;const[gx,gy]=SV.pl[k],[w,d]=fpOf(k);for(let x=gx-1;x<gx+w+1;x++)for(let y=gy-1;y<gy+d+1;y++)R.set(x+","+y,k)}return R}
+validAt=function(k,gx,gy,M){const[w,d]=fpOf(k);if(gx<1||gy<1||gx+w>GW-1||gy+d>GW-1)return false;M=M||cellMap(k);for(let x=gx;x<gx+w;x++)for(let y=gy;y<gy+d;y++)if(M.has(x+","+y))return false;
+if(isWeg(k))return true;const R=ringMap(k);for(let x=gx;x<gx+w;x++)for(let y=gy;y<gy+d;y++)if(R.has(x+","+y))return false;
+if(isBig(k))for(let x=gx-1;x<gx+w+1;x++)for(let y=gy-1;y<gy+d+1;y++){const o=M.get(x+","+y);if(o&&!isWeg(o))return false}return true};
+findFree=function(k,cx,cy){for(let r=0;r<GW;r++)for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++){if(Math.max(Math.abs(dx),Math.abs(dy))!=r)continue;const gx=Math.round(cx)+dx,gy=Math.round(cy)+dy;if(validAt(k,gx,gy))return[gx,gy]}return[2,2]};
+/* bestehende Städte einmal aufräumen */
+if(SV.plV!=2){SV.plV=2;const ks=Object.keys(SV.pl).sort((a,b)=>(isBig(b)-isBig(a))||(isWeg(a)-isWeg(b)));const old={...SV.pl};SV.pl={};for(const k of ks){const p=old[k];if(validAt(k,p[0],p[1]))SV.pl[k]=p;else if(kind(k)=="x"&&!isWeg(k))continue;else SV.pl[k]=findFree(k,p[0],p[1])}}
+/* ---------- 2) Viel krassere Texturen ---------- */
+bedSVG=function(){const H=96,q=(u,v,l)=>{const[x,y]=loc(1,1,H,u,v);return[x,y-l]},pt=a=>a.map(p=>p.join(",")).join(" ");const L=12,i=.06,j=.94;
+const top=[q(i,i,L),q(j,i,L),q(j,j,L),q(i,j,L)],[lx,ly]=q(i,j,0),[bx,by]=q(j,j,0),[rx,ry]=q(j,i,0);
+const plank=(u0,v0,u1,v1)=>{const a=q(u0,v0,L),b=q(u1,v1,L);return `<path d="M${a.join(" ")}L${b.join(" ")}" stroke="#8a4a1a" stroke-width="7" stroke-linecap="round"/><path d="M${a[0]} ${a[1]-1.5}L${b[0]} ${b[1]-1.5}" stroke="#e8a060" stroke-width="2.5" stroke-linecap="round"/>`};
+let fur="";for(let r=0;r<5;r++){const u=.2+r*.15;for(let s=0;s<6;s++){const v=.18+s*.13,[x,y]=q(u,v,L);fur+=`<ellipse cx="${x}" cy="${y}" rx="9" ry="4.5" fill="#5a3418"/><ellipse cx="${x-1}" cy="${y-2}" rx="7" ry="2.6" fill="#8a5a30"/>`}}
+let peb="";for(let n=0;n<7;n++){const[x,y]=q(.15+((n*.37)%0.7),.15+((n*.53)%0.7),L);peb+=`<circle cx="${x}" cy="${y}" r="1.8" fill="#c8a070"/>`}
+return `<svg class="tile" viewBox="0 0 ${TW} ${H}" width="${TW}" height="${H}"><polygon points="${lx},${ly-L} ${bx},${by-L} ${bx},${by} ${lx},${ly}" fill="#9a5a24"/><polygon points="${bx},${by-L} ${rx},${ry-L} ${rx},${ry} ${bx},${by}" fill="#7a4418"/>
+${[.3,.6].map(f=>`<path d="M${lx+(bx-lx)*f} ${ly+(by-ly)*f-L}v${L}" stroke="#6a3410" stroke-width="2"/><path d="M${bx+(rx-bx)*f} ${by+(ry-by)*f-L}v${L}" stroke="#5a2a0a" stroke-width="2"/>`).join("")}
+<polygon points="${pt(top)}" fill="#6a4020"/>${fur}${peb}${plank(i,i,j,i)}${plank(j,i,j,j)}${plank(j,j,i,j)}${plank(i,j,i,i)}</svg>`};
+wegSVG=function(){const H=80,q=(u,v)=>loc(1,1,H,u,v);let st="";const cols=["#f4dca8","#e8c890","#fbe8c0","#dcb880"];for(let a=0;a<4;a++)for(let b=0;b<4;b++){const[x,y]=q(.14+a*.24,.14+b*.24);st+=`<ellipse cx="${x}" cy="${y+2}" rx="14" ry="7" fill="#a8844a"/><ellipse cx="${x}" cy="${y}" rx="13" ry="6.5" fill="${cols[(a*3+b)%4]}"/><ellipse cx="${x-3}" cy="${y-2}" rx="5" ry="2" fill="#fff8e0" opacity=".7"/>`}
+return `<svg class="tile" viewBox="0 0 ${TW} ${H}" width="${TW}" height="${H}"><polygon points="${dia(1,1,H,0)}" fill="#c8a468"/>${st}</svg>`};
+/* Kuppel-Sockel mit Steinmauer, Holzbalken & Nieten */
+{const D1=domeSVG;domeSVG=function(c,id,big){let s=D1(c,id,big);const g="d"+id,W=(big?3:2)*TW,H=big?380:300,cx=W/2,cy=H-(big?3:2)*TH/2,rx=W*.39,ry=rx/2,hb=big?96:74,ty=cy-hb;
+let stones="";for(let r=0;r<5;r++){const y=ty+8+r*((hb+ry)/5);for(let n=-6;n<=6;n++){const x=cx+n*rx/5.2+(r%2)*rx/10.4;stones+=`<rect x="${x-rx/11}" y="${y}" width="${rx/5.8}" height="${(hb+ry)/5-4}" rx="5" fill="${shade(c,r%2?1.12:.92)}" stroke="${shade(c,.6)}" stroke-width="2"/><rect x="${x-rx/14}" y="${y+2}" width="${rx/10}" height="3" rx="1.5" fill="#fff" opacity=".35"/>`}}
+const tex=`<clipPath id="cb${g}"><path d="M${cx-rx} ${ty}V${cy-6}A${rx} ${ry} 0 0 0 ${cx+rx} ${cy-6}V${ty}Z"/></clipPath><g clip-path="url(#cb${g})">${stones}<rect x="${cx-rx}" y="${ty-4}" width="${2*rx}" height="${hb+ry+10}" fill="url(#b${g})" opacity=".45"/></g>
+<path d="M${cx-rx} ${ty+hb*.45}A${rx} ${ry} 0 0 0 ${cx+rx} ${ty+hb*.45}" stroke="#8a5a2a" stroke-width="9" fill="none"/><path d="M${cx-rx} ${ty+hb*.45-3}A${rx} ${ry} 0 0 0 ${cx+rx} ${ty+hb*.45-3}" stroke="#d8a060" stroke-width="3" fill="none"/>
+${[-.8,-.4,0,.4,.8].map(t=>`<circle cx="${cx+rx*t}" cy="${ty+hb*.45+ry*Math.sqrt(1-t*t)}" r="4" fill="#ffd23c" stroke="#8a5a00" stroke-width="1.5"/>`).join("")}`;
+return s.replace(`fill="url(#b${g})"/>`,`fill="url(#b${g})"/>`+tex)}}
+/* Boden: Sandrippel, Seegrasbüschel, Steinchen, Seesterne */
+{const C1=citySVG;citySVG=function(){let s=C1();const c=(gx,gy)=>[OX+(gx-gy)*TW/2,OY+(gx+gy)*TH/2];let add="";
+for(let i=0;i<260;i++){const gx=1+hsh(i,53)*(GW-2),gy=1+hsh(i,59)*(GW-2);const[x,y]=c(gx,gy);const k=Math.floor(hsh(i,61)*4);
+if(k==0)add+=`<g transform="translate(${x} ${y})" stroke-linecap="round" fill="none"><path d="M-10 0q-2-18 4-26M-3 0q0-22 6-30M5 0q2-16 9-22M-14 0q-6-12-4-18" stroke="#1a8a6a" stroke-width="5"/><path d="M-10 0q-2-18 4-26M-3 0q0-22 6-30M5 0q2-16 9-22" stroke="#6af0c0" stroke-width="2"/></g>`;
+else if(k==1)add+=`<path d="M${x-40} ${y}q20-10 40 0t40 0" stroke="#2ab894" stroke-width="3" fill="none" opacity=".7"/><path d="M${x-30} ${y+10}q15-8 30 0t30 0" stroke="#2ab894" stroke-width="3" fill="none" opacity=".5"/>`;
+else if(k==2)add+=`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="3" rx="12" ry="5" fill="#1a6a5a" opacity=".4"/><ellipse cx="0" cy="0" rx="11" ry="6" fill="#a8b4c4" stroke="#2a1838" stroke-width="2"/><ellipse cx="-3" cy="-2" rx="4" ry="1.6" fill="#fff" opacity=".7"/><ellipse cx="14" cy="2" rx="6" ry="3.5" fill="#c8d0dc" stroke="#2a1838" stroke-width="2"/></g>`;
+else add+=`<g transform="translate(${x} ${y}) scale(1 .55)"><path d="M0-14L4-4 14-3 6 3 9 13 0 7-9 13-6 3-14-3-4-4Z" fill="${["#ff7a3a","#ff5a8a","#ffc928"][i%3]}" stroke="#2a1838" stroke-width="2.5" stroke-linejoin="round"/><circle cx="0" cy="0" r="2" fill="#fff"/></g>`}
+return s.replace(/<\/svg>$/,add+"</svg>")}}
+/* Gehege-Boden mit mehr Struktur */
+{const P1=penSVG;penSVG=function(col){const s=P1(col);let add="";for(let i=0;i<22;i++){const[x,y]=loc(3,3,230,.25+(i*.41)%2.5,.25+(i*.67)%2.5);add+=i%3?`<path d="M${x-5} ${y}q1-10 4-13M${x} ${y}q1-12 5-15M${x+5} ${y}q2-8 6-10" stroke="${shade(col,.6)}" stroke-width="3" fill="none" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="${y}" rx="6" ry="3" fill="${shade(col,1.25)}"/>`}return s.replace(/(<polygon points="[^"]*" fill="url\(#none\)"\/>)/,"$1"+add)}}
+/* ---------- 3) Leichter verstehen ---------- */
+/* Lager-Anzeige auf dem Lager-Knopf statt als extra Kasten */
+{const H1=hud;hud=function(){H1();const b=$("navLager");if(!b)return;const sp=b.querySelector("span");const l=used("lager")/SV.capL,s=used("silo")/SV.capS;if(sp)sp.textContent="Lager "+Math.round(Math.max(l,s)*100)+"%";b.classList.toggle("full",Math.max(l,s)>=.95)}}
+/* Kiemi gibt immer einen Tipp, was als Nächstes zu tun ist */
+function nextHint(){if(SV.tb!=99||TAB!="hof"||PM)return null;const t=now();
+const rb=SV.beds.findIndex(b=>b.c&&b.end<=t);if(rb>=0)return{t:"Deine Felder sind reif! Tippe drauf zum Ernten.",k:"b:"+rb,ic:icon(SV.beds[rb].c)};
+for(const id in SV.mach){const s=SV.mach[id];if(s.q.some(j=>j.end&&j.end<=t))return{t:"In der "+MACH.find(m=>m.id==id).n+" ist etwas fertig!",k:"m:"+id,ic:icon(s.q[0].out)}}
+for(const id in SV.pens){const a=ANIMALS.find(x=>x.id==id);if(SV.pens[id].an.some(x=>x.end&&x.end<=t))return{t:"Deine "+a.n+" haben etwas für dich!",k:"p:"+id,ic:icon(a.gives)}}
+const od=SV.orders.findIndex(o=>!o.wait&&canDo(o));if(od>=0)return{t:"Ein Fisch wartet auf seine Lieferung!",tab:"auftrag",ic:fishURL(SV.orders[od].f)};
+for(const id in SV.pens){const a=ANIMALS.find(x=>x.id==id);if(SV.pens[id].an.some(x=>!x.end)&&have(a.eat))return{t:"Deine "+a.n+" haben Hunger. Füttere sie!",k:"p:"+id,ic:icon(a.eat)}}
+const eb=SV.beds.findIndex(b=>!b.c);if(eb>=0)return{t:"Ein Feld ist leer. Pflanze etwas!",k:"b:"+eb,ic:icon("seegras")};
+for(const id in SV.mach){if(SV.mach[id].q.length<SV.mach[id].slots){const m=MACH.find(x=>x.id==id);if(m.rec.some(r=>Object.keys(r.in).every(k=>have(k)>=r.in[k])))return{t:"Die "+m.n+" hat nichts zu tun.",k:"m:"+id,ic:icon(m.rec[0].out)}}}
+const nb=MACH.find(m=>!SV.mach[m.id]&&m.lvl<=SV.lvl&&SV.coins>=m.cost);if(nb)return{t:"Du kannst die "+nb.n+" bauen!",act:"build",ic:icon(nb.rec[0].out)};return null}
+let HK="";function hintTick(){let h=$("hint");if(!h){h=document.createElement("button");h.id="hint";h.className="hint";h.dataset.act="hintGo";$("app").appendChild(h)}const n=document.querySelector(".modal,.sheetbg")?null:nextHint();if(!n){h.hidden=true;HK="";return}h.hidden=false;const key=n.t;if(key!==HK){HK=key;h.innerHTML=`<img class="hk" src="${fishURL("Echter Clownfisch")}"><span>${n.t}</span><img class="hi" src="${n.ic}">`;h._n=n;h.classList.remove("pop");void h.offsetWidth;h.classList.add("pop")}}
+ACT.hintGo=()=>{const h=$("hint"),n=h&&h._n;if(!n)return;if(n.k)focusKey(n.k);if(n.tab)setTab(n.tab);if(n.act)ACT[n.act]()};
+setInterval(()=>{try{hintTick()}catch(e){}},1200);
 
 /* ---------- Start ---------- */
 render();loader();
