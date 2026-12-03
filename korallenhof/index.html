@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="screen-orientation" content="landscape">
 <meta name="ff-store" content="1">
 <title>Korallenhof</title>
 <meta name="description" content="Korallenhof: Deine Farm-Stadt unter dem Meer. Baue eine Unterwasserstadt mit Beeten, Tiergehegen und Werkstätten, erschließe neue Viertel und beliefere die Fische im Riff.">
@@ -243,12 +244,12 @@ textarea.bk{width:100%;min-height:110px;border-radius:14px;border:2px solid var(
 .closeP{position:absolute;z-index:40;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:64px;height:64px;border:0;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ff9a9a,#ff3d5a 60%,#c8203a);color:#fff;font-size:30px;font-weight:900;box-shadow:0 0 0 4px #fff,0 5px 0 4px #8a1020,0 10px 16px rgba(0,0,0,.35)}
 #app[data-tab="hof"] .closeP{display:none}
 .view{bottom:0!important}
-#app:not([data-tab="hof"]) .view{background:linear-gradient(180deg,rgba(4,40,70,.82),rgba(2,24,44,.92));padding-bottom:110px}
+
 .wtools{top:auto!important;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:max(12px,env(safe-area-inset-left,0px));flex-direction:column;align-items:flex-start}.wtools .btn{border-radius:16px;font-size:15px;padding:10px 16px;box-shadow:0 0 0 3px #fff,0 4px 0 3px rgba(0,40,70,.4)}
 .wzoom{top:calc(150px + env(safe-area-inset-top,0px))!important}.wzoom button[data-act="wz"]{display:none}
 .coach{bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 .wreef{position:absolute;pointer-events:none}.wreef img{position:absolute;left:50%;bottom:26px;transform-origin:50% 100%;animation:sway 4.5s ease-in-out infinite;filter:saturate(1.1) drop-shadow(0 6px 3px rgba(0,20,40,.35))}.wreef .bsvg{position:absolute;left:0;bottom:0;filter:brightness(.8)}
-#app:not([data-tab="hof"]) .view{padding-top:calc(118px + env(safe-area-inset-top,0px))}
+
 .view.wmode::after{box-shadow:inset 0 0 90px 10px rgba(2,18,34,.45)}
 .world .bed .pl,.world .bed.ripe .pl{left:0;bottom:0;width:128px;height:130px;margin:0;animation:none!important;object-fit:fill}.world .bed.ripe .pl{animation:fieldj 1.2s ease-in-out infinite!important}@keyframes fieldj{50%{transform:translateY(-3px)}}
 .world .bed .cb{display:none}
@@ -347,6 +348,53 @@ textarea.bk{width:100%;min-height:110px;border-radius:14px;border:2px solid var(
 .wname{font-size:11px;padding:1px 8px;bottom:8px}
 .wdock .wsub{top:auto!important;bottom:40px;left:50%!important;margin-left:-65px!important;width:130px!important}
 .bub.fl{position:absolute;transform:translateX(-50%);pointer-events:auto}.outs.fl{position:absolute;right:auto;bottom:auto;pointer-events:auto}
+/* ===== Hay-Day-Fenster ===== */
+.closeP{display:none!important}
+.pbg{position:absolute;inset:0;z-index:35;background:rgba(10,20,40,.45);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));animation:fadeIn .2s}@keyframes fadeIn{from{opacity:0}}
+.pwin{position:relative;width:min(100%,860px);max-height:100%;display:flex;flex-direction:column;border-radius:26px;background:#fff6dc;box-shadow:0 0 0 5px #2a1838,0 0 0 11px #c8843a,0 0 0 15px #2a1838,0 18px 40px rgba(0,0,0,.5);animation:pop .3s cubic-bezier(.2,1.5,.4,1);margin:14px}
+.ptitle{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 60px;background:linear-gradient(180deg,#ffd76a,#ffb02e);border-radius:22px 22px 0 0;border-bottom:4px solid #2a1838}
+.ptitle img{width:38px;height:38px;margin:-8px 0}.ptitle span{font-size:24px;font-weight:900;color:#fff;-webkit-text-stroke:3px #2a1838;paint-order:stroke fill;letter-spacing:.02em}
+.px{position:absolute;right:-12px;top:-14px;width:52px;height:52px;border:0;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ff9a9a,#ff3d5a 60%,#b8203a);color:#fff;font-size:26px;font-weight:900;box-shadow:0 0 0 4px #2a1838,0 5px 0 4px #2a1838;z-index:2}
+.pbody{overflow-y:auto;padding:14px 16px 18px;-webkit-overflow-scrolling:touch}.pbody .sect{max-width:none;margin:0 0 12px}
+.pbody .sh h2{color:#2a1838;text-shadow:none;font-size:20px}.pbody .sh>small,.pbody .sect>.mu{color:#6a5a4a}.pbody .sub{color:#2a1838;text-shadow:none;font-size:18px;font-weight:900}.pbody .sub small{color:#6a5a4a}
+.pbody .orders{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.pbody .inv{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.pw-auftrag .sh h2,.pw-lager .sh h2:first-child{display:none}
+.stbub{position:absolute;transform:translateX(-50%);display:flex;align-items:center;gap:3px;padding:3px 10px 3px 4px;border-radius:14px;background:#fff;border:3px solid #2a1838;box-shadow:0 3px 0 #2a1838;font-weight:900;font-size:14px;color:#2a1838;white-space:nowrap}.stbub img{width:26px;height:26px}.stbub.full{background:#ff6a6a;color:#fff;animation:ripe 1s infinite}
+/* ===== Hochformat-Hinweis ===== */
+.rotate{display:none;position:absolute;inset:0;z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:linear-gradient(180deg,#3ad8ff,#0a5aa8);color:#fff}
+.rotate b{font-size:26px;font-weight:900;-webkit-text-stroke:3px #2a1838;paint-order:stroke fill}.rotate small{font-size:15px;font-weight:700}.rphone{font-size:80px;animation:rph 2s ease-in-out infinite}@keyframes rph{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#app:not(.portraitOK) .rotate{display:flex}}
+/* ===== Querformat-Layout (wie Hay Day) ===== */
+@media (orientation:landscape){
+.hud{padding:calc(6px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));flex-direction:row;flex-wrap:nowrap;align-items:flex-start}
+.hud .lvw{margin-right:auto}.lvb{width:62px;height:60px;font-size:24px}.xpbar{width:76px}
+.hud #hCoinsW{margin-left:0;order:1}.hud .pill.gem{order:2;margin-left:14px}.hud .pill b{font-size:26px}
+.nav{position:absolute;inset:0;width:auto;height:auto;display:block;pointer-events:none;padding:0;background:none}
+.nav button{position:absolute;pointer-events:auto;width:56px;height:56px}.nav button img{width:32px;height:32px}.nav button span{bottom:-15px;font-size:11px}
+#navAuf{left:max(14px,env(safe-area-inset-left,0px));top:calc(96px + env(safe-area-inset-top,0px))}
+#navLager{left:max(14px,env(safe-area-inset-left,0px));top:calc(170px + env(safe-area-inset-top,0px))}
+#navMehr{left:max(14px,env(safe-area-inset-left,0px));top:calc(244px + env(safe-area-inset-top,0px))}
+#navBau{right:max(16px,env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));width:78px;height:78px}#navBau img{width:48px;height:48px}
+#navShop{right:max(16px,env(safe-area-inset-right,0px));top:calc(86px + env(safe-area-inset-top,0px));width:50px;height:50px}#navShop img{width:28px;height:28px}
+.wtools{left:max(90px,calc(env(safe-area-inset-left,0px) + 90px))!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;flex-direction:row!important;gap:10px}
+.wzoom{top:calc(150px + env(safe-area-inset-top,0px))!important;right:max(22px,env(safe-area-inset-right,0px))!important}
+.hint{left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));max-width:min(44vw,380px)}.hint.pop{animation:none}
+.tutor{left:max(84px,env(safe-area-inset-left,0px));right:auto;width:min(46vw,440px);bottom:calc(70px + env(safe-area-inset-bottom,0px))}.tutor.top{top:calc(70px + env(safe-area-inset-top,0px))}
+.pmbar{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.pwin{max-height:calc(100% - 20px)}.pbody{padding:12px 16px 14px}
+.bcards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-height:none}
+.sheetbg .sheet{left:50%;right:auto;bottom:50%;width:min(92vw,820px);max-height:88%;transform:translate(-50%,60%);border-radius:26px;border:5px solid #2a1838;box-shadow:0 0 0 6px #c8843a,0 0 0 10px #2a1838,0 18px 40px rgba(0,0,0,.5)}
+.sheetbg.in .sheet{transform:translate(-50%,50%)}
+.lcity{bottom:16%;height:52%}.ld.d1{width:30%;left:35%}.ld.d0,.ld.d2{width:24%}.ld.d3,.ld.d4{width:16%}.llogo{top:4%}.lk{width:min(14vh,90px)}.lt .l1,.lt .l2{font-size:clamp(38px,11vh,80px)}.lani img{width:min(9vh,54px)}.lani{bottom:calc(10% + 54px)}
+.toast{top:calc(70px + env(safe-area-inset-top,0px))}
+}
+.sheet .px.sx{position:sticky;top:-6px;margin:-8px -6px -40px auto;align-self:flex-end;flex:0 0 auto}
+.si.stimg{width:84px!important;height:96px!important;object-fit:contain;margin:-10px 0}
+@media (orientation:landscape){.llogo{top:2%}.lt{flex-direction:row;gap:14px;margin-top:-6px}.lt .l1,.lt .l2{font-size:clamp(34px,10vh,72px)}.lk{width:min(12vh,70px)}.llogo small{margin-top:2px;font-size:14px}.lcity{bottom:14%;height:46%}.ld.d1{width:24%;left:38%}.ld.d0{width:20%;left:2%}.ld.d2{width:20%;right:2%}.ld.d3{width:13%;left:22%}.ld.d4{width:13%;right:22%}.lani{bottom:calc(9% + 46px)}.lani img{width:min(8vh,46px)}.ltip{font-size:12px;padding:4px 12px}.lbar{height:22px}.lbot{gap:4px}}
+@media (orientation:landscape){.tutor.right{left:auto;right:max(110px,env(safe-area-inset-right,0px))}}
+.tutor.right{left:auto;right:10px}
+.sheetbg{z-index:45!important}
+@media (orientation:portrait){.tutor.right{left:max(10px,env(safe-area-inset-left,0px));right:max(90px,env(safe-area-inset-right,0px))}}
 </style>
 
 </head>
@@ -1194,7 +1242,7 @@ function lampHTML(){return `<i class="lp"></i><i class="lg"></i>`}
 function itemHTML(k,gx,gy){const K=kind(k),id=k.slice(K.length+1),[w,d]=fpOf(k),pk=`data-pk="${k}"`;
 if(K=="b"){const i=+id,b=SV.beds[i]||{},p=ipos(gx,gy,1,1,150);return `<button class="bed" data-act="bed" data-i="${i}" id="bed${i}" ${pk} style="${pst(p)}">${IMG(bedSVG())}${b.c?`<img class="pl" alt="">`:""}<span class="bt"></span>${b.gold?`<span class="gl"></span>`:""}</button>`}
 if(K=="m"){const m=MACH.find(x=>x.id==id),p=ipos(gx,gy,2,2,300);return `<button class="wbld" data-act="wm" data-id="${id}" id="wb_${id}" ${pk} style="${pst(p)}">${IMG(domeSVG(m.c,id),"dome")}<img class="bico" src="${icon(m.rec[0].out)}"><span class="wname">${m.n}</span></button><span class="bub fl" data-act="wm" data-id="${id}" id="bub_${id}" style="left:${p.l+p.W/2}px;top:${p.t+12}px;z-index:${94000+p.z}"></span><span class="outs fl" data-act="wm" data-id="${id}" id="outs_${id}" style="left:${p.l+p.W-130}px;top:${p.t+p.H-100}px;z-index:${93000+p.z}"></span>`}
-if(K=="p"){const a=ANIMALS.find(x=>x.id==id),pn=SV.pens[id]||{an:[{}]},p=ipos(gx,gy,3,3,230);return `<div class="wpen" id="pen_${id}" ${pk} style="${pst(p)}">${IMG(penSVG(PEN_COL[id]))}${pn.an.map((x,j)=>{const u=.7+((j*1.37)%1.7),v=.6+((j*.83+.4)%1.8);const[lx,ly]=loc(3,3,230,u,v);return `<button class="ani" data-act="ani" data-id="${id}" data-j="${j}" id="an_${id}_${j}" style="left:${lx-34}px;top:${ly-70}px;z-index:${Math.round((u+v)*10)}"><img src="${icon(id)}" class="aimg" style="animation-delay:-${j*1.3}s"><span class="ast"></span></button>`}).join("")}</div><div class="wsign pen psign" style="left:${p.l+p.W/2}px;top:${p.t+p.H-150}px;z-index:${95000+p.z}"><b>${a.n}</b><span class="row"><button class="rb" data-act="feedAll" data-id="${id}" title="Alle füttern"><img src="${icon(a.eat)}"><i>${have(a.eat)}</i></button><button class="rb gold" data-act="collAll" data-id="${id}" title="Einsammeln"><img src="${icon(a.gives)}"></button>${pn.an.length<6?`<button class="rb plus" data-act="buyAni" data-id="${id}">+<small>${fk(Math.round(a.cost*(0.6+0.4*pn.an.length)))}</small></button>`:""}</span></div></div>`}
+if(K=="p"){const a=ANIMALS.find(x=>x.id==id),pn=SV.pens[id]||{an:[{}]},p=ipos(gx,gy,3,3,230);return `<div class="wpen" id="pen_${id}" ${pk} style="${pst(p)}">${IMG(penSVG(PEN_COL[id]))}${pn.an.map((x,j)=>{const u=.7+((j*1.37)%1.7),v=.6+((j*.83+.4)%1.8);const[lx,ly]=loc(3,3,230,u,v);return `<button class="ani" data-act="ani" data-id="${id}" data-j="${j}" id="an_${id}_${j}" style="left:${lx-34}px;top:${ly-70}px;z-index:${Math.round((u+v)*10)}"><img src="${icon(id)}" class="aimg" style="animation-delay:-${j*1.3}s"><span class="ast"></span></button>`}).join("")}</div><div class="wsign pen psign" style="left:${p.l+p.W/2}px;top:${p.t+p.H-150}px;z-index:${95000+p.z}"><b>${a.n}</b><span class="row"><button class="rb" data-act="feedAll" data-id="${id}" title="Alle füttern"><img src="${icon(a.eat)}"><i>${have(a.eat)}</i></button><button class="rb gold" data-act="collAll" data-id="${id}" title="Einsammeln"><img src="${icon(a.gives)}"></button>${pn.an.length<6?`<button class="rb plus" data-act="buyAni" data-id="${id}">+<small>${fk(Math.round(a.cost*(0.6+0.4*pn.an.length)))}</small></button>`:""}</span></div>`}
 if(K=="haus"){const p=ipos(gx,gy,3,3,380);return `<button class="wbld haus" data-act="tab" data-t="mehr" ${pk} style="${pst(p)}">${IMG(domeSVG("#ff6b8a","haus",1),"dome")}<span class="wname">Rathaus</span></button>`}
 if(K=="board"){const p=ipos(gx,gy,3,3,260),rdy=SV.orders.filter(o=>!o.wait&&canDo(o)).length,fl=SV.orders.filter(o=>!o.wait).slice(0,3);const[vx,vy]=loc(3,3,260,2.3,1.2);
 return `<button class="wboard" data-act="tab" data-t="auftrag" id="wBoard" ${pk} style="${pst(p)}">${IMG(`<svg class="bsvg" viewBox="0 0 ${3*TW} 260" width="${3*TW}" height="260">${tileSVG(3,3,260,"#e8cc90","#b08a50",4)}</svg>`)}<span class="board"><b>Aufträge</b><span class="bfish">${fl.map(o=>`<img src="${fishURL(o.f)}">`).join("")}</span></span><span class="van" style="left:${vx-80}px;top:${vy-110}px">${IMG(vanSVG(),"van")}</span>${fl.map((o,i)=>{const[cx,cy]=loc(3,3,260,.6+i*.7,2.6);return `<img class="cust" src="${fishURL(o.f)}" style="left:${cx-35}px;top:${cy-70}px;animation-delay:-${i*1.1}s">`}).join("")}${rdy?`<i class="badge wbadge">${rdy}</i>`:""}</button>`}
@@ -1279,7 +1327,7 @@ const TUT=[
 {t:"Schiebe die Mühle auf einen freien Platz. <b>Grün</b> heißt: passt! Dann tippe auf <b>✓</b>.",el:()=>PM?$("pmOk"):null,ok:()=>!!SV.mach.muehle,done(){addItem("algen",6)}},
 {t:"Die Mühle macht <b>Futter aus Algen</b>. Ich habe dir 6 Algen geschenkt! <b>Tippe auf die Mühle</b> und dann auf ein Rezept.",on(){focusKey("m:muehle")},el:()=>q1(".sheet .rec")||q1(".sheet .job.empty")||$("wb_muehle"),ok:()=>SV.mach.muehle&&SV.mach.muehle.q.length>0,done(){const s=SV.mach.muehle;s.q.forEach(j=>{j.dur=3000;if(j.end)j.end=now()+3000});setTimeout(closeSheet,600)}},
 {t:"Das Futter ist gleich fertig … Wenn die Blase hüpft, <b>tippe auf die Mühle</b>, um es abzuholen.",el:()=>q1(".sheet .job:not(.empty):not(.up)")||$("wb_muehle"),ok:()=>have("pfutter")>0},
-{t:"Jetzt holen wir <b>Tiere</b>! Tippe wieder auf <b>Bauen</b>.",on(){ensureLvl(3);if(SV.coins<80)SV.coins=80},el:()=>$("navBau"),ok:()=>!!q1(".bshop")||!!PM||!!SV.pens.muschel},
+{t:"Jetzt holen wir <b>Tiere</b>! Tippe wieder auf <b>Bauen</b>.",on(){closeSheet();ensureLvl(3);if(SV.coins<80)SV.coins=80},el:()=>$("navBau"),ok:()=>!!q1(".bshop")||!!PM||!!SV.pens.muschel},
 {t:"Öffne <b>Tiere</b> und wähle das <b>Muschel-Gehege</b>.",el:()=>{if(!q1(".bshop"))return $("navBau");if(BT!="tie")return $("bt_tie");return q1('.bcard[data-k="p:muschel"]')},ok:()=>(PM&&PM.key=="p:muschel")||!!SV.pens.muschel},
 {t:"Platziere das Gehege und tippe auf <b>✓</b>.",el:()=>PM?$("pmOk"):null,ok:()=>!!SV.pens.muschel},
 {t:"Füttere die Muschel: <b>tippe auf das Futter-Symbol</b> am Schild des Geheges.",on(){focusKey("p:muschel");if(!have("pfutter"))addItem("pfutter",1)},el:()=>q1('[data-act=feedAll][data-id=muschel]'),ok:()=>SV.pens.muschel&&SV.pens.muschel.an.some(a=>a.end),done(){SV.pens.muschel.an.forEach(a=>{if(a.end)a.end=now()+3000})}},
@@ -1292,7 +1340,7 @@ tut=function(){const c=$("coach");if(c)c.hidden=true;let box=$("tutor"),ar=$("ta
 if(!box){box=document.createElement("div");box.id="tutor";box.className="tutor";$("app").appendChild(box);ar=document.createElement("div");ar.id="tarrow";ar.className="tarrow";ar.innerHTML="⬇";$("app").appendChild(ar)}
 const S=TUT[SV.tb];if(TSTEP!==SV.tb){TSTEP=SV.tb;try{S.on&&S.on()}catch(e){}box.innerHTML=`<img class="kiemi" src="${fishURL("Echter Clownfisch")}"><div class="tb"><p>${S.t}</p>${S.btn?`<button class="btn gold" data-act="tutNext">${S.btn}</button>`:""}<small>Schritt ${SV.tb+1} von ${TUT.length}</small></div>`}
 if(S.ok&&S.ok()){try{S.done&&S.done()}catch(e){}SV.tb++;save();SFX.done&&SFX.done();tut();return}
-const blocked=!!document.querySelector(".modal");box.hidden=blocked;box.classList.toggle("top",!!document.querySelector(".sheetbg")||!!PM);tArrow()};
+const blocked=!!document.querySelector(".modal");box.hidden=blocked;tArrow()};
 function tArrow(){const ar=$("tarrow");if(!ar)return;const S=TUT[SV.tb];const el=S&&S.el&&!document.querySelector(".modal")?S.el():null;if(!el){ar.hidden=true;return}const r=el.getBoundingClientRect();if(!r.width){ar.hidden=true;return}ar.hidden=false;const up=r.top<150;ar.classList.toggle("up",up);ar.style.left=(r.left+r.width/2-22)+"px";ar.style.top=(up?r.bottom+6:r.top-54)+"px";
 document.querySelectorAll(".tglow").forEach(e=>{if(e!==el)e.classList.remove("tglow")});el.classList.add("tglow")}
 ACT.tutNext=()=>{const S=TUT[SV.tb];try{S.done&&S.done()}catch(e){}SV.tb++;if(SV.tb>=TUT.length){SV.tb=99;SV.tut=5;SV.gems+=10;toast("Tutorial geschafft!","Geschenk: 10 Juwelen");document.querySelectorAll(".tglow").forEach(e=>e.classList.remove("tglow"));setTimeout(loginCheck,1500)}save();render();tut()};
@@ -1372,6 +1420,59 @@ const nb=MACH.find(m=>!SV.mach[m.id]&&m.lvl<=SV.lvl&&SV.coins>=m.cost);if(nb)ret
 let HK="";function hintTick(){let h=$("hint");if(!h){h=document.createElement("button");h.id="hint";h.className="hint";h.dataset.act="hintGo";$("app").appendChild(h)}const n=document.querySelector(".modal,.sheetbg")?null:nextHint();if(!n){h.hidden=true;HK="";return}h.hidden=false;const key=n.t;if(key!==HK){HK=key;h.innerHTML=`<img class="hk" src="${fishURL("Echter Clownfisch")}"><span>${n.t}</span><img class="hi" src="${n.ic}">`;h._n=n;h.classList.remove("pop");void h.offsetWidth;h.classList.add("pop")}}
 ACT.hintGo=()=>{const h=$("hint"),n=h&&h._n;if(!n)return;if(n.k)focusKey(n.k);if(n.tab)setTab(n.tab);if(n.act)ACT[n.act]()};
 setInterval(()=>{try{hintTick()}catch(e){}},1200);
+
+/* ================= Querformat, Hay-Day-Fenster, Scheune & Silo ================= */
+/* ---------- Scheune & Silo als Gebäude ---------- */
+FP.scheune=[2,2];FP.silo=[2,2];BIG.add("scheune");BIG.add("silo");
+if(!SV.pl.scheune){const h=SV.pl.haus||[23,14];SV.pl.scheune=findFree("scheune",h[0]-3,h[1]+1)}
+if(!SV.pl.silo){const s=SV.pl.scheune;SV.pl.silo=findFree("silo",s[0]-3,s[1])}
+function barnSVG(){const w=2,d=2,H=300,m=.12,P=(u,v,z=0)=>{const[x,y]=loc(w,d,H,u,v);return[x,y-z]},pt=a=>a.map(p=>p.join(",")).join(" "),wh=96,rh=80;
+const A=P(m,m),B=P(w-m,m),C=P(w-m,d-m),D=P(m,d-m),up=(p,z)=>[p[0],p[1]-z];const r1=P(m,d/2,wh+rh),r2=P(w-m,d/2,wh+rh);
+const planks=(a,b,n,col)=>{let s="";for(let i=1;i<n;i++){const f=i/n;const x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f;s+=`<path d="M${x} ${y}v-${wh}" stroke="${col}" stroke-width="2.5" opacity=".55"/>`}return s};
+const[dx,dy]=P(.62,d-m),[ex,ey]=P(1.38,d-m);const door=`<polygon points="${dx},${dy} ${ex},${ey} ${ex},${ey-64} ${dx},${dy-64}" fill="#fff4e8"/><polygon points="${dx+5},${dy-3} ${ex-5},${ey-3} ${ex-5},${ey-58} ${dx+5},${dy-58}" fill="#c8303a"/><path d="M${dx+5} ${dy-3}L${ex-5} ${ey-58}M${ex-5} ${ey-3}L${dx+5} ${dy-58}M${(dx+ex)/2} ${(dy+ey)/2-3}v-55" stroke="#fff4e8" stroke-width="5"/>`;
+const[gx2,gy2]=P(w-m,d/2,wh+30);
+return `<svg class="bsvg" viewBox="0 0 ${2*TW} ${H}" width="${2*TW}" height="${H}">${tileSVG(2,2,H,"#d8c49a","#a88a5a",6)}<ellipse cx="${C[0]}" cy="${C[1]+2}" rx="${TW*.8}" ry="${TH*.4}" fill="#000" opacity=".14"/>
+<polygon points="${pt([D,C,up(C,wh),up(D,wh)])}" fill="#e8505a"/>${planks(D,C,9,"#a82838")}<polygon points="${pt([C,B,up(B,wh),up(C,wh)])}" fill="#c83a48"/>${planks(C,B,9,"#8a1a28")}
+<path d="M${D[0]} ${D[1]}L${C[0]} ${C[1]}L${B[0]} ${B[1]}" stroke="#fff4e8" stroke-width="6" fill="none"/><path d="M${D[0]} ${D[1]-wh}L${C[0]} ${C[1]-wh}L${B[0]} ${B[1]-wh}M${C[0]} ${C[1]}V${C[1]-wh}" stroke="#fff4e8" stroke-width="6" fill="none"/>${door}
+<polygon points="${pt([up(C,wh),up(B,wh),r2])}" fill="#d84452" stroke="#fff4e8" stroke-width="5" stroke-linejoin="round"/><polygon points="${gx2-14},${gy2+10} ${gx2+14},${gy2-4} ${gx2+14},${gy2-30} ${gx2-14},${gy2-16}" fill="#3a2a1a" stroke="#fff4e8" stroke-width="4"/><path d="M${gx2-14} ${gy2-6}l28 -14" stroke="#e8c060" stroke-width="5"/>
+<polygon points="${pt([up(D,wh-4),up(C,wh-4),[r2[0],r2[1]],[r1[0],r1[1]]])}" fill="#2a6a8a" stroke="#1a3a5a" stroke-width="3" stroke-linejoin="round"/>${[.2,.4,.6,.8].map(f=>{const a=[D[0]+(r1[0]-D[0])*f,D[1]-wh+4+(r1[1]-D[1]+wh-4)*f],b=[C[0]+(r2[0]-C[0])*f,C[1]-wh+4+(r2[1]-C[1]+wh-4)*f];return `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="#1a4a6a" stroke-width="3"/>`}).join("")}
+<path d="M${r1[0]} ${r1[1]}L${r2[0]} ${r2[1]}" stroke="#fff4e8" stroke-width="6" stroke-linecap="round"/></svg>`}
+function siloSVG(){const H=360,W=2*TW,cx=W/2,cy=H-TH,rx=W*.26,ry=rx/2,hh=190,ty=cy-hh;let rings="";for(let i=1;i<6;i++){const y=cy-hh*i/6;rings+=`<path d="M${cx-rx} ${y}A${rx} ${ry} 0 0 0 ${cx+rx} ${y}" stroke="#2a8a9a" stroke-width="4" fill="none"/>`}
+return `<svg class="bsvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${tileSVG(2,2,H,"#d8c49a","#a88a5a",6)}<ellipse cx="${cx}" cy="${cy+4}" rx="${rx*1.3}" ry="${ry*1.3}" fill="#000" opacity=".14"/><defs><linearGradient id="sil" x1="0" x2="1"><stop offset="0" stop-color="#3ab8c8"/><stop offset=".4" stop-color="#9af0f8"/><stop offset="1" stop-color="#2a8a9a"/></linearGradient></defs>
+<path d="M${cx-rx} ${ty}V${cy}A${rx} ${ry} 0 0 0 ${cx+rx} ${cy}V${ty}Z" fill="url(#sil)"/>${rings}<rect x="${cx-12}" y="${ty+30}" width="24" height="${hh-40}" rx="10" fill="#1a5a6a"/><rect x="${cx-8}" y="${ty+30+(hh-40)*.45}" width="16" height="${(hh-40)*.55-4}" rx="7" fill="#ffd23c"/>
+<path d="M${cx+rx*.7} ${ty+10}V${cy+ry*.6}M${cx+rx*.9} ${ty+14}V${cy+ry*.4}" stroke="#c8843a" stroke-width="4"/>${[...Array(9)].map((_,i)=>`<path d="M${cx+rx*.7} ${ty+24+i*18}h${rx*.2}" stroke="#c8843a" stroke-width="3"/>`).join("")}
+<path d="M${cx-rx-6} ${ty}A${rx+6} ${rx*1.05} 0 0 1 ${cx+rx+6} ${ty}A${rx+6} ${ry+3} 0 0 1 ${cx-rx-6} ${ty}Z" fill="#ff6b5a" stroke="#c8402a" stroke-width="4"/><path d="M${cx-rx*.5} ${ty-rx*.6}A${rx*.7} ${rx*.7} 0 0 1 ${cx} ${ty-rx*.95}" stroke="#ffd0c8" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="${cx}" cy="${ty-rx*1.05}" r="9" fill="#ffd23c" stroke="#c88a10" stroke-width="3"/></svg>`}
+{const I0=itemHTML;itemHTML=function(k,gx,gy){const K=kind(k);if(K=="scheune"||K=="silo"){const st=K=="silo"?"silo":"lager",p=ipos(gx,gy,2,2,K=="silo"?360:300),u=used(st),c=capOf(st),full=u>=c*.95;
+return `<button class="wbld wstore" data-act="store" data-st="${st}" id="wb_${K}" data-pk="${k}" style="${pst(p)}">${IMG(K=="silo"?siloSVG():barnSVG(),"dome")}<span class="wname">${K=="silo"?"Silo":"Scheune"}</span></button><span class="stbub fl ${full?"full":""}" data-act="store" data-st="${st}" style="left:${p.l+p.W/2}px;top:${p.t+(K=="silo"?40:70)}px;z-index:${94000+p.z}"><img src="${icon(K=="silo"?"seegras":"pfutter")}">${u}/${c}</span>`}return I0(k,gx,gy)}}
+ACT.store=d=>{LST=d.st;setTab("lager")};let LST="lager";
+/* Lager-Fenster nach Scheune/Silo getrennt */
+{const LH=lagerHTML;lagerHTML=function(){const h=LH();return h}}
+/* ---------- Fenster (Popups) über der sichtbaren Stadt ---------- */
+const PT={auftrag:["Aufträge","schatz"],lager:["Scheune & Silo","pfutter"],shop:["Juwelen-Shop","juwel"],mehr:["Rathaus","perle"]};
+{const oR=render;let lastT="";render=function(){const t=TAB;let pn=$("panel");if(t=="hof"){oR();if(pn)pn.remove();$("app").dataset.tab="hof";lastT=t;return}
+TAB="hof";oR();TAB=t;$("app").dataset.tab=t;if(!pn){pn=document.createElement("div");pn.id="panel";pn.className="pbg";pn.onclick=e=>{if(e.target==pn)setTab("hof")};$("app").appendChild(pn)}
+const body=$("pbody"),sc=body&&lastT==t?body.scrollTop:0;const[tt,ic]=PT[t]||[t,"perle"];const html=({auftrag:ordersHTML,lager:lagerHTML,shop:shopHTML,mehr:mehrHTML})[t]();
+pn.innerHTML=`<div class="pwin pw-${t}"><div class="ptitle"><img src="${icon(ic)}"><span>${tt}</span><button class="px" data-act="tab" data-t="hof" aria-label="Schließen">✕</button></div><div class="pbody" id="pbody">${html}</div></div>`;$("pbody").scrollTop=sc;lastT=t;tick();if(t=="mehr"&&typeof drawWheel=="function")drawWheel();placeBar&&placeBar()}}
+/* ---------- Hochformat-Hinweis (das Spiel läuft im Querformat) ---------- */
+{const r=document.createElement("div");r.id="rotate";r.className="rotate";r.innerHTML=`<div class="rphone">📱</div><b>Bitte dreh dein Handy!</b><small>Korallenhof spielt man im Querformat.</small><button class="btn alt sm" id="rotNo">Trotzdem im Hochformat spielen</button>`;$("app").appendChild(r);$("rotNo").onclick=()=>{$("app").classList.add("portraitOK")};
+const lockL=()=>{try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{})}catch(e){}};addEventListener("pointerdown",lockL,{once:true})}
+/* Knöpfe benennen */
+document.querySelectorAll('.nav [data-t="shop"]').forEach(b=>b.id="navShop");document.querySelectorAll('.nav [data-t="mehr"]').forEach(b=>b.id="navMehr");
+{const s=$("navLager");if(s){s.querySelector("img").src=svgURL(FX(`<path d="M6 30L32 12l26 18v28H6Z" fill="#e8505a"/><path d="M6 30L32 12l26 18" stroke="#2a6a8a" stroke-width="6" fill="none" stroke-linejoin="round"/><rect x="20" y="34" width="24" height="24" fill="#fff4e8"/><path d="M20 34l24 24M44 34L20 58" stroke="#c8303a" stroke-width="3"/>`))}const m=$("navMehr");if(m)m.querySelector("span").textContent="Rathaus"}
+{const S0=sheet;sheet=function(h){S0(`<button class="px sx" data-act="closeS" aria-label="Schließen">✕</button>`+h)}}
+{const SC=stCard;stCard=function(st){return SC(st).replace(/<img class="si" src="[^"]*">/,`<img class="si stimg" src="${imgSrc(st=="silo"?siloSVG():barnSVG())}">`).replace("<b>Lager ·","<b>Scheune ·")}}
+/* Kiemis Sprechblase weicht dem Ziel aus */
+{const TA=tArrow;tArrow=function(){TA();const box=$("tutor");if(!box||box.hidden)return;const S=TUT[SV.tb];const el=S&&S.el&&!document.querySelector(".modal")?S.el():null;if(!el)return;const r=el.getBoundingClientRect();
+const hit=()=>{const b=box.getBoundingClientRect();return !(b.right<r.left-10||b.left>r.right+10||b.bottom<r.top-10||b.top>r.bottom+10)};
+const opts=[["",""],["top",""],["","right"],["top","right"]];for(const[a,c]of opts){box.classList.toggle("top",a=="top");box.classList.toggle("right",c=="right");if(!hit())return}}}
+/* Hohe Gebäude verdecken nichts: dahinter (nach oben) bleiben 2 Felder frei */
+{const TALL=new Set(["m","haus","scheune","silo"]);const isTall=k=>TALL.has(kind(k));
+const backZone=(k,gx,gy)=>{const[w,d]=fpOf(k),c=[];for(let x=gx-3;x<gx+w;x++)for(let y=gy-3;y<gy+d;y++){if(x>=gx&&y>=gy)continue;if(x>=gx-1&&y>=gy-1)continue;c.push(x+","+y)}return c};
+const V2=validAt;validAt=function(k,gx,gy,M){if(!V2(k,gx,gy,M))return false;if(isWeg(k))return true;M=M||cellMap(k);
+if(isTall(k))for(const c of backZone(k,gx,gy)){const o=M.get(c);if(o&&!isWeg(o)&&!o.startsWith("o:"))return false}
+const[w,d]=fpOf(k);const mine=new Set();for(let x=gx;x<gx+w;x++)for(let y=gy;y<gy+d;y++)mine.add(x+","+y);
+for(const o in SV.pl){if(o===k||!isTall(o))continue;const[ox,oy]=SV.pl[o];for(const c of backZone(o,ox,oy))if(mine.has(c))return false}return true};
+if(SV.plV!=3){SV.plV=3;const ks=Object.keys(SV.pl).sort((a,b)=>(isTall(b)-isTall(a))||(isBig(b)-isBig(a))||(isWeg(a)-isWeg(b)));const old={...SV.pl};SV.pl={};for(const k of ks){const p=old[k];if(validAt(k,p[0],p[1]))SV.pl[k]=p;else if(kind(k)=="x"&&!isWeg(k))continue;else SV.pl[k]=findFree(k,p[0],p[1])}save()}}
 
 /* ---------- Start ---------- */
 render();loader();
