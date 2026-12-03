@@ -89,6 +89,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0}[hidden]{displa
 .wt{flex:0 0 auto;z-index:3}.wx{z-index:5}.wb{min-height:0;flex:1 1 auto}
 .bk img,.fish img,.offf img,.disc>img,.lfish img,.buy img{aspect-ratio:208/168;height:auto}.win{height:auto}.wbook{height:min(86vh,720px)}
 .disc .rays{pointer-events:none}.loader{overflow:hidden}
+.cbox b{white-space:nowrap}
 </style>
 </head><body><div id="app">
 <div class="sea"><div class="rays"></div><div id="bubbles" class="bubbles"></div><div class="sand"></div><div id="plants" class="plants"></div></div>
@@ -120,7 +121,7 @@ function fmt(n){if(n<1000)return Math.floor(n).toLocaleString("de-DE");let i=0;w
 /* ---------- Spielstand ---------- */
 const KEY="quatschfische1";
 const FIELDS=[[4,3],[4,4],[5,4],[5,5],[6,5],[6,6]];
-let S={coins:25,grid:[],best:1,bought:{},up:{field:0,egg:0,eggq:0,inc:0,off:0},seen:{1:1},eggT:0,last:Date.now(),tut:0,mute:false,boostEnd:0,total:0,merges:0};
+let S={coins:25,grid:[],best:1,bought:{},up:{field:0,shop:0,egg:0,eggq:0,inc:0,off:0},seen:{1:1},eggT:0,last:Date.now(),tut:0,mute:false,boostEnd:0,total:0,merges:0};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S=Object.assign(S,s,{up:Object.assign(S.up,s.up||{})})}catch(e){}
 const cols=()=>FIELDS[S.up.field][0],rows=()=>FIELDS[S.up.field][1],cellsN=()=>cols()*rows();
 function fixGrid(){const n=cellsN();while(S.grid.length<n)S.grid.push(0);if(S.grid.length>n)S.grid.length=n}
@@ -130,7 +131,7 @@ function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S)
 const incOf=l=>Math.pow(2.45,l-1);
 const mult=()=>(1+.25*S.up.inc)*(S.boostEnd>Date.now()?2:1);
 const income=()=>S.grid.reduce((a,l)=>a+(l>0?incOf(l):0),0)*mult();
-const buyLvl=()=>Math.max(1,Math.floor((S.best-2)/3),Math.min(eggLvl(),S.best-3));
+const buyLvl=()=>Math.max(1,Math.min(1+(S.up.shop||0),S.best-3));
 const cost0=l=>8*Math.pow(4.4,l-1);
 const price=l=>Math.ceil(cost0(l)*Math.pow(1.15,S.bought[l]||0));
 const eggTime=()=>Math.max(2,12*Math.pow(.85,S.up.egg));
@@ -138,6 +139,7 @@ const eggLvl=()=>Math.min(1+S.up.eggq,Math.max(1,S.best-3));
 const offH=()=>1+S.up.off;
 const UPS=[
 {id:"field",n:"Größeres Aquarium",d:()=>{const f=FIELDS[S.up.field+1];return f?`${cols()}×${rows()} → ${f[0]}×${f[1]} Plätze`:"Maximale Größe"},max:FIELDS.length-1,cost:l=>[1200,15000,250000,5e6,1.5e8][l],ic:"🐠"},
+{id:"shop",n:"Bessere Fische kaufen",d:()=>{const nx=Math.min(2+(S.up.shop||0),Math.max(1,S.best-3));return `Kaufen gibt Level ${buyLvl()}`+(nx>buyLvl()?` → Level ${nx}`:` · nächste Stufe ab bestem Fisch Level ${(S.up.shop||0)+5}`)},max:25,cost:l=>Math.ceil(2500*Math.pow(7,l)),ic:"🛒",need:()=>2+(S.up.shop||0)<=Math.max(1,S.best-3)},
 {id:"egg",n:"Schnellere Eier",d:()=>`Alle ${eggTime().toFixed(1).replace(".",",")} s ein Ei`,max:14,cost:l=>Math.ceil(350*Math.pow(2.9,l)),ic:"🥚"},
 {id:"eggq",n:"Bessere Eier",d:()=>`Aus Eiern schlüpft Level ${eggLvl()}`,max:12,cost:l=>Math.ceil(6000*Math.pow(10,l)),ic:"✨"},
 {id:"inc",n:"Mehr Münzen",d:()=>`Alle Fische verdienen +${S.up.inc*25} %`,max:40,cost:l=>Math.ceil(800*Math.pow(3.1,l)),ic:"💰"},
@@ -232,10 +234,10 @@ function shake(el){el.classList.remove("shake");void el.offsetWidth;el.classList
 /* ---------- Fenster ---------- */
 function win(title,html,cls=""){const ex=$("win");if(ex&&ex.dataset.t==title){const wb=ex.querySelector(".wb"),st=wb.scrollTop;wb.innerHTML=html;wb.scrollTop=st;return}closeWin();const d=document.createElement("div");d.className="wbg";d.id="win";d.dataset.t=title;d.innerHTML=`<div class="win ${cls}"><div class="wt"><span>${title}</span><button class="wx" data-a="close">✕</button></div><div class="wb">${html}</div></div>`;d.addEventListener("pointerdown",e=>{if(e.target==d)closeWin()});document.body.appendChild(d)}
 function closeWin(){const w=$("win");if(w)w.remove()}
-function upWin(){win("Upgrades",UPS.map(u=>{const l=S.up[u.id],mx=l>=u.max,c=mx?0:u.cost(l);return `<div class="up"><span class="ui">${u.ic}</span><div class="ut"><b>${u.n} <small>Stufe ${l}</small></b><small>${u.d()}</small></div><button class="btn ${!mx&&S.coins>=c?"gold":""}" data-a="up" data-id="${u.id}" ${mx?"disabled":""}>${mx?"Max":"🪙 "+fmt(c)}</button></div>`}).join(""),"wup")}
+function upWin(){win("Upgrades",UPS.map(u=>{const l=S.up[u.id]||0,mx=l>=u.max||(u.need&&!u.need()),c=l>=u.max?0:u.cost(l);return `<div class="up"><span class="ui">${u.ic}</span><div class="ut"><b>${u.n} <small>Stufe ${l}</small></b><small>${u.d()}</small></div><button class="btn ${!mx&&S.coins>=c?"gold":""}" data-a="up" data-id="${u.id}" ${mx?"disabled":""}>${l>=u.max?"Max":mx?"🔒":"🪙 "+fmt(c)}</button></div>`}).join(""),"wup")}
 /* Alle Fische unter dem Mindest-Level sofort hochstufen */
 let LFLOOR=0;function promote(){const f=eggLvl();if(f<=LFLOOR&&LFLOOR){return}LFLOOR=f;let n=0;S.grid.forEach((l,i)=>{if(l>0&&l<f){S.grid[i]=f;n++;drawCell(i,"born");burst(CELLS[i],f)}});if(n){SFX.merge(f);if(!S.seen[f]){S.seen[f]=1;discover(f)}if(f>S.best)S.best=f;toast(n+(n==1?" Fisch":" Fische")+" aufgewertet!","Alle sind jetzt mindestens Level "+f);save();ui()}}
-function doUp(id){const u=UPS.find(x=>x.id==id),l=S.up[id];if(l>=u.max)return;const c=u.cost(l);if(S.coins<c){SFX.no();return}S.coins-=c;S.up[id]++;SFX.fan();if(id=="eggq")promote();if(id=="field"){buildBoard();toast("Aquarium vergrößert!",`${cols()}×${rows()} Plätze`)}save();ui();upWin()}
+function doUp(id){const u=UPS.find(x=>x.id==id),l=S.up[id]||0;if(l>=u.max||(u.need&&!u.need()))return;const c=u.cost(l);if(S.coins<c){SFX.no();return}S.coins-=c;S.up[id]++;SFX.fan();if(id=="eggq")promote();if(id=="field"){buildBoard();toast("Aquarium vergrößert!",`${cols()}×${rows()} Plätze`)}save();ui();upWin()}
 function bookWin(){let h=`<p class="mu">Merge gleiche Fische, um neue zu entdecken! ${Object.keys(S.seen).length}/${MAXL} entdeckt</p><div class="book">`;for(let l=1;l<=MAXL;l++){const k=S.seen[l];h+=`<div class="bk ${k?"":"unk"}"><img src="${fishImg(l)}" data-l="${l}"><b>${k?NAMES[l-1]:"???"}</b><small>Level ${l}${k?" · 🪙 "+fmt(incOf(l))+"/s":""}</small></div>`}win("Fischbuch",h+"</div>","wbook")}
 function shopWin(){const bo=S.boostEnd>Date.now();win("Extras",`${STORE?"":`<div class="up"><span class="ui">🚀</span><div class="ut"><b>Turbo ×2</b><small>${bo?"Läuft noch "+Math.ceil((S.boostEnd-Date.now())/1000)+" s":"Alle Fische verdienen 3 Minuten doppelt"}</small></div><button class="btn gold" data-a="boost">Werbung ansehen</button></div>`}
 <div class="up"><span class="ui">🔊</span><div class="ut"><b>Töne</b><small>${S.mute?"Aus":"An"}</small></div><button class="btn" data-a="mute">${S.mute?"Einschalten":"Ausschalten"}</button></div>
@@ -265,7 +267,7 @@ tutor.hidden=true;hand.hidden=true}
 /* ---------- Anzeige ---------- */
 let shownCoins=S.coins;
 function ui(){const l=buyLvl(),p=price(l);$("buyL").textContent="Level "+l;$("buyP").textContent=fmt(p);$("buyImg").src=fishImg(l);$("buyImg").dataset.l=l;$("buyB").classList.toggle("can",S.coins>=p);
-const canUp=UPS.some(u=>S.up[u.id]<u.max&&S.coins>=u.cost(S.up[u.id]));$("upDot").hidden=!canUp;$("inc").textContent=fmt(income())+"/s";$("boostTag").hidden=!(S.boostEnd>Date.now());
+const canUp=UPS.some(u=>(S.up[u.id]||0)<u.max&&(!u.need||u.need())&&S.coins>=u.cost(S.up[u.id]||0));$("upDot").hidden=!canUp;$("inc").textContent=fmt(income())+"/s";$("boostTag").hidden=!(S.boostEnd>Date.now());
 const pct=S.eggT/eggTime();$("eggBar").style.width=Math.min(100,pct*100)+"%";$("bookN").textContent=Object.keys(S.seen).length+"/"+MAXL}
 let lt=performance.now(),acc=0,uiT=0,saveT=0,flT=0;
 function loop(t){const dt=Math.min(.5,(t-lt)/1000);lt=t;const inc=income();S.coins+=inc*dt;S.total+=inc*dt;
