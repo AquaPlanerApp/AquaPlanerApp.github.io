@@ -96,6 +96,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0}[hidden]{displa
 .buy .bp b{font-size:22px}.buy:not(.can) .bp{color:#c8303a}
 .bot{padding-top:26px}
 @media (orientation:landscape) and (max-height:520px){.buy{padding-top:24px}.buy .bp{top:-18px}}
+.up.inst{background:linear-gradient(90deg,#e8fbff,#fff)}.steps{display:flex;flex-direction:column;gap:10px}.st{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:#fff;box-shadow:0 0 0 3px var(--ink);font-size:16px}.st>b{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:#ffd23c;box-shadow:0 0 0 3px var(--ink);display:flex;align-items:center;justify-content:center;font-size:18px}.ico{font-size:20px}
 </style>
 </head><body><div id="app">
 <div class="sea"><div class="rays"></div><div id="bubbles" class="bubbles"></div><div class="sand"></div><div id="plants" class="plants"></div></div>
@@ -245,7 +246,14 @@ function upWin(){win("Upgrades",UPS.map(u=>{const l=S.up[u.id]||0,mx=l>=u.max||(
 let LFLOOR=0;function promote(){const f=Math.max(eggLvl(),buyLvl());if(f<=LFLOOR&&LFLOOR){return}LFLOOR=f;let n=0;S.grid.forEach((l,i)=>{if(l>0&&l<f){S.grid[i]=f;n++;drawCell(i,"born");burst(CELLS[i],f)}});if(n){SFX.merge(f);if(!S.seen[f]){S.seen[f]=1;discover(f)}if(f>S.best)S.best=f;toast(n+(n==1?" Fisch":" Fische")+" aufgewertet!","Alle sind jetzt mindestens Level "+f);save();ui()}}
 function doUp(id){const u=UPS.find(x=>x.id==id),l=S.up[id]||0;if(l>=u.max||(u.need&&!u.need()))return;const c=u.cost(l);if(S.coins<c){SFX.no();return}S.coins-=c;S.up[id]++;SFX.fan();if(id=="eggq"||id=="shop")promote();if(id=="field"){buildBoard();toast("Aquarium vergrößert!",`${cols()}×${rows()} Plätze`)}save();ui();upWin()}
 function bookWin(){let h=`<p class="mu">Merge gleiche Fische, um neue zu entdecken! ${Object.keys(S.seen).length}/${MAXL} entdeckt</p><div class="book">`;for(let l=1;l<=MAXL;l++){const k=S.seen[l];h+=`<div class="bk ${k?"":"unk"}"><img src="${fishImg(l)}" data-l="${l}"><b>${k?NAMES[l-1]:"???"}</b><small>Level ${l}${k?" · 🪙 "+fmt(incOf(l))+"/s":""}</small></div>`}win("Fischbuch",h+"</div>","wbook")}
-function shopWin(){const bo=S.boostEnd>Date.now();win("Extras",`${STORE?"":`<div class="up"><span class="ui">🚀</span><div class="ut"><b>Turbo ×2</b><small>${bo?"Läuft noch "+Math.ceil((S.boostEnd-Date.now())/1000)+" s":"Alle Fische verdienen 3 Minuten doppelt"}</small></div><button class="btn gold" data-a="boost">Werbung ansehen</button></div>`}
+/* ---------- Installieren ---------- */
+let DEFP=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();DEFP=e});
+const isApp=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1);
+function installRow(){if(!STORE||isApp())return "";return `<div class="up inst"><span class="ui">📲</span><div class="ut"><b>Als App installieren</b><small>Fish Merge auf deinen Startbildschirm – startet wie eine echte App, auch ohne Internet</small></div><button class="btn gold" data-a="install">Installieren</button></div>`}
+function install(){if(DEFP){DEFP.prompt();DEFP.userChoice.then(()=>{DEFP=null;closeWin()});return}
+win("App installieren",isIOS()?`<div class="steps"><div class="st"><b>1</b><span>Tippe unten in Safari auf <b>Teilen</b> <span class="ico">⬆️</span></span></div><div class="st"><b>2</b><span>Wähle <b>„Zum Home-Bildschirm“</b> <span class="ico">➕</span></span></div><div class="st"><b>3</b><span>Tippe oben rechts auf <b>„Hinzufügen“</b></span></div><p class="mu">Wichtig: Das klappt nur in <b>Safari</b>, nicht in anderen Browsern.</p></div>`:`<div class="steps"><div class="st"><b>1</b><span>Tippe oben rechts im Browser auf <b>⋮</b> (drei Punkte)</span></div><div class="st"><b>2</b><span>Wähle <b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b></span></div><div class="st"><b>3</b><span>Bestätige mit <b>„Installieren“</b></span></div></div>`)}
+function shopWin(){const bo=S.boostEnd>Date.now();win("Extras",`${installRow()}${STORE?"":`<div class="up"><span class="ui">🚀</span><div class="ut"><b>Turbo ×2</b><small>${bo?"Läuft noch "+Math.ceil((S.boostEnd-Date.now())/1000)+" s":"Alle Fische verdienen 3 Minuten doppelt"}</small></div><button class="btn gold" data-a="boost">Werbung ansehen</button></div>`}
 <div class="up"><span class="ui">🔊</span><div class="ut"><b>Töne</b><small>${S.mute?"Aus":"An"}</small></div><button class="btn" data-a="mute">${S.mute?"Einschalten":"Ausschalten"}</button></div>
 <div class="up"><span class="ui">📊</span><div class="ut"><b>Statistik</b><small>${fmt(S.total)} Münzen verdient · ${S.merges} Merges · bester Fisch: Level ${S.best}</small></div></div>
 <div class="up"><span class="ui">🗑️</span><div class="ut"><b>Neu anfangen</b><small>Löscht deinen Spielstand</small></div><button class="btn" data-a="reset" id="rstB">Löschen</button></div>
@@ -286,7 +294,7 @@ function offline(){const dt=Math.min((Date.now()-S.last)/1000,offH()*3600);if(dt
 popup(`<div class="rays"></div><small>WILLKOMMEN ZURÜCK!</small><div class="offf">${S.grid.filter(l=>l>0).slice(0,5).map(l=>`<img src="${fishImg(l)}" data-l="${l}">`).join("")}</div><h2>+ 🪙 ${fmt(v)}</h2><p>Deine Fische haben ${dt>=3600?Math.floor(dt/3600)+" Std. "+Math.floor(dt%3600/60)+" Min.":Math.floor(dt/60)+" Min."} für dich gearbeitet.</p><div class="row">${STORE?"":`<button class="btn" data-pb="x2">×2 mit Werbung</button>`}<button class="btn gold big" data-pb="ok">Einsammeln</button></div>`,()=>SFX.coin(),{ok:()=>SFX.coin(),x2:()=>adShow(()=>{S.coins+=v;toast("Verdoppelt!","+"+fmt(v));SFX.fan()})});}
 /* ---------- Klicks ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;ac();const a=b.dataset.a;
-if(a=="buy")buy();else if(a=="ups"){upWin();SFX.pop()}else if(a=="book"){bookWin();SFX.pop()}else if(a=="shop"){shopWin();SFX.pop()}else if(a=="close"){closeWin()}else if(a=="up")doUp(b.dataset.id);else if(a=="boost")boost();
+if(a=="buy")buy();else if(a=="ups"){upWin();SFX.pop()}else if(a=="book"){bookWin();SFX.pop()}else if(a=="shop"){shopWin();SFX.pop()}else if(a=="close"){closeWin()}else if(a=="up")doUp(b.dataset.id);else if(a=="boost")boost();else if(a=="install")install();
 else if(a=="mute"){S.mute=!S.mute;save();shopWin()}else if(a=="reset"){if(b.dataset.ok){try{localStorage.removeItem(KEY)}catch(x){}window.NOSAVE=1;location.reload()}else{b.dataset.ok=1;b.textContent="Wirklich?";b.classList.add("gold")}}});
 {const sv=save;save=function(){if(!window.NOSAVE)sv()}}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else{lt=performance.now()}});
@@ -300,7 +308,7 @@ let p=0;const t0=performance.now();const st=()=>{p=Math.min(1,(performance.now()
 let done=false;function go(){if(done)return;done=true;l.classList.add("out");setTimeout(()=>l.remove(),500);offline()}l.onclick=()=>{ac();go()}}
 /* ---------- Start ---------- */
 for(let n=1;n<=MAXL;n++)setTimeout(()=>fishImg(n),n*30);
-buildBoard();LFLOOR=0;promote();ui();loader();requestAnimationFrame(loop);
+buildBoard();LFLOOR=0;promote();ui();loader();setTimeout(()=>{if(STORE&&!isApp()&&S.tut>=3&&!S.instAsk){S.instAsk=1;save();toast("Tipp: Installiere Fish Merge!","Tippe auf ⚙️ → Als App installieren")}},20000);requestAnimationFrame(loop);
 
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script></body></html>
