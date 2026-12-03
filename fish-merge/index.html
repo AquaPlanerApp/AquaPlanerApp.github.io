@@ -130,7 +130,7 @@ function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S)
 const incOf=l=>Math.pow(2.45,l-1);
 const mult=()=>(1+.25*S.up.inc)*(S.boostEnd>Date.now()?2:1);
 const income=()=>S.grid.reduce((a,l)=>a+(l>0?incOf(l):0),0)*mult();
-const buyLvl=()=>Math.max(1,S.best-4);
+const buyLvl=()=>Math.max(1,Math.floor((S.best-2)/3),Math.min(eggLvl(),S.best-3));
 const cost0=l=>8*Math.pow(4.4,l-1);
 const price=l=>Math.ceil(cost0(l)*Math.pow(1.15,S.bought[l]||0));
 const eggTime=()=>Math.max(2,12*Math.pow(.85,S.up.egg));
