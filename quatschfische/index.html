@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="ff-store" content="1"><title>Quatschfische</title>
+<meta name="description" content="Quatschfische: Merge verrückte Fische zu immer besseren, verdiene Münzen und vergrößere dein Aquarium.">
+<meta name="theme-color" content="#22b0ec"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--ink:#2a1838;--cream:#fff8e6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#0a6ab8;font-family:"Baloo 2","Arial Rounded MT Bold",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+button{font-family:inherit;color:inherit;cursor:pointer;border:0}[hidden]{display:none!important}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) max(10px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(10px,env(safe-area-inset-left,0px))}
+/* Meer */
+.sea{position:absolute;inset:0;background:linear-gradient(180deg,#5ae4ff 0%,#22b0ec 35%,#0a78c8 75%,#0858a0 100%);overflow:hidden}
+.rays{position:absolute;inset:-20% -10% 40%;background:repeating-conic-gradient(from 180deg at 50% -20%,rgba(255,255,255,.14) 0 3deg,transparent 3deg 9deg);animation:ray 9s ease-in-out infinite alternate}@keyframes ray{to{transform:rotate(5deg)}}
+.sand{position:absolute;left:-5%;right:-5%;bottom:-30px;height:110px;border-radius:50% 50% 0 0/40px 40px 0 0;background:radial-gradient(ellipse at 50% 0,#ffe6a8,#e8be70)}
+.plants{position:absolute;left:0;right:0;bottom:40px;height:140px}.plants .pl{position:absolute;bottom:0;width:34px;transform-origin:50% 100%;animation:sway 3.5s ease-in-out infinite}@keyframes sway{50%{transform:rotate(6deg)}}
+.bubbles i{position:absolute;bottom:-20px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.15);animation:bub linear infinite}@keyframes bub{to{transform:translateY(-110vh) translateX(20px)}}
+/* Kopfzeile */
+.top{position:relative;z-index:5;display:flex;align-items:center;gap:10px;padding:8px 0}
+.cbox{display:flex;align-items:center;gap:8px;padding:4px 16px 4px 6px;border-radius:22px;background:var(--cream);box-shadow:0 0 0 3px var(--ink),0 5px 0 3px var(--ink)}.coin{font-size:34px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))}.cbox b{display:block;font-size:26px;line-height:1;font-weight:900}.cbox small{font-size:13px;font-weight:800;color:#2a8a4a}.boost{color:#ff5a2a}
+.eggbox{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:18px;background:rgba(255,255,255,.85);box-shadow:0 0 0 3px var(--ink);margin-left:auto;font-size:22px}.eb{width:70px;height:12px;border-radius:9px;background:#e8dcc8;overflow:hidden;box-shadow:inset 0 0 0 2px var(--ink)}.eb i{display:block;height:100%;background:linear-gradient(90deg,#ff9ac8,#ffd23c)}
+.rb{width:48px;height:48px;border-radius:50%;background:var(--cream);font-size:24px;box-shadow:0 0 0 3px var(--ink),0 4px 0 3px var(--ink)}
+/* Aquarium */
+.tank{position:relative;z-index:2;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px}
+.board{display:grid;gap:var(--gap);padding:var(--gap);border-radius:28px;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 4px rgba(255,255,255,.5),0 0 0 4px var(--ink),0 10px 30px rgba(0,30,60,.35);backdrop-filter:blur(2px)}
+.board.shake,.shake{animation:shk .35s}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.cell{position:relative;width:var(--cs);height:var(--cs);border-radius:22%;background:radial-gradient(circle at 50% 70%,rgba(255,255,255,.35),rgba(255,255,255,.12));box-shadow:inset 0 -5px 0 rgba(0,40,80,.15)}
+.cell.match{background:radial-gradient(circle,#fff6a0,#ffd23c);box-shadow:0 0 0 3px #fff,0 0 22px #ffd23c;animation:pulse .7s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.06)}}
+.cell.over{box-shadow:0 0 0 4px #fff,inset 0 0 0 4px #3ac06a}.cell.from .fish{opacity:.3}
+.fish{position:absolute;inset:4%;display:flex;align-items:center;justify-content:center;animation:swim 2.6s ease-in-out infinite;animation-delay:var(--d)}.fish img{width:100%;height:auto;pointer-events:none}
+@keyframes swim{0%,100%{transform:translate(-3%,0) rotate(-2deg)}50%{transform:translate(3%,-6%) rotate(3deg)}}
+.fish.born{animation:born .5s cubic-bezier(.2,1.8,.4,1),swim 2.6s ease-in-out .5s infinite}@keyframes born{from{transform:scale(.2)}}.fish.plop{animation:born .3s ease-out,swim 2.6s ease-in-out .3s infinite}.fish.tap{animation:tapf .3s}@keyframes tapf{50%{transform:scale(1.18) rotate(-6deg)}}
+.lv{position:absolute;left:2%;top:2%;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:#fff;box-shadow:0 0 0 2.5px var(--ink);font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center}
+.egg{position:absolute;inset:14%;display:flex;align-items:center;justify-content:center;animation:wob .5s ease-in-out infinite}.egg img{width:80%}.egg.drop{animation:drop .5s cubic-bezier(.3,1.6,.5,1),wob .5s .5s ease-in-out infinite}@keyframes drop{from{transform:translateY(-120%)}}@keyframes wob{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.drag{position:fixed;z-index:100;pointer-events:none;transform:translate(-50%,-55%) scale(1.05) rotate(-6deg);filter:drop-shadow(0 12px 10px rgba(0,0,0,.35))}
+/* Fußzeile */
+.bot{position:relative;z-index:5;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 0 12px}
+.sb{position:relative;width:86px;height:76px;border-radius:22px;background:var(--cream);box-shadow:0 0 0 3px var(--ink),0 5px 0 3px var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}.sb span{font-size:26px}.sb b{font-size:13px;font-weight:900}.sb small{font-size:11px;font-weight:800;color:#8a6a4a}
+.sb:active,.buy:active,.rb:active,.btn:active{transform:translateY(3px)}
+.dot{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#ff3d5a;box-shadow:0 0 0 3px var(--ink);animation:pulse 1s infinite}
+.buy{display:flex;align-items:center;gap:6px;height:84px;padding:0 18px 0 8px;border-radius:26px;background:linear-gradient(180deg,#d0d0d0,#a8a8a8);box-shadow:0 0 0 3px var(--ink),0 6px 0 3px var(--ink)}
+.buy.can{background:linear-gradient(180deg,#a8ff7a,#3ac04a);animation:breathe 1.6s ease-in-out infinite}@keyframes breathe{50%{transform:scale(1.04)}}
+.buy img{width:76px;height:auto}.bt{display:flex;flex-direction:column;align-items:flex-start;line-height:1}.bt b{font-size:24px;font-weight:900;color:#fff;-webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill}.bt small{font-size:13px;font-weight:900}
+.bp{margin-left:6px;padding:4px 10px;border-radius:14px;background:#fff;box-shadow:0 0 0 2.5px var(--ink);font-size:16px;font-weight:900;white-space:nowrap}
+/* Effekte */
+.ftxt{position:fixed;z-index:60;transform:translateX(-50%);font-weight:900;font-size:17px;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;pointer-events:none;animation:ft 1.1s ease-out forwards}@keyframes ft{to{transform:translate(-50%,-50px);opacity:0}}
+.spark{position:fixed;z-index:60;width:10px;height:10px;margin:-5px;border-radius:50%;pointer-events:none;box-shadow:0 0 0 2px var(--ink);animation:sp .7s ease-out forwards}@keyframes sp{to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+.ring{position:fixed;z-index:59;width:20px;height:20px;margin:-10px;border-radius:50%;border:5px solid #fff;pointer-events:none;animation:rg .6s ease-out forwards}@keyframes rg{to{transform:scale(8);opacity:0}}
+.toast{position:fixed;left:50%;top:calc(170px + env(safe-area-inset-top,0px));z-index:90;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;padding:10px 18px;border-radius:18px;background:var(--cream);box-shadow:0 0 0 3px var(--ink),0 5px 0 3px var(--ink);opacity:0;pointer-events:none;text-align:center}.toast b{font-size:16px}.toast small{font-size:12px}.toast.go{animation:ts 2.6s forwards}@keyframes ts{0%{opacity:0;transform:translate(-50%,-10px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+/* Tutorial */
+.tutor{position:fixed;left:50%;transform:translateX(-50%);top:calc(74px + env(safe-area-inset-top,0px));z-index:40;width:min(90vw,440px);padding:12px 16px;border-radius:20px;background:var(--cream);box-shadow:0 0 0 4px var(--ink),0 6px 0 4px var(--ink);font-size:16px;font-weight:700;text-align:center;pointer-events:none;animation:born .4s cubic-bezier(.2,1.6,.4,1)}.tutor b{color:#e8366a}
+.hand{position:fixed;z-index:95;font-size:52px;pointer-events:none;margin:-6px 0 0 -18px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}.hand.tap{animation:htap 1s ease-in-out infinite}@keyframes htap{50%{transform:translateY(14px) scale(.9)}}
+.hand.drag{animation:hdrag 1.8s ease-in-out infinite}@keyframes hdrag{0%,15%{transform:translate(0,0) scale(1)}25%{transform:translate(0,0) scale(.85)}75%{transform:translate(var(--dx),var(--dy)) scale(.85)}85%,100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}
+/* Fenster */
+.wbg{position:fixed;inset:0;z-index:80;background:rgba(10,20,50,.5);display:flex;align-items:center;justify-content:center;padding:16px;animation:fi .2s}@keyframes fi{from{opacity:0}}
+.win{width:min(100%,640px);max-height:100%;display:flex;flex-direction:column;border-radius:26px;background:var(--cream);box-shadow:0 0 0 4px var(--ink),0 0 0 10px #ffb02e,0 0 0 14px var(--ink),0 18px 40px rgba(0,0,0,.4);animation:born .3s cubic-bezier(.2,1.5,.4,1);margin:14px}
+.wt{position:relative;padding:12px 60px;text-align:center;background:linear-gradient(180deg,#7ad8ff,#2aa0e8);border-radius:22px 22px 0 0;border-bottom:4px solid var(--ink)}.wt span{font-size:24px;font-weight:900;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+.wx{position:absolute;right:-12px;top:-14px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ff9a9a,#ff3d5a 60%,#b8203a);color:#fff;font-size:24px;font-weight:900;box-shadow:0 0 0 4px var(--ink),0 4px 0 4px var(--ink)}
+.wb{overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.up{display:flex;align-items:center;gap:10px;padding:10px;border-radius:18px;background:#fff;box-shadow:0 0 0 3px var(--ink),0 4px 0 3px var(--ink)}.ui{font-size:32px;width:44px;text-align:center}.ut{flex:1;display:flex;flex-direction:column;min-width:0}.ut b{font-size:16px}.ut b small{font-size:12px;color:#8a6a4a}.ut>small{font-size:13px;color:#6a5a4a}
+.btn{padding:10px 14px;border-radius:16px;background:#eee;font-weight:900;font-size:15px;box-shadow:0 0 0 3px var(--ink),0 4px 0 3px var(--ink);white-space:nowrap}.btn.gold{background:linear-gradient(180deg,#fff27a,#ffb020)}.btn:disabled{opacity:.5}.btn.big{font-size:20px;padding:14px 26px}
+.mu{margin:0;font-size:14px;color:#6a5a4a;text-align:center}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.bk{display:flex;flex-direction:column;align-items:center;padding:8px;border-radius:16px;background:#fff;box-shadow:0 0 0 3px var(--ink);text-align:center}.bk img{width:90%}.bk b{font-size:13px;line-height:1.1}.bk small{font-size:11px;color:#6a5a4a}.bk.unk img{filter:brightness(0) opacity(.35)}.bk.unk b{color:#aaa}
+.legal{text-align:center;font-size:13px}.legal a{color:#2a6ad8}
+/* Entdeckung */
+.disc{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px;text-align:center;color:#fff;background:radial-gradient(circle,rgba(40,140,220,.92),rgba(10,30,80,.96) 70%);animation:fi .3s}
+.disc .rays{position:absolute;inset:auto;left:50%;top:45%;width:900px;height:900px;margin:-450px;background:repeating-conic-gradient(rgba(255,240,150,.25) 0 10deg,transparent 10deg 20deg);animation:spin 12s linear infinite;-webkit-mask:radial-gradient(circle,#000 10%,transparent 60%);mask:radial-gradient(circle,#000 10%,transparent 60%)}@keyframes spin{to{transform:rotate(360deg)}}
+.disc small{position:relative;font-weight:900;letter-spacing:.15em;color:#ffe27a}.disc>img{position:relative;width:min(50vw,240px,40vh);animation:born .7s cubic-bezier(.2,1.6,.4,1),swim 2.6s ease-in-out .7s infinite;filter:drop-shadow(0 0 30px #fff6a0)}
+.disc h2{position:relative;margin:0;font-size:32px;font-weight:900;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}.disc p{position:relative;margin:0 0 6px;font-weight:700}.disc .row{position:relative;display:flex;gap:10px}.offf{position:relative;display:flex}.offf img{width:min(18vw,90px)}
+.adov{position:fixed;inset:0;z-index:99;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}.adov b{font-size:60px}
+/* Ladebildschirm */
+.loader{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(180deg,#5ae4ff,#0a78c8);color:#fff;text-align:center;transition:opacity .5s}.loader.out{opacity:0;pointer-events:none}
+.loader h1{margin:0;font-size:clamp(40px,10vmin,84px);line-height:.95;font-weight:900;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 7px 0 var(--ink)}.loader h1 i{display:inline-block;font-style:normal;animation:lb 1.4s ease-in-out infinite;animation-delay:calc(var(--i)*.08s)}@keyframes lb{50%{transform:translateY(-10px) rotate(4deg)}}
+.loader h1 i:nth-child(5n+1){color:#ffd23c}.loader h1 i:nth-child(5n+2){color:#ff6ab8}.loader h1 i:nth-child(5n+3){color:#7aea7a}.loader h1 i:nth-child(5n+4){color:#fff}.loader h1 i:nth-child(5n){color:#ffa040}
+.loader p{margin:0;font-weight:800;font-size:16px}.lfish{display:flex;gap:4px}.lfish img{width:min(14vmin,90px);animation:swim 2.4s ease-in-out infinite}
+.lbar{width:min(70vw,360px);height:24px;border-radius:12px;background:#fff;box-shadow:0 0 0 4px var(--ink);overflow:hidden}.lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7aea7a,#3ac04a)}.loader small{font-weight:700;opacity:.85}
+/* Querformat: Knöpfe an die Seiten */
+@media (orientation:landscape) and (max-height:520px){
+#app{flex-direction:row;flex-wrap:wrap}.top{position:absolute;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));top:env(safe-area-inset-top,0px);padding:6px 0}
+.tank{position:absolute;top:calc(62px + env(safe-area-inset-top,0px));bottom:6px;left:max(110px,calc(env(safe-area-inset-left,0px) + 100px));right:max(200px,calc(env(safe-area-inset-right,0px) + 190px))}
+.bot{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:calc(64px + env(safe-area-inset-top,0px));bottom:10px;flex-direction:column;justify-content:center;padding:0;width:180px}
+.bot .sb:first-child{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:calc(80px + env(safe-area-inset-top,0px))}.buy{flex-direction:column;height:auto;padding:8px 10px;gap:2px;width:170px}.buy img{width:70px}.bt{align-items:center}.bp{margin:0}
+.sb{width:150px;height:62px;flex-direction:row;gap:6px}.tutor{top:calc(6px + env(safe-area-inset-top,0px));width:min(42vw,420px);font-size:14px;padding:8px 12px}.cbox b{font-size:22px}}
+@media (orientation:portrait),(min-height:521px){.bot{gap:8px}.sb{width:72px;height:72px;flex:0 0 auto}.sb span{font-size:24px}.sb b{font-size:11px}.buy{flex:1;max-width:260px;min-width:0;padding:0 10px 0 4px;height:80px}.buy img{width:62px}.bt b{font-size:21px}.bp{font-size:14px;padding:3px 8px}}
+.fish{inset:-2%}.fish img{width:104%}
+</style>
+</head><body><div id="app">
+<div class="sea"><div class="rays"></div><div id="bubbles" class="bubbles"></div><div class="sand"></div><div id="plants" class="plants"></div></div>
+<header class="top">
+<div class="cbox"><span class="coin">🪙</span><div><b id="coins">0</b><small><span id="inc">0/s</span> <span class="boost" id="boostTag" hidden>🚀 ×2</span></small></div></div>
+<div class="eggbox" title="Nächstes Ei"><span>🥚</span><span class="eb"><i id="eggBar"></i></span></div>
+<button class="rb" data-a="shop" aria-label="Extras">⚙️</button>
+</header>
+<main class="tank" id="tank"><div class="board" id="board"></div></main>
+<footer class="bot">
+<button class="sb" data-a="book"><span>📖</span><b>Fischbuch</b><small id="bookN">1/30</small></button>
+<button class="buy" id="buyB" data-a="buy"><img id="buyImg" alt=""><span class="bt"><b>Kaufen</b><small id="buyL">Level 1</small></span><span class="bp">🪙 <b id="buyP">8</b></span></button>
+<button class="sb" data-a="ups"><span>⬆️</span><b>Upgrades</b><i class="dot" id="upDot" hidden></i></button>
+</footer>
+<div class="tutor" id="tutor" hidden></div>
+<div class="hand" id="hand" hidden>👆</div>
+<div class="toast" id="toast"></div>
+<div class="loader" id="loader"></div>
+</div>
+<script>
+/* ================= Quatschfische – Merge-Aquarium ================= */
+const STORE=!!document.querySelector('meta[name="ff-store"]');
+const $=id=>document.getElementById(id);
+const MAXL=30;
+const NAMES=["Blubbi","Glotzi","Zappelchen","Kicherbarsch","Schielhecht","Wackelwels","Gluckskarpfen","Grinsegrundel","Tröötfisch","Schnapper-Schorsch","Kullerkugel","Zahnlücken-Zander","Pustebacke","Hicksi","Brabbelbarsch","Wuschelwels","Schlabberlachs","Gackerguppy","Kugelkasper","Plapperplatte","Hampelhai","Prinz Blubber","Quatschkopf","Disco-Dorsch","Professor Glubsch","Turbo-Torsten","Opa Schlotterflosse","Kaiserin Kicher","König Quatsch","Der Goldene Quatsch"];
+/* ---------- Zahlen ---------- */
+const SUF=["","K","Mio","Mrd","Bio","Brd","Trio","Trd","Qa","Qi"];
+function fmt(n){if(n<1000)return Math.floor(n).toLocaleString("de-DE");let i=0;while(n>=1000&&i<SUF.length-1){n/=1000;i++}return (n<10?n.toFixed(2):n<100?n.toFixed(1):Math.floor(n)).toString().replace(".",",")+" "+SUF[i]}
+/* ---------- Spielstand ---------- */
+const KEY="quatschfische1";
+const FIELDS=[[4,3],[4,4],[5,4],[5,5],[6,5],[6,6]];
+let S={coins:25,grid:[],best:1,bought:{},up:{field:0,egg:0,eggq:0,inc:0,off:0},seen:{1:1},eggT:0,last:Date.now(),tut:0,mute:false,boostEnd:0,total:0,merges:0};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S=Object.assign(S,s,{up:Object.assign(S.up,s.up||{})})}catch(e){}
+const cols=()=>FIELDS[S.up.field][0],rows=()=>FIELDS[S.up.field][1],cellsN=()=>cols()*rows();
+function fixGrid(){const n=cellsN();while(S.grid.length<n)S.grid.push(0);if(S.grid.length>n)S.grid.length=n}
+fixGrid();if(!S.grid.some(x=>x))S.grid[0]=1;
+function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* ---------- Wirtschaft ---------- */
+const incOf=l=>Math.pow(2.45,l-1);
+const mult=()=>(1+.25*S.up.inc)*(S.boostEnd>Date.now()?2:1);
+const income=()=>S.grid.reduce((a,l)=>a+(l>0?incOf(l):0),0)*mult();
+const buyLvl=()=>Math.max(1,S.best-4);
+const cost0=l=>8*Math.pow(4.4,l-1);
+const price=l=>Math.ceil(cost0(l)*Math.pow(1.15,S.bought[l]||0));
+const eggTime=()=>Math.max(2,12*Math.pow(.85,S.up.egg));
+const eggLvl=()=>Math.min(1+S.up.eggq,Math.max(1,S.best-3));
+const offH=()=>1+S.up.off;
+const UPS=[
+{id:"field",n:"Größeres Aquarium",d:()=>{const f=FIELDS[S.up.field+1];return f?`${cols()}×${rows()} → ${f[0]}×${f[1]} Plätze`:"Maximale Größe"},max:FIELDS.length-1,cost:l=>[400,4000,60000,1.2e6,3e7][l],ic:"🐠"},
+{id:"egg",n:"Schnellere Eier",d:()=>`Alle ${eggTime().toFixed(1).replace(".",",")} s ein Ei`,max:14,cost:l=>Math.ceil(120*Math.pow(2.6,l)),ic:"🥚"},
+{id:"eggq",n:"Bessere Eier",d:()=>`Aus Eiern schlüpft Level ${eggLvl()}`,max:12,cost:l=>Math.ceil(2000*Math.pow(9,l)),ic:"✨"},
+{id:"inc",n:"Mehr Münzen",d:()=>`Alle Fische verdienen +${S.up.inc*25} %`,max:40,cost:l=>Math.ceil(250*Math.pow(2.75,l)),ic:"💰"},
+{id:"off",n:"Länger offline verdienen",d:()=>`Bis zu ${offH()} Std. wenn du weg bist`,max:7,cost:l=>Math.ceil(1500*Math.pow(5,l)),ic:"🌙"}];
+/* ---------- Quatschfisch-Grafiken ---------- */
+const OL="#2a1838";
+function fishSVG(n){const h=(n*47+190)%360,body=`hsl(${h},85%,62%)`,belly=`hsl(${(h+30)%360},95%,82%)`,fin=`hsl(${(h+340)%360},80%,46%)`,shp=n%4,gold=n==MAXL;
+const B=gold?"#ffd23c":body,BE=gold?"#fff2a0":belly,F=gold?"#e8a010":fin;
+let s="";const rx=[30,36,27,25][shp],ry=[24,17,26,28][shp],cx=52,cy=44;
+/* Schwanz */
+s+=`<path d="M${cx-rx+6} ${cy}L${cx-rx-18} ${cy-16-shp*2}Q${cx-rx-10} ${cy} ${cx-rx-18} ${cy+16+shp*2}Z" fill="${F}" stroke="${OL}" stroke-width="3.5" stroke-linejoin="round"/>`;
+/* Flossen */
+if(shp==3)s+=`<path d="M${cx-8} ${cy-ry+4}L${cx-2} ${cy-ry-18}L${cx+14} ${cy-ry+6}Z" fill="${F}" stroke="${OL}" stroke-width="3.5" stroke-linejoin="round"/><path d="M${cx-8} ${cy+ry-4}L${cx-2} ${cy+ry+16}L${cx+12} ${cy+ry-6}Z" fill="${F}" stroke="${OL}" stroke-width="3.5" stroke-linejoin="round"/>`;
+else s+=`<path d="M${cx-10} ${cy-ry+3}Q${cx} ${cy-ry-14} ${cx+12} ${cy-ry+4}Z" fill="${F}" stroke="${OL}" stroke-width="3.5" stroke-linejoin="round"/>`;
+/* Stacheln beim Kugelfisch */
+if(shp==2)for(let i=0;i<12;i++){const a=i/12*Math.PI*2,x1=cx+Math.cos(a)*rx,y1=cy+Math.sin(a)*ry,x2=cx+Math.cos(a)*(rx+7),y2=cy+Math.sin(a)*(ry+7);s+=`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${OL}" stroke-width="3.5" stroke-linecap="round"/>`}
+/* Körper */
+s+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${B}" stroke="${OL}" stroke-width="3.5"/><path d="M${cx-rx+8} ${cy+ry*.35}Q${cx} ${cy+ry+2} ${cx+rx-6} ${cy+ry*.3}Q${cx} ${cy+ry*.55} ${cx-rx+8} ${cy+ry*.35}Z" fill="${BE}"/>`;
+/* Muster */
+const pat=Math.floor(n/4)%4;if(pat==1)s+=[-12,0,12].map(o=>`<path d="M${cx+o-4} ${cy-ry+5}Q${cx+o+3} ${cy} ${cx+o-4} ${cy+ry-5}" stroke="${F}" stroke-width="5" fill="none" opacity=".8"/>`).join("");
+if(pat==2)s+=[[-14,-8],[-4,-12],[-16,6],[2,8],[-6,0]].map(([x,y])=>`<circle cx="${cx+x}" cy="${cy+y}" r="3.5" fill="${F}" opacity=".75"/>`).join("");
+if(pat==3)s+=`<path d="M${cx-rx+10} ${cy-4}Q${cx-6} ${cy-14} ${cx+6} ${cy-4}" stroke="#fff" stroke-width="4" fill="none" opacity=".7"/>`;
+s+=`<ellipse cx="${cx-8}" cy="${cy-ry*.55}" rx="${rx*.35}" ry="${ry*.18}" fill="#fff" opacity=".45"/>`;
+/* Seitenflosse */
+s+=`<path d="M${cx-4} ${cy+4}q-10 6 -6 14q8 -2 12 -10Z" fill="${F}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>`;
+/* Kulleraugen (unterschiedlich groß, schielend) */
+const e1=9+(n%3)*2,e2=e1*.72,ex=cx+rx*.42,ey=cy-ry*.28,pd=[[2,1,-2,2],[-2,-2,3,0],[3,3,3,-3],[0,-3,-3,3],[2,-1,2,-1]][n%5];
+const eye=(x,y,r,px,py)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${OL}" stroke-width="3"/><circle cx="${x+px*r/9}" cy="${y+py*r/9}" r="${r*.48}" fill="${OL}"/><circle cx="${x+px*r/9+r*.18}" cy="${y+py*r/9-r*.2}" r="${r*.16}" fill="#fff"/>`;
+const glasses=n%6==4&&n>3;
+if(glasses)s+=`<path d="M${ex-e2-12} ${ey-2}h${e1+e2+26}" stroke="${OL}" stroke-width="3"/><rect x="${ex-e2-14}" y="${ey-6}" width="${e2*2+2}" height="${e2+4}" rx="4" fill="#2a1838"/><rect x="${ex+2}" y="${ey-7}" width="${e1*1.8}" height="${e1+2}" rx="4" fill="#2a1838"/><path d="M${ex-e2-11} ${ey-3}l5 0M${ex+5} ${ey-4}l6 0" stroke="#fff" stroke-width="2.5" opacity=".7"/>`;
+else s+=eye(ex-e2-2,ey+1,e2,pd[0],pd[1])+eye(ex+e1*.55,ey-1,e1,pd[2],pd[3]);
+/* Mund */
+const mx=cx+rx*.72,my=cy+ry*.32;const m=n%5;
+if(m==0)s+=`<path d="M${mx-12} ${my-3}Q${mx-4} ${my+10} ${mx+4} ${my-4}Z" fill="#c8203a" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M${mx-8} ${my+2}q4 3 8 0" fill="#ff8aa8"/>`;
+if(m==1)s+=`<path d="M${mx-12} ${my-2}Q${mx-4} ${my+5} ${mx+3} ${my-3}" stroke="${OL}" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="${mx-7}" y="${my}" width="5" height="7" rx="1" fill="#fff" stroke="${OL}" stroke-width="2"/><rect x="${mx-2}" y="${my}" width="5" height="7" rx="1" fill="#fff" stroke="${OL}" stroke-width="2"/>`;
+if(m==2)s+=`<path d="M${mx-12} ${my-3}Q${mx-4} ${my+7} ${mx+4} ${my-3}" fill="#c8203a" stroke="${OL}" stroke-width="3"/><path d="M${mx-6} ${my+2}q-1 10 5 10q5 -2 2 -10Z" fill="#ff6a8a" stroke="${OL}" stroke-width="2.5"/>`;
+if(m==3)s+=`<ellipse cx="${mx-3}" cy="${my+1}" rx="5" ry="6.5" fill="#c8203a" stroke="${OL}" stroke-width="3"/>`;
+if(m==4)s+=`<path d="M${mx-13} ${my}q4 -4 7 0t7 0" stroke="${OL}" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="${mx-6}" y="${my}" width="4" height="5" fill="#fff" stroke="${OL}" stroke-width="1.8"/>`;
+/* Bäckchen */
+s+=`<ellipse cx="${mx-14}" cy="${my-4}" rx="5" ry="3" fill="#ff8aa8" opacity=".7"/>`;
+/* Zubehör */
+const acc=n%6;const hx=cx+6,hy=cy-ry;
+if(n==MAXL||n%10==0)s+=`<path d="M${hx-14} ${hy+2}l-3 -18 9 8 8 -14 8 14 9 -8 -3 18Z" fill="#ffd23c" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><circle cx="${hx}" cy="${hy-5}" r="3" fill="#ff3d5a"/>`;
+else if(acc==3)s+=`<path d="M${hx-10} ${hy+3}L${hx} ${hy-22}L${hx+10} ${hy+3}Z" fill="hsl(${(h+150)%360},90%,60%)" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><circle cx="${hx}" cy="${hy-23}" r="4" fill="#ffd23c" stroke="${OL}" stroke-width="2"/><path d="M${hx-6} ${hy-6}l12 -4M${hx-8} ${hy}l14 -4" stroke="#fff" stroke-width="2.5"/>`;
+else if(acc==5&&n>2)s+=`<path d="M${mx-16} ${my-7}q6 -5 10 0q4 -5 10 0q-4 6 -10 2q-6 4 -10 -2Z" fill="#5a3418" stroke="${OL}" stroke-width="2"/>`;
+else if(acc==0&&n>5)s+=`<path d="M${hx-12} ${hy-2}l10 5 -10 6Z M${hx+8} ${hy-2}l-10 5 10 6Z" fill="#ff5a8a" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${hx-2}" cy="${hy+3}" r="3.5" fill="#ff5a8a" stroke="${OL}" stroke-width="2"/>`;
+else if(acc==1&&n>6)s+=`<path d="M${hx-12} ${hy+2}a12 9 0 0 1 24 0Z" fill="#3a8aff" stroke="${OL}" stroke-width="3"/><path d="M${hx} ${hy-7}v-6M${hx-10} ${hy-13}h20" stroke="${OL}" stroke-width="3" stroke-linecap="round"/><path d="M${hx-10} ${hy-13}h20" stroke="#ff3d5a" stroke-width="5" stroke-linecap="round"/>`;
+if(gold)s+=`<path d="M20 10l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#fff"/><path d="M88 62l2 4 4 2-4 2-2 4-2-4-4-2 4-2Z" fill="#fff"/>`;
+return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 84" width="208" height="168"><ellipse cx="52" cy="78" rx="26" ry="4" fill="#000" opacity=".15"/>${s}</svg>`}
+const FIMG={};function fishImg(n){if(FIMG[n])return FIMG[n];const u="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(fishSVG(n));FIMG[n]=u;const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=208;c.height=168;c.getContext("2d").drawImage(im,0,0);FIMG[n]=c.toDataURL("image/png");document.querySelectorAll(`img[data-l="${n}"]`).forEach(e=>e.src=FIMG[n])}catch(e){}};im.src=u;return u}
+const EGG="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 90"><ellipse cx="40" cy="84" rx="20" ry="4" fill="#000" opacity=".15"/><path d="M40 6C58 6 70 36 70 56A30 28 0 0 1 10 56C10 36 22 6 40 6Z" fill="#fff6e0" stroke="${OL}" stroke-width="4"/><circle cx="28" cy="40" r="6" fill="#8ad0ff"/><circle cx="50" cy="58" r="8" fill="#ff9ac8"/><circle cx="54" cy="30" r="4" fill="#ffd23c"/><ellipse cx="28" cy="24" rx="6" ry="10" fill="#fff" opacity=".8"/></svg>`);
+/* ---------- Töne ---------- */
+let AC=null;const ac=()=>{if(S.mute)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state=="suspended")AC.resume()}catch(e){}return AC};
+function tone(f,d,type="sine",v=.15,slide=0){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f*slide),a.currentTime+d);g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}
+const SFX={pop:()=>{tone(500,.12,"sine",.18,2.2)},merge:l=>{const b=300+l*25;[0,.07,.14].forEach((t,i)=>setTimeout(()=>tone(b*[1,1.25,1.5][i],.18,"triangle",.16),t*1000))},buy:()=>{tone(700,.08,"square",.06);setTimeout(()=>tone(1050,.12,"square",.06),70)},
+coin:()=>tone(1400,.08,"triangle",.07,1.3),crack:()=>tone(220,.1,"sawtooth",.06,.5),no:()=>tone(160,.2,"sawtooth",.08),fan:()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.25,"triangle",.14),i*110))},boing:()=>tone(180,.3,"sine",.2,3)};
+/* ---------- Aufbau ---------- */
+const board=$("board");let CELLS=[];
+function layout(){const area=$("tank").getBoundingClientRect();const c=cols(),r=rows();const gap=Math.max(6,Math.min(area.width,area.height)*.02);const cs=Math.floor(Math.min((area.width-gap*(c+1))/c,(area.height-gap*(r+1))/r,170));
+board.style.width=(cs*c+gap*(c+1))+"px";board.style.height=(cs*r+gap*(r+1))+"px";board.style.setProperty("--cs",cs+"px");board.style.setProperty("--gap",gap+"px");board.style.gridTemplateColumns=`repeat(${c},${cs}px)`}
+function buildBoard(){fixGrid();board.innerHTML="";CELLS=[];for(let i=0;i<cellsN();i++){const d=document.createElement("div");d.className="cell";d.dataset.i=i;board.appendChild(d);CELLS.push(d)}layout();S.grid.forEach((l,i)=>drawCell(i))}
+function drawCell(i,anim){const d=CELLS[i];if(!d)return;const l=S.grid[i];d.innerHTML="";d.classList.toggle("full",l!=0);if(l>0){const w=document.createElement("div");w.className="fish"+(anim?" "+anim:"");w.style.setProperty("--d",(-(i*0.37)%3)+"s");w.innerHTML=`<img data-l="${l}" src="${fishImg(l)}" draggable="false" alt=""><span class="lv">${l}</span>`;d.appendChild(w)}
+else if(l<0){const w=document.createElement("div");w.className="egg";w.innerHTML=`<img src="${EGG}" draggable="false" alt="">`;d.appendChild(w)}}
+/* ---------- Ziehen & Mergen ---------- */
+let DR=null;
+board.addEventListener("pointerdown",e=>{const c=e.target.closest(".cell");if(!c)return;const i=+c.dataset.i;const l=S.grid[i];if(l<0){hatch(i);return}if(l<=0)return;e.preventDefault();ac();
+const r=c.getBoundingClientRect();const g=document.createElement("img");g.className="drag";g.src=fishImg(l);g.style.width=r.width*1.15+"px";document.body.appendChild(g);DR={i,l,g,x0:e.clientX,y0:e.clientY,moved:false,pid:e.pointerId};c.classList.add("from");moveDrag(e);
+CELLS.forEach((d,j)=>{if(j!=i&&S.grid[j]==l&&l<MAXL)d.classList.add("match")});tutorHide()});
+addEventListener("pointermove",e=>{if(DR&&e.pointerId==DR.pid)moveDrag(e)});
+function moveDrag(e){DR.g.style.left=e.clientX+"px";DR.g.style.top=e.clientY+"px";if(Math.hypot(e.clientX-DR.x0,e.clientY-DR.y0)>8)DR.moved=true;const t=cellAt(e.clientX,e.clientY);CELLS.forEach((d,j)=>d.classList.toggle("over",j===t&&j!==DR.i))}
+function cellAt(x,y){for(let j=0;j<CELLS.length;j++){const r=CELLS[j].getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return j}return -1}
+function endDrag(e){if(!DR||e.pointerId!=DR.pid)return;const{i,l,g,moved}=DR;g.remove();CELLS.forEach(d=>d.classList.remove("match","over","from"));DR=null;const t=cellAt(e.clientX,e.clientY);
+if(!moved||t<0||t==i){tapFish(i);return}const tl=S.grid[t];
+if(tl==l&&l<MAXL){S.grid[i]=0;S.grid[t]=l+1;S.merges++;drawCell(i);drawCell(t,"born");burst(CELLS[t],l+1);SFX.merge(l);vib(25);if(l+1>S.best){S.best=l+1;}if(!S.seen[l+1]){S.seen[l+1]=1;setTimeout(()=>discover(l+1),350)}if(S.tut==1)S.tut=2;save();ui()}
+else if(tl==0){S.grid[t]=l;S.grid[i]=0;drawCell(i);drawCell(t,"plop");SFX.pop();save()}
+else if(tl>0){S.grid[t]=l;S.grid[i]=tl;drawCell(i,"plop");drawCell(t,"plop");SFX.pop();save()}
+else{drawCell(i)}}
+addEventListener("pointerup",endDrag);addEventListener("pointercancel",endDrag);
+function tapFish(i){const l=S.grid[i];if(l<=0)return;const v=incOf(l)*mult()*2;S.coins+=v;S.total+=v;floatTxt(CELLS[i],"+"+fmt(v),"#ffe27a");SFX.boing();const f=CELLS[i].querySelector(".fish");if(f){f.classList.remove("tap");void f.offsetWidth;f.classList.add("tap")}}
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+/* ---------- Effekte ---------- */
+function floatTxt(el,t,col){const r=el.getBoundingClientRect();const d=document.createElement("div");d.className="ftxt";d.textContent=t;d.style.left=(r.left+r.width/2)+"px";d.style.top=(r.top+r.height*.3)+"px";d.style.color=col||"#fff";document.body.appendChild(d);setTimeout(()=>d.remove(),1100)}
+function burst(el,l){const r=el.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;for(let k=0;k<14;k++){const p=document.createElement("i");p.className="spark";const a=k/14*Math.PI*2,dist=40+Math.random()*50;p.style.left=cx+"px";p.style.top=cy+"px";p.style.setProperty("--x",Math.cos(a)*dist+"px");p.style.setProperty("--y",Math.sin(a)*dist+"px");p.style.background=["#ffd23c","#ff6ab8","#6ad0ff","#7aea7a","#fff"][k%5];document.body.appendChild(p);setTimeout(()=>p.remove(),700)}
+const ring=document.createElement("i");ring.className="ring";ring.style.left=cx+"px";ring.style.top=cy+"px";document.body.appendChild(ring);setTimeout(()=>ring.remove(),600)}
+/* ---------- Eier ---------- */
+function spawnEgg(){const free=S.grid.map((l,i)=>l==0?i:-1).filter(i=>i>=0);if(!free.length)return false;const i=free[Math.floor(Math.random()*free.length)];S.grid[i]=-1;drawCell(i);CELLS[i].querySelector(".egg").classList.add("drop");setTimeout(()=>{if(S.grid[i]==-1)hatch(i)},2200);return true}
+function hatch(i){if(S.grid[i]!=-1)return;const l=eggLvl();S.grid[i]=l;drawCell(i,"born");SFX.crack();burst(CELLS[i],l);if(!S.seen[l]){S.seen[l]=1}save()}
+/* ---------- Kaufen ---------- */
+function buy(){const l=buyLvl(),p=price(l);if(S.coins<p){SFX.no();shake($("buyB"));return}const free=S.grid.map((x,i)=>x==0?i:-1).filter(i=>i>=0);if(!free.length){SFX.no();toast("Aquarium ist voll!","Merge Fische oder vergrößere das Aquarium");shake(board);return}
+S.coins-=p;S.bought[l]=(S.bought[l]||0)+1;const i=free[0];S.grid[i]=l;drawCell(i,"born");burst(CELLS[i],l);SFX.buy();if(S.tut==0&&S.grid.filter(x=>x>0).length>=2)S.tut=1;save();ui()}
+function shake(el){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")}
+/* ---------- Fenster ---------- */
+function win(title,html,cls=""){closeWin();const d=document.createElement("div");d.className="wbg";d.id="win";d.innerHTML=`<div class="win ${cls}"><div class="wt"><span>${title}</span><button class="wx" data-a="close">✕</button></div><div class="wb">${html}</div></div>`;d.addEventListener("pointerdown",e=>{if(e.target==d)closeWin()});document.body.appendChild(d)}
+function closeWin(){const w=$("win");if(w)w.remove()}
+function upWin(){win("Upgrades",UPS.map(u=>{const l=S.up[u.id],mx=l>=u.max,c=mx?0:u.cost(l);return `<div class="up"><span class="ui">${u.ic}</span><div class="ut"><b>${u.n} <small>Stufe ${l}</small></b><small>${u.d()}</small></div><button class="btn ${!mx&&S.coins>=c?"gold":""}" data-a="up" data-id="${u.id}" ${mx?"disabled":""}>${mx?"Max":"🪙 "+fmt(c)}</button></div>`}).join(""),"wup")}
+function doUp(id){const u=UPS.find(x=>x.id==id),l=S.up[id];if(l>=u.max)return;const c=u.cost(l);if(S.coins<c){SFX.no();return}S.coins-=c;S.up[id]++;SFX.fan();if(id=="field"){buildBoard();toast("Aquarium vergrößert!",`${cols()}×${rows()} Plätze`)}save();ui();upWin()}
+function bookWin(){let h=`<p class="mu">Merge gleiche Fische, um neue zu entdecken! ${Object.keys(S.seen).length}/${MAXL} entdeckt</p><div class="book">`;for(let l=1;l<=MAXL;l++){const k=S.seen[l];h+=`<div class="bk ${k?"":"unk"}"><img src="${fishImg(l)}" data-l="${l}"><b>${k?NAMES[l-1]:"???"}</b><small>Level ${l}${k?" · 🪙 "+fmt(incOf(l))+"/s":""}</small></div>`}win("Fischbuch",h+"</div>","wbook")}
+function shopWin(){const bo=S.boostEnd>Date.now();win("Extras",`${STORE?"":`<div class="up"><span class="ui">🚀</span><div class="ut"><b>Turbo ×2</b><small>${bo?"Läuft noch "+Math.ceil((S.boostEnd-Date.now())/1000)+" s":"Alle Fische verdienen 3 Minuten doppelt"}</small></div><button class="btn gold" data-a="boost">Werbung ansehen</button></div>`}
+<div class="up"><span class="ui">🔊</span><div class="ut"><b>Töne</b><small>${S.mute?"Aus":"An"}</small></div><button class="btn" data-a="mute">${S.mute?"Einschalten":"Ausschalten"}</button></div>
+<div class="up"><span class="ui">📊</span><div class="ut"><b>Statistik</b><small>${fmt(S.total)} Münzen verdient · ${S.merges} Merges · bester Fisch: Level ${S.best}</small></div></div>
+<div class="up"><span class="ui">🗑️</span><div class="ut"><b>Neu anfangen</b><small>Löscht deinen Spielstand</small></div><button class="btn" data-a="reset" id="rstB">Löschen</button></div>
+${STORE?`<p class="legal"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>`:""}`,"wshop")}
+function boost(){adShow(()=>{S.boostEnd=Math.max(Date.now(),S.boostEnd)+180000;toast("Turbo an!","3 Minuten doppelte Münzen");SFX.fan();save();ui();shopWin()})}
+function adShow(cb){if(STORE)return;const d=document.createElement("div");d.className="adov";d.innerHTML=`<small>Werbung (Platzhalter)</small><b id="adN">5</b><small>Hier läuft später ein Werbevideo</small>`;document.body.appendChild(d);let n=5;const t=setInterval(()=>{n--;const e=$("adN");if(e)e.textContent=n;if(n<=0){clearInterval(t);d.remove();cb()}},1000)}
+function discover(l){const d=document.createElement("div");d.className="disc";d.innerHTML=`<div class="rays"></div><small>NEUER QUATSCHFISCH!</small><img src="${fishImg(l)}" data-l="${l}"><h2>${NAMES[l-1]}</h2><p>Level ${l} · verdient 🪙 ${fmt(incOf(l)*mult())} pro Sekunde</p><button class="btn gold big" id="discOk">Juhu!</button>`;document.body.appendChild(d);SFX.fan();$("discOk").onclick=()=>d.remove();if(l==MAXL)setTimeout(()=>toast("Du hast den Goldenen Quatsch!","Der beste Fisch im ganzen Meer"),400)}
+function toast(t,s){const e=$("toast");e.innerHTML=`<b>${t}</b>${s?`<small>${s}</small>`:""}`;e.classList.remove("go");void e.offsetWidth;e.classList.add("go")}
+/* ---------- Tutorial ---------- */
+const hand=$("hand"),tutor=$("tutor");
+function tutorShow(txt,target,dragTo){tutor.innerHTML=txt;tutor.hidden=false;if(!target){hand.hidden=true;return}const r=target.getBoundingClientRect();hand.hidden=false;hand.style.left=(r.left+r.width/2)+"px";hand.style.top=(r.top+r.height/2)+"px";
+if(dragTo){const r2=dragTo.getBoundingClientRect();hand.style.setProperty("--dx",(r2.left-r.left)+"px");hand.style.setProperty("--dy",(r2.top-r.top)+"px");hand.className="hand drag"}else hand.className="hand tap"}
+function tutorHide(){}
+function tutTick(){if(DR||$("win")||document.querySelector(".disc")){hand.hidden=true;return}
+if(S.tut==0){tutorShow("Tippe auf <b>Kaufen</b>, um einen zweiten Quatschfisch zu holen!",$("buyB"));return}
+if(S.tut==1){const ls={};let a=-1,b=-1;S.grid.forEach((l,i)=>{if(l>0){if(ls[l]!=null&&a<0){a=ls[l];b=i}else ls[l]=i}});if(a>=0){tutorShow("Zieh einen Fisch auf den <b>gleichen Fisch</b> – dann verschmelzen sie zu einem besseren!",CELLS[a],CELLS[b])}else tutorShow("Kaufe noch einen Fisch, dann kannst du mergen!",$("buyB"));return}
+if(S.tut==2){tutorShow("Super! 🎉 Jeder Fisch verdient jede Sekunde Münzen. Je besser der Fisch, desto mehr! Eier schlüpfen von allein.",null);setTimeout(()=>{if(S.tut==2){S.tut=3;save()}},6000);return}
+tutor.hidden=true;hand.hidden=true}
+/* ---------- Anzeige ---------- */
+let shownCoins=S.coins;
+function ui(){const l=buyLvl(),p=price(l);$("buyL").textContent="Level "+l;$("buyP").textContent=fmt(p);$("buyImg").src=fishImg(l);$("buyImg").dataset.l=l;$("buyB").classList.toggle("can",S.coins>=p);
+const canUp=UPS.some(u=>S.up[u.id]<u.max&&S.coins>=u.cost(S.up[u.id]));$("upDot").hidden=!canUp;$("inc").textContent=fmt(income())+"/s";$("boostTag").hidden=!(S.boostEnd>Date.now());
+const pct=S.eggT/eggTime();$("eggBar").style.width=Math.min(100,pct*100)+"%";$("bookN").textContent=Object.keys(S.seen).length+"/"+MAXL}
+let lt=performance.now(),acc=0,uiT=0,saveT=0,flT=0;
+function loop(t){const dt=Math.min(.5,(t-lt)/1000);lt=t;const inc=income();S.coins+=inc*dt;S.total+=inc*dt;
+S.eggT+=dt;if(S.eggT>=eggTime()){if(spawnEgg())S.eggT=0;else S.eggT=eggTime()}
+shownCoins+=(S.coins-shownCoins)*Math.min(1,dt*10);$("coins").textContent=fmt(shownCoins);
+uiT+=dt;if(uiT>.25){uiT=0;ui();tutTick()}flT+=dt;if(flT>1.6){flT=0;const fs=S.grid.map((l,i)=>l>0?i:-1).filter(i=>i>=0);for(let k=0;k<Math.min(3,fs.length);k++){const i=fs[Math.floor(Math.random()*fs.length)];floatTxt(CELLS[i],"+"+fmt(incOf(S.grid[i])*mult()*1.6),"#ffe27a")}}
+saveT+=dt;if(saveT>3){saveT=0;save()}requestAnimationFrame(loop)}
+/* ---------- Offline-Einnahmen ---------- */
+function offline(){const dt=Math.min((Date.now()-S.last)/1000,offH()*3600);if(dt<60)return;const v=income()/mult()*(1+.25*S.up.inc)*dt*.5;if(v<1)return;S.coins+=v;S.total+=v;
+const d=document.createElement("div");d.className="disc";d.innerHTML=`<div class="rays"></div><small>WILLKOMMEN ZURÜCK!</small><div class="offf">${S.grid.filter(l=>l>0).slice(0,5).map(l=>`<img src="${fishImg(l)}" data-l="${l}">`).join("")}</div><h2>+ 🪙 ${fmt(v)}</h2><p>Deine Fische haben ${dt>=3600?Math.floor(dt/3600)+" Std. "+Math.floor(dt%3600/60)+" Min.":Math.floor(dt/60)+" Min."} für dich gearbeitet.</p><div class="row">${STORE?"":`<button class="btn" id="offX2">×2 mit Werbung</button>`}<button class="btn gold big" id="offOk">Einsammeln</button></div>`;document.body.appendChild(d);
+$("offOk").onclick=()=>{d.remove();SFX.coin()};if(!STORE)$("offX2").onclick=()=>{d.remove();adShow(()=>{S.coins+=v;toast("Verdoppelt!","+"+fmt(v));SFX.fan()})}}
+/* ---------- Klicks ---------- */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;ac();const a=b.dataset.a;
+if(a=="buy")buy();else if(a=="ups"){upWin();SFX.pop()}else if(a=="book"){bookWin();SFX.pop()}else if(a=="shop"){shopWin();SFX.pop()}else if(a=="close"){closeWin()}else if(a=="up")doUp(b.dataset.id);else if(a=="boost")boost();
+else if(a=="mute"){S.mute=!S.mute;save();shopWin()}else if(a=="reset"){if(b.dataset.ok){try{localStorage.removeItem(KEY)}catch(x){}window.NOSAVE=1;location.reload()}else{b.dataset.ok=1;b.textContent="Wirklich?";b.classList.add("gold")}}});
+{const sv=save;save=function(){if(!window.NOSAVE)sv()}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else{lt=performance.now()}});
+addEventListener("resize",()=>layout());
+/* ---------- Hintergrund ---------- */
+{const p=$("plants");let h="";const cols=["#2ab86a","#1a9a5a","#ff6a8a","#ffb02e","#a86aff"];for(let i=0;i<14;i++){const x=i*7.3+Math.random()*3,hgt=40+Math.random()*90,c=cols[i%5];h+=i%3==2?`<svg class="pl" style="left:${x}%;height:${hgt*.7}px;animation-delay:-${i*.6}s" viewBox="0 0 40 60"><path d="M20 60V30M20 40L8 22V10M20 34L32 18V6" stroke="${c}" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="8" cy="9" r="5" fill="${c}"/><circle cx="32" cy="5" r="5" fill="${c}"/></svg>`:`<svg class="pl" style="left:${x}%;height:${hgt}px;animation-delay:-${i*.6}s" viewBox="0 0 30 100" preserveAspectRatio="none"><path d="M15 100C5 80 25 60 12 40S20 10 15 0" stroke="${c}" stroke-width="9" stroke-linecap="round" fill="none"/></svg>`}p.innerHTML=h;
+const bb=$("bubbles");let b="";for(let i=0;i<16;i++)b+=`<i style="left:${Math.random()*100}%;width:${6+Math.random()*14}px;height:${6+Math.random()*14}px;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*10}s"></i>`;bb.innerHTML=b}
+/* ---------- Ladebildschirm ---------- */
+function loader(){const l=$("loader");l.innerHTML=`<div class="lfish">${[1,4,7,10,13,16].map((n,i)=>`<img src="${fishImg(n)}" data-l="${n}" style="animation-delay:-${i*.5}s">`).join("")}</div><h1>${[..."QUATSCH"].map((c,i)=>`<i style="--i:${i}">${c}</i>`).join("")}<br>${[..."FISCHE"].map((c,i)=>`<i style="--i:${i+7}">${c}</i>`).join("")}</h1><p>Merge die verrücktesten Fische im Meer!</p><div class="lbar"><i id="lbi"></i></div><small>Tippen zum Starten</small>`;
+let p=0;const t0=performance.now();const st=()=>{p=Math.min(1,(performance.now()-t0)/1800);const e=$("lbi");if(e)e.style.width=p*100+"%";if(p<1)requestAnimationFrame(st);else go()};requestAnimationFrame(st);
+let done=false;function go(){if(done)return;done=true;l.classList.add("out");setTimeout(()=>l.remove(),500);offline()}l.onclick=()=>{ac();go()}}
+/* ---------- Start ---------- */
+for(let n=1;n<=MAXL;n++)setTimeout(()=>fishImg(n),n*30);
+buildBoard();ui();loader();requestAnimationFrame(loop);
+
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script></body></html>
