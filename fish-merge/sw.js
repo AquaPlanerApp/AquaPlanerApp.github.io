@@ -1,5 +1,5 @@
 // Fish Merge Service Worker: zuerst Netz, offline aus dem Speicher
-const C="fishmerge-v1";
+const C="fishmerge-v2";
 const CORE=["./","index.html","manifest.json","icon-192.png","icon-512.png","datenschutz.html","impressum.html"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("fishmerge-")&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

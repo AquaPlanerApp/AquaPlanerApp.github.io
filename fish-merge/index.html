@@ -83,6 +83,11 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0}[hidden]{displa
 .sb{width:150px;height:62px;flex-direction:row;gap:6px}.tutor{top:calc(6px + env(safe-area-inset-top,0px));width:min(42vw,420px);font-size:14px;padding:8px 12px}.cbox b{font-size:22px}}
 @media (orientation:portrait),(min-height:521px){.bot{gap:8px}.sb{width:72px;height:72px;flex:0 0 auto}.sb span{font-size:24px}.sb b{font-size:11px}.buy{flex:1;max-width:260px;min-width:0;padding:0 10px 0 4px;height:80px}.buy img{width:62px}.bt b{font-size:21px}.bp{font-size:14px;padding:3px 8px}}
 .fish{inset:-2%}.fish img{width:104%}
+.tapany{opacity:.75;font-weight:700!important;letter-spacing:0!important;color:#fff!important;font-size:12px}
+.disc{overflow-y:auto}.disc .btn{position:relative;z-index:2}
+@media (max-height:520px){.disc{gap:2px;padding:10px}.disc>img{width:min(30vh,160px)}.disc h2{font-size:24px}.offf img{width:min(14vh,70px)}.disc .btn.big{padding:10px 22px;font-size:18px}}
+.wt{flex:0 0 auto;z-index:3}.wx{z-index:5}.wb{min-height:0;flex:1 1 auto}
+.bk img,.fish img,.offf img,.disc>img,.lfish img,.buy img{aspect-ratio:208/168;height:auto}.win{height:auto}.wbook{height:min(86vh,720px)}
 </style>
 </head><body><div id="app">
 <div class="sea"><div class="rays"></div><div id="bubbles" class="bubbles"></div><div class="sand"></div><div id="plants" class="plants"></div></div>
@@ -224,7 +229,7 @@ function buy(){const l=buyLvl(),p=price(l);if(S.coins<p){SFX.no();shake($("buyB"
 S.coins-=p;S.bought[l]=(S.bought[l]||0)+1;const i=free[0];S.grid[i]=l;drawCell(i,"born");burst(CELLS[i],l);SFX.buy();if(S.tut==0&&S.grid.filter(x=>x>0).length>=2)S.tut=1;save();ui()}
 function shake(el){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")}
 /* ---------- Fenster ---------- */
-function win(title,html,cls=""){closeWin();const d=document.createElement("div");d.className="wbg";d.id="win";d.innerHTML=`<div class="win ${cls}"><div class="wt"><span>${title}</span><button class="wx" data-a="close">✕</button></div><div class="wb">${html}</div></div>`;d.addEventListener("pointerdown",e=>{if(e.target==d)closeWin()});document.body.appendChild(d)}
+function win(title,html,cls=""){const ex=$("win");if(ex&&ex.dataset.t==title){const wb=ex.querySelector(".wb"),st=wb.scrollTop;wb.innerHTML=html;wb.scrollTop=st;return}closeWin();const d=document.createElement("div");d.className="wbg";d.id="win";d.dataset.t=title;d.innerHTML=`<div class="win ${cls}"><div class="wt"><span>${title}</span><button class="wx" data-a="close">✕</button></div><div class="wb">${html}</div></div>`;d.addEventListener("pointerdown",e=>{if(e.target==d)closeWin()});document.body.appendChild(d)}
 function closeWin(){const w=$("win");if(w)w.remove()}
 function upWin(){win("Upgrades",UPS.map(u=>{const l=S.up[u.id],mx=l>=u.max,c=mx?0:u.cost(l);return `<div class="up"><span class="ui">${u.ic}</span><div class="ut"><b>${u.n} <small>Stufe ${l}</small></b><small>${u.d()}</small></div><button class="btn ${!mx&&S.coins>=c?"gold":""}" data-a="up" data-id="${u.id}" ${mx?"disabled":""}>${mx?"Max":"🪙 "+fmt(c)}</button></div>`}).join(""),"wup")}
 function doUp(id){const u=UPS.find(x=>x.id==id),l=S.up[id];if(l>=u.max)return;const c=u.cost(l);if(S.coins<c){SFX.no();return}S.coins-=c;S.up[id]++;SFX.fan();if(id=="field"){buildBoard();toast("Aquarium vergrößert!",`${cols()}×${rows()} Plätze`)}save();ui();upWin()}
@@ -236,7 +241,13 @@ function shopWin(){const bo=S.boostEnd>Date.now();win("Extras",`${STORE?"":`<div
 ${STORE?`<p class="legal"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>`:""}`,"wshop")}
 function boost(){adShow(()=>{S.boostEnd=Math.max(Date.now(),S.boostEnd)+180000;toast("Turbo an!","3 Minuten doppelte Münzen");SFX.fan();save();ui();shopWin()})}
 function adShow(cb){if(STORE)return;const d=document.createElement("div");d.className="adov";d.innerHTML=`<small>Werbung (Platzhalter)</small><b id="adN">5</b><small>Hier läuft später ein Werbevideo</small>`;document.body.appendChild(d);let n=5;const t=setInterval(()=>{n--;const e=$("adN");if(e)e.textContent=n;if(n<=0){clearInterval(t);d.remove();cb()}},1000)}
-function discover(l){const d=document.createElement("div");d.className="disc";d.innerHTML=`<div class="rays"></div><small>NEUER FISCH!</small><img src="${fishImg(l)}" data-l="${l}"><h2>${NAMES[l-1]}</h2><p>Level ${l} · verdient 🪙 ${fmt(incOf(l)*mult())} pro Sekunde</p><button class="btn gold big" id="discOk">Juhu!</button>`;document.body.appendChild(d);SFX.fan();$("discOk").onclick=()=>d.remove();if(l==MAXL)setTimeout(()=>toast("Du hast den Goldenen Quatsch!","Der beste Fisch im ganzen Meer"),400)}
+/* Popups: immer nur eins auf einmal, Rest wartet in der Schlange */
+const PQ=[];let POPEN=false;
+function popup(html,onClose,btns){PQ.push({html,onClose,btns});if(!POPEN)nextPop()}
+function nextPop(){if(DR){setTimeout(nextPop,200);return}const p=PQ.shift();if(!p){POPEN=false;return}POPEN=true;const d=document.createElement("div");d.className="disc";d.innerHTML=p.html;document.body.appendChild(d);const t0=performance.now();let gone=false;
+const close=(fn)=>{if(gone)return;gone=true;d.remove();try{(fn||p.onClose)&&(fn||p.onClose)()}catch(e){}setTimeout(nextPop,120)};
+d.addEventListener("click",e=>{const b=e.target.closest("[data-pb]");if(b){e.stopPropagation();close(p.btns&&p.btns[b.dataset.pb]);return}if(performance.now()-t0>700)close()})}
+function discover(l){SFX.fan();popup(`<div class="rays"></div><small>NEUER FISCH!</small><img src="${fishImg(l)}" data-l="${l}"><h2>${NAMES[l-1]}</h2><p>Level ${l} · verdient 🪙 ${fmt(incOf(l)*mult())} pro Sekunde</p><button class="btn gold big" data-pb="ok">Juhu!</button><small class="tapany">Tippe irgendwo zum Weiterspielen</small>`,l==MAXL?()=>toast("Du hast den Goldenen Quatsch!","Der beste Fisch im ganzen Meer"):null)}
 function toast(t,s){const e=$("toast");e.innerHTML=`<b>${t}</b>${s?`<small>${s}</small>`:""}`;e.classList.remove("go");void e.offsetWidth;e.classList.add("go")}
 /* ---------- Tutorial ---------- */
 const hand=$("hand"),tutor=$("tutor");
@@ -261,8 +272,7 @@ uiT+=dt;if(uiT>.25){uiT=0;ui();tutTick()}flT+=dt;if(flT>1.6){flT=0;const fs=S.gr
 saveT+=dt;if(saveT>3){saveT=0;save()}requestAnimationFrame(loop)}
 /* ---------- Offline-Einnahmen ---------- */
 function offline(){const dt=Math.min((Date.now()-S.last)/1000,offH()*3600);if(dt<60)return;const v=income()/mult()*(1+.25*S.up.inc)*dt*.5;if(v<1)return;S.coins+=v;S.total+=v;
-const d=document.createElement("div");d.className="disc";d.innerHTML=`<div class="rays"></div><small>WILLKOMMEN ZURÜCK!</small><div class="offf">${S.grid.filter(l=>l>0).slice(0,5).map(l=>`<img src="${fishImg(l)}" data-l="${l}">`).join("")}</div><h2>+ 🪙 ${fmt(v)}</h2><p>Deine Fische haben ${dt>=3600?Math.floor(dt/3600)+" Std. "+Math.floor(dt%3600/60)+" Min.":Math.floor(dt/60)+" Min."} für dich gearbeitet.</p><div class="row">${STORE?"":`<button class="btn" id="offX2">×2 mit Werbung</button>`}<button class="btn gold big" id="offOk">Einsammeln</button></div>`;document.body.appendChild(d);
-$("offOk").onclick=()=>{d.remove();SFX.coin()};if(!STORE)$("offX2").onclick=()=>{d.remove();adShow(()=>{S.coins+=v;toast("Verdoppelt!","+"+fmt(v));SFX.fan()})}}
+popup(`<div class="rays"></div><small>WILLKOMMEN ZURÜCK!</small><div class="offf">${S.grid.filter(l=>l>0).slice(0,5).map(l=>`<img src="${fishImg(l)}" data-l="${l}">`).join("")}</div><h2>+ 🪙 ${fmt(v)}</h2><p>Deine Fische haben ${dt>=3600?Math.floor(dt/3600)+" Std. "+Math.floor(dt%3600/60)+" Min.":Math.floor(dt/60)+" Min."} für dich gearbeitet.</p><div class="row">${STORE?"":`<button class="btn" data-pb="x2">×2 mit Werbung</button>`}<button class="btn gold big" data-pb="ok">Einsammeln</button></div>`,()=>SFX.coin(),{ok:()=>SFX.coin(),x2:()=>adShow(()=>{S.coins+=v;toast("Verdoppelt!","+"+fmt(v));SFX.fan()})});}
 /* ---------- Klicks ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;ac();const a=b.dataset.a;
 if(a=="buy")buy();else if(a=="ups"){upWin();SFX.pop()}else if(a=="book"){bookWin();SFX.pop()}else if(a=="shop"){shopWin();SFX.pop()}else if(a=="close"){closeWin()}else if(a=="up")doUp(b.dataset.id);else if(a=="boost")boost();
