@@ -90,6 +90,12 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0}[hidden]{displa
 .bk img,.fish img,.offf img,.disc>img,.lfish img,.buy img{aspect-ratio:208/168;height:auto}.win{height:auto}.wbook{height:min(86vh,720px)}
 .disc .rays{pointer-events:none}.loader{overflow:hidden}
 .cbox b{white-space:nowrap}
+/* Preis groß oben mittig auf dem Kaufen-Knopf */
+.buy{position:relative;overflow:visible;justify-content:center}
+.buy .bp{position:absolute;left:50%;top:-22px;transform:translateX(-50%);margin:0;padding:3px 14px;border-radius:16px;font-size:20px;line-height:1.2;background:#fff8d8;box-shadow:0 0 0 3px var(--ink),0 3px 0 3px var(--ink);z-index:2}
+.buy .bp b{font-size:22px}.buy:not(.can) .bp{color:#c8303a}
+.bot{padding-top:26px}
+@media (orientation:landscape) and (max-height:520px){.buy{padding-top:24px}.buy .bp{top:-18px}}
 </style>
 </head><body><div id="app">
 <div class="sea"><div class="rays"></div><div id="bubbles" class="bubbles"></div><div class="sand"></div><div id="plants" class="plants"></div></div>
