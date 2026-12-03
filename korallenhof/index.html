@@ -143,7 +143,7 @@ textarea.bk{width:100%;min-height:110px;border-radius:14px;border:2px solid var(
 .garden.empty{height:104px}.garden.empty .gempty{inset:40px 0 0;font-size:13px}.garden.empty .gk{height:40px!important}
 /* ===== Iso-Welt ===== */
 .view.wmode{padding:0;overflow:hidden;touch-action:none;cursor:grab}.view.wmode.dragging{cursor:grabbing}
-.world{position:absolute;left:0;top:0;transform-origin:0 0}.view.moving .world{will-change:transform}.world .ground{position:absolute;left:0;top:0;pointer-events:none}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}.world .ground{position:absolute;left:0;top:0;pointer-events:none}
 .world>*{position:absolute}
 .world .bed{display:block;aspect-ratio:auto;background:none!important;box-shadow:none!important;border-radius:0;border:0;padding:0;overflow:visible}
 .world .bed .tile{position:absolute;left:0;bottom:0;pointer-events:none}.world .bed.ripe .tile{filter:drop-shadow(0 0 12px #ffd23c) drop-shadow(0 0 4px #fff)}
@@ -205,7 +205,7 @@ textarea.bk{width:100%;min-height:110px;border-radius:14px;border:2px solid var(
 .world .wbld .bsvg path,.world .wbld .bsvg ellipse,.world .wdock .bsvg path{pointer-events:auto}.world .wsite{z-index:auto}.world .wsite .wsign{z-index:6000}
 .pill.cap{height:38px;gap:1px;padding:2px 10px}.capr{display:flex;align-items:center;gap:5px;line-height:1}.capr .capt{font-size:11px;white-space:nowrap}.capt i{font-style:normal;font-weight:700;opacity:.65;margin-right:2px}.capr .capbar{width:26px;height:5px}
 .world .bed .bt{white-space:nowrap}
-.view.moving .world *{animation-play-state:paused!important}
+
 .view.far .wschool,.view.far .wvent,.view.far .bbl,.view.far .wjelly,.view.far .wrays{display:none}
 .view.far .world *{animation:none!important}.view.far .wlamp .lg{box-shadow:0 0 14px 4px rgba(154,244,255,.5)}.view.far .wbld .bico,.view.far .wsign .row{filter:none}
 .view.far .world .bed.ripe .tile,.view.far .wdeco img{filter:none}
@@ -286,8 +286,10 @@ textarea.bk{width:100%;min-height:110px;border-radius:14px;border:2px solid var(
 .world{contain:layout style}#wdyn,#wstatic{contain:layout style}.view.wmode{contain:strict}
 .view.wmode::after{display:none}
 .world .wpen .ani .aimg,.world .bico,.world .outs img,.world .props img,.wcust img,.world .rb img,.world .wsign img{filter:none!important}
-.world .ground{will-change:transform}
+
 .wflora img{animation:none!important}.wbld .bbl{display:none}.world .bed.ripe .pl{animation:none!important}.outs img{animation:none!important}
+.world{will-change:transform;backface-visibility:hidden}.world img.ground{position:absolute;left:0;top:0;width:5120px;height:2900px;max-width:none;pointer-events:none}
+.zsign{transform:scale(1.1)}
 </style>
 
 </head>
@@ -386,7 +388,7 @@ const svgURL=(inner,w)=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`
 const FX=inner=>`<defs><filter id="fx" x="-20%" y="-20%" width="140%" height="145%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="d"/><feFlood flood-color="#10202e" flood-opacity=".6"/><feComposite in2="d" operator="in" result="ol"/><feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="b"/><feSpecularLighting in="b" surfaceScale="3.2" specularConstant="1" specularExponent="16" lighting-color="#ffffff" result="sp"><fePointLight x="14" y="4" z="38"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/><feComposite in="SourceGraphic" in2="sp2" operator="arithmetic" k2="1" k3=".5" result="lit"/><feOffset in="ol" dy="2.4" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="ol"/><feMergeNode in="lit"/></feMerge></filter></defs><g filter="url(#fx)">${inner}</g>`;
 /* SVG -> PNG-Zwischenspeicher (Bitmaps malen viel schneller als SVG mit Filtern) */
 const RQ=[];let RBUSY=0,RDONE=0;function rast(url,w,h,cb){RQ.push([url,w,h,cb]);if(!RBUSY)rastNext()}
-function rastNext(){const j=RQ.shift();if(!j){RBUSY=0;if(RDONE&&typeof render=="function"&&typeof TAB!="undefined"&&TAB=="hof"){clearTimeout(rastNext.t);rastNext.t=setTimeout(()=>{try{if(!document.querySelector(".sheetbg"))render()}catch(e){}},400)}RDONE=0;return}RBUSY=1;const[url,w,h,cb]=j;const im=new Image();im.onload=()=>{try{const s=Math.min(2,640/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{if(b){cb(URL.createObjectURL(b));RDONE++}setTimeout(rastNext,0)},"image/png")}catch(e){setTimeout(rastNext,0)}};im.onerror=()=>setTimeout(rastNext,0);im.src=url}
+function rastNext(){const j=RQ.shift();if(!j){RBUSY=0;if(RDONE&&typeof render=="function"&&typeof TAB!="undefined"&&TAB=="hof"){clearTimeout(rastNext.t);rastNext.t=setTimeout(function rr(){try{if(document.querySelector(".view.dragging")){rastNext.t=setTimeout(rr,300);return}if(!document.querySelector(".sheetbg"))render()}catch(e){}},400)}RDONE=0;return}RBUSY=1;const[url,w,h,cb]=j;const im=new Image();im.onload=()=>{try{const s=Math.min(2,640/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{if(b){cb(URL.createObjectURL(b));RDONE++}setTimeout(rastNext,0)},"image/png")}catch(e){setTimeout(rastNext,0)}};im.onerror=()=>setTimeout(rastNext,0);im.src=url}
 const IC={};const icon=id=>{if(IC[id])return IC[id];const u=svgURL(FX(ICON[id]||ANI[id]||ICON.schatz));IC[id]=u;rast(u,128,128,b=>IC[id]=b);return u};
 const sprout=p=>svgURL(`<path d="M32 60V${60-20-p*20}" stroke="#3a9a4a" stroke-width="4" stroke-linecap="round"/><path d="M32 ${46-p*16}C22 ${40-p*16} 18 ${34-p*16} 20 ${28-p*16}C28 ${30-p*16} 32 ${36-p*16} 32 ${46-p*16}Z" fill="#5ad87a"/><path d="M32 ${50-p*14}C42 ${44-p*14} 46 ${38-p*14} 44 ${32-p*14}C36 ${34-p*14} 32 ${40-p*14} 32 ${50-p*14}Z" fill="#46c25a"/>`);
 
@@ -923,8 +925,12 @@ return h}
 /* ---------- Welt-HTML ---------- */
 const IMGC=new Map();function IMG(s,extra=""){let u=IMGC.get(s);if(!u){const m=s.match(/^<svg class="([^"]*)"[^>]*width="([\d.]+)" height="([\d.]+)"/);const svg=s.replace(/^<svg class="[^"]*"/,'<svg xmlns="http://www.w3.org/2000/svg"');u={src:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg),c:m?m[1]:"",w:m?m[2]:0,h:m?m[3]:0};IMGC.set(s,u);const uu=u;rast(u.src,+u.w||128,+u.h||128,b=>uu.src=b)}return `<img class="${u.c} ${extra}" src="${u.src}" width="${u.w}" height="${u.h}" alt="" draggable="false">`}
 let WSTR="",WNODE=null,WNK="";
+/* Boden als ein fertiges Bild (statt riesiger SVG-Grafik) */
+const GRC={};function groundImg(){const key=Object.keys(SV.zones).sort().join();if(!GRC[key]){const svg=citySVG().replace(/^<svg class="ground"/,'<svg xmlns="http://www.w3.org/2000/svg"');const u="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);GRC[key]={src:u};
+const im=new Image();im.onload=()=>{try{const s=Math.min(1,2600/WWID),c=document.createElement("canvas");c.width=Math.round(WWID*s);c.height=Math.round(WHEI*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{if(!b)return;GRC[key].src=URL.createObjectURL(b);const g=document.querySelector("#wstatic img.ground");if(g)g.src=GRC[key].src;WNK=""},"image/png")}catch(e){}};im.src=u}
+return `<img class="ground" src="${GRC[key].src}" width="${WWID}" height="${WHEI}" alt="" draggable="false">`}
 function worldHTML(){obsInit();obsRespawn();let h=`<div class="wtools"><button class="btn sm" data-act="harvAll" id="harvB">Alle ernten</button><button class="btn sm alt" data-act="plantAll">Alle bepflanzen</button></div><div class="wzoom"><button data-act="wz" data-z="1.2">+</button><button data-act="wz" data-z=".83">−</button><button data-act="wHome" title="Zum Marktplatz">⌂</button></div><div class="wrays"></div>`;
-h+=`<div class="world" id="world" style="width:${WWID}px;height:${WHEI}px"><div id="wsP"></div><div id="wdyn">`;let st=citySVG();
+h+=`<div class="world" id="world" style="width:${WWID}px;height:${WHEI}px"><div id="wsP"></div><div id="wdyn">`;let st=groundImg();
 const isOpen=(gx,gy)=>zOpen(zoneOf(gx,gy));
 /* Beete */
 SV.beds.forEach((b,i)=>{const[gx,gy]=L.bed(i);if(!isOpen(gx,gy))return;const p=ipos(gx,gy,1,1,150);h+=`<button class="bed" data-act="bed" data-i="${i}" id="bed${i}" style="${pst(p)}">${IMG(bedSVG())}${b.c?`<img class="pl" alt=""><img class="cb" src="${icon(b.c)}" alt="">`:""}<span class="bt"></span>${b.gold?`<span class="gl"></span>`:""}</button>`});
@@ -978,11 +984,13 @@ ACT.wHome=()=>wFocus(21,20);
 /* Migration alter Spielstände */
 {if(!SV.zones)SV.zones={core:1};const need=(gx,gy)=>{const z=zoneOf(gx,gy);if(z)SV.zones[z]=1};Object.keys(SV.mach).forEach(id=>L.mach[id]&&need(...L.mach[id]));Object.keys(SV.pens).forEach(id=>L.pen[id]&&need(...L.pen[id]));if(SV.beds.length>18)SV.zones.ost=1;if(SV.beds.length>36)SV.zones.nordost=1;if(SV.lvl>=7&&SV.sub)SV.zones.sued=1}
 /* ---------- Kamera: ziehen & zoomen ---------- */
-function wApply(){const w=$("world");if(!w)return;const vw=view.clientWidth,vh=view.clientHeight;const z=WV.z;
+let WRAF=0,WVW=0,WVH=0;addEventListener("resize",()=>{WVW=0});
+function wApply(){const w=$("world");if(!w)return;if(!WVW){WVW=view.clientWidth;WVH=view.clientHeight}const vw=WVW,vh=WVH;const z=WV.z;
 if(WV.x==null){const c=ipos(20.5,19.5,1,1,0);WV.x=vw/2-c.cx*z;WV.y=vh*.5-c.cy*z}
-const cl=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.min(hi,Math.max(lo,v));WV.x=cl(WV.x,vw-WWID*z+200,-200);WV.y=cl(WV.y,vh-WHEI*z+100,-60);view.classList.toggle("far",z<.55);
-w.style.transform=`translate(${WV.x}px,${WV.y}px) scale(${z})`}
-let wMT=0;function wMove(){view.classList.add("moving");clearTimeout(wMT);wMT=setTimeout(()=>view.classList.remove("moving"),220)}
+const cl=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.min(hi,Math.max(lo,v));WV.x=cl(WV.x,vw-WWID*z+200,-200);WV.y=cl(WV.y,vh-WHEI*z+100,-60);
+if(!WRAF)WRAF=requestAnimationFrame(()=>{WRAF=0;const ww=$("world");if(!ww)return;const far=WV.z<.55;if(view.classList.contains("far")!==far)view.classList.toggle("far",far);ww.style.transform=`translate3d(${Math.round(WV.x)}px,${Math.round(WV.y)}px,0) scale(${WV.z})`})}
+/* nach dem Zoomen einmal scharf neu zeichnen */
+let wMT=0;function wMove(){clearTimeout(wMT);wMT=setTimeout(()=>{const ww=$("world");if(!ww)return;ww.style.willChange="auto";requestAnimationFrame(()=>{ww.style.willChange="transform"})},350)}
 function wZoom(f,cx,cy){wMove();const vr=view.getBoundingClientRect();cx=cx==null?vr.width/2:cx-vr.left;cy=cy==null?vr.height/2:cy-vr.top;const z0=WV.z,z1=Math.min(1.35,Math.max(.36,z0*f));WV.x=cx-(cx-WV.x)*z1/z0;WV.y=cy-(cy-WV.y)*z1/z0;WV.z=z1;wApply()}
 ACT.wz=d=>wZoom(+d.z);
 {const pts=new Map();let drag=null,moved=0,pinch=null;
@@ -990,7 +998,7 @@ view.addEventListener("pointerdown",e=>{if(TAB!="hof"||e.target.closest(".wtools
 pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size==1){drag={x:e.clientX,y:e.clientY,wx:WV.x,wy:WV.y};moved=0}else if(pts.size==2){const[a,c]=[...pts.values()];pinch={d:Math.hypot(a.x-c.x,a.y-c.y),z:WV.z};drag=null}});
 addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
 if(pinch&&pts.size>=2){const[a,c]=[...pts.values()];const dd=Math.hypot(a.x-c.x,a.y-c.y);wZoom(pinch.z*dd/pinch.d/WV.z,(a.x+c.x)/2,(a.y+c.y)/2);moved=99;return}
-if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.hypot(dx,dy));if(moved>7){WV.x=drag.wx+dx;WV.y=drag.wy+dy;wMove();wApply();view.classList.add("dragging")}}},{passive:true});
+if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.hypot(dx,dy));if(moved>7){WV.x=drag.wx+dx;WV.y=drag.wy+dy;wApply();if(!view.classList.contains("dragging"))view.classList.add("dragging")}}},{passive:true});
 const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size){drag=null;view.classList.remove("dragging");if(moved>7)window.WDRAG=performance.now()}};
 addEventListener("pointerup",end);addEventListener("pointercancel",end);
 document.addEventListener("click",e=>{if(window.WDRAG&&performance.now()-window.WDRAG<250&&e.target.closest("#world")){e.stopPropagation();e.preventDefault();window.WDRAG=0}},true);
