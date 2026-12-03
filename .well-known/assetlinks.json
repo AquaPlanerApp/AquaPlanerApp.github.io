@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.aquaplanerapp.monsterfaenger",
+      "sha256_cert_fingerprints": [
+        "99:47:96:1F:74:10:DE:2E:19:98:74:B2:72:2E:59:D1:1F:79:96:6C:6A:B1:B7:50:68:FB:47:59:E0:EA:3A:66",
+        "02:A1:7F:F7:C4:D6:CB:D7:0E:21:63:45:59:4D:72:ED:40:B0:CD:BD:59:20:C5:87:08:2D:F7:A7:94:7C:0E:AB"
+      ]
+    }
+  }
+]
