@@ -202,14 +202,14 @@ function drawCell(i,anim){const d=CELLS[i];if(!d)return;const l=S.grid[i];d.inne
 else if(l<0){const w=document.createElement("div");w.className="egg";w.innerHTML=`<img src="${EGG}" draggable="false" alt="">`;d.appendChild(w)}}
 /* ---------- Ziehen & Mergen ---------- */
 let DR=null;
-board.addEventListener("pointerdown",e=>{const c=e.target.closest(".cell");if(!c)return;const i=+c.dataset.i;const l=S.grid[i];if(l<0){hatch(i);return}if(l<=0)return;e.preventDefault();ac();
+board.addEventListener("pointerdown",e=>{const c=e.target.closest(".cell");if(window.DBG&&!c)console.log("DOWNMISS "+e.target.className);if(!c)return;const i=+c.dataset.i;const l=S.grid[i];if(l<0){hatch(i);return}if(l<=0)return;e.preventDefault();ac();
 const r=c.getBoundingClientRect();const g=document.createElement("img");g.className="drag";g.src=fishImg(l);g.style.width=r.width*1.15+"px";document.body.appendChild(g);DR={i,l,g,x0:e.clientX,y0:e.clientY,moved:false,pid:e.pointerId};c.classList.add("from");moveDrag(e);
 CELLS.forEach((d,j)=>{if(j!=i&&S.grid[j]==l&&l<MAXL)d.classList.add("match")});tutorHide()});
 addEventListener("pointermove",e=>{if(DR&&e.pointerId==DR.pid)moveDrag(e)});
 function moveDrag(e){DR.g.style.left=e.clientX+"px";DR.g.style.top=e.clientY+"px";if(Math.hypot(e.clientX-DR.x0,e.clientY-DR.y0)>8)DR.moved=true;const t=cellAt(e.clientX,e.clientY);CELLS.forEach((d,j)=>d.classList.toggle("over",j===t&&j!==DR.i))}
 function cellAt(x,y){for(let j=0;j<CELLS.length;j++){const r=CELLS[j].getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return j}return -1}
 function endDrag(e){if(!DR||e.pointerId!=DR.pid)return;const{i,l,g,moved}=DR;g.remove();CELLS.forEach(d=>d.classList.remove("match","over","from"));DR=null;const t=cellAt(e.clientX,e.clientY);
-if(!moved||t<0||t==i){tapFish(i);return}const tl=S.grid[t];
+if(!moved||t<0||t==i){if(window.DBG)console.log("DROPMISS moved="+moved+" t="+t+" i="+i+" xy="+e.clientX+","+e.clientY);tapFish(i);return}const tl=S.grid[t];
 if(tl==l&&l<MAXL){S.grid[i]=0;S.grid[t]=l+1;S.merges++;drawCell(i);drawCell(t,"born");burst(CELLS[t],l+1);SFX.merge(l);vib(25);if(l+1>S.best){S.best=l+1;}if(!S.seen[l+1]){S.seen[l+1]=1;setTimeout(()=>discover(l+1),350)}if(S.tut==1)S.tut=2;save();ui()}
 else if(tl==0){S.grid[t]=l;S.grid[i]=0;drawCell(i);drawCell(t,"plop");SFX.pop();save()}
 else if(tl>0){S.grid[t]=l;S.grid[i]=tl;drawCell(i,"plop");drawCell(t,"plop");SFX.pop();save()}
@@ -232,7 +232,9 @@ function shake(el){el.classList.remove("shake");void el.offsetWidth;el.classList
 function win(title,html,cls=""){const ex=$("win");if(ex&&ex.dataset.t==title){const wb=ex.querySelector(".wb"),st=wb.scrollTop;wb.innerHTML=html;wb.scrollTop=st;return}closeWin();const d=document.createElement("div");d.className="wbg";d.id="win";d.dataset.t=title;d.innerHTML=`<div class="win ${cls}"><div class="wt"><span>${title}</span><button class="wx" data-a="close">✕</button></div><div class="wb">${html}</div></div>`;d.addEventListener("pointerdown",e=>{if(e.target==d)closeWin()});document.body.appendChild(d)}
 function closeWin(){const w=$("win");if(w)w.remove()}
 function upWin(){win("Upgrades",UPS.map(u=>{const l=S.up[u.id],mx=l>=u.max,c=mx?0:u.cost(l);return `<div class="up"><span class="ui">${u.ic}</span><div class="ut"><b>${u.n} <small>Stufe ${l}</small></b><small>${u.d()}</small></div><button class="btn ${!mx&&S.coins>=c?"gold":""}" data-a="up" data-id="${u.id}" ${mx?"disabled":""}>${mx?"Max":"🪙 "+fmt(c)}</button></div>`}).join(""),"wup")}
-function doUp(id){const u=UPS.find(x=>x.id==id),l=S.up[id];if(l>=u.max)return;const c=u.cost(l);if(S.coins<c){SFX.no();return}S.coins-=c;S.up[id]++;SFX.fan();if(id=="field"){buildBoard();toast("Aquarium vergrößert!",`${cols()}×${rows()} Plätze`)}save();ui();upWin()}
+/* Alle Fische unter dem Mindest-Level sofort hochstufen */
+let LFLOOR=0;function promote(){const f=eggLvl();if(f<=LFLOOR&&LFLOOR){return}LFLOOR=f;let n=0;S.grid.forEach((l,i)=>{if(l>0&&l<f){S.grid[i]=f;n++;drawCell(i,"born");burst(CELLS[i],f)}});if(n){SFX.merge(f);if(!S.seen[f]){S.seen[f]=1;discover(f)}if(f>S.best)S.best=f;toast(n+(n==1?" Fisch":" Fische")+" aufgewertet!","Alle sind jetzt mindestens Level "+f);save();ui()}}
+function doUp(id){const u=UPS.find(x=>x.id==id),l=S.up[id];if(l>=u.max)return;const c=u.cost(l);if(S.coins<c){SFX.no();return}S.coins-=c;S.up[id]++;SFX.fan();if(id=="eggq")promote();if(id=="field"){buildBoard();toast("Aquarium vergrößert!",`${cols()}×${rows()} Plätze`)}save();ui();upWin()}
 function bookWin(){let h=`<p class="mu">Merge gleiche Fische, um neue zu entdecken! ${Object.keys(S.seen).length}/${MAXL} entdeckt</p><div class="book">`;for(let l=1;l<=MAXL;l++){const k=S.seen[l];h+=`<div class="bk ${k?"":"unk"}"><img src="${fishImg(l)}" data-l="${l}"><b>${k?NAMES[l-1]:"???"}</b><small>Level ${l}${k?" · 🪙 "+fmt(incOf(l))+"/s":""}</small></div>`}win("Fischbuch",h+"</div>","wbook")}
 function shopWin(){const bo=S.boostEnd>Date.now();win("Extras",`${STORE?"":`<div class="up"><span class="ui">🚀</span><div class="ut"><b>Turbo ×2</b><small>${bo?"Läuft noch "+Math.ceil((S.boostEnd-Date.now())/1000)+" s":"Alle Fische verdienen 3 Minuten doppelt"}</small></div><button class="btn gold" data-a="boost">Werbung ansehen</button></div>`}
 <div class="up"><span class="ui">🔊</span><div class="ut"><b>Töne</b><small>${S.mute?"Aus":"An"}</small></div><button class="btn" data-a="mute">${S.mute?"Einschalten":"Ausschalten"}</button></div>
@@ -268,7 +270,7 @@ let lt=performance.now(),acc=0,uiT=0,saveT=0,flT=0;
 function loop(t){const dt=Math.min(.5,(t-lt)/1000);lt=t;const inc=income();S.coins+=inc*dt;S.total+=inc*dt;
 S.eggT+=dt;if(S.eggT>=eggTime()){if(spawnEgg())S.eggT=0;else S.eggT=eggTime()}
 shownCoins+=(S.coins-shownCoins)*Math.min(1,dt*10);$("coins").textContent=fmt(shownCoins);
-uiT+=dt;if(uiT>.25){uiT=0;ui();tutTick()}flT+=dt;if(flT>1.6){flT=0;const fs=S.grid.map((l,i)=>l>0?i:-1).filter(i=>i>=0);for(let k=0;k<Math.min(3,fs.length);k++){const i=fs[Math.floor(Math.random()*fs.length)];floatTxt(CELLS[i],"+"+fmt(incOf(S.grid[i])*mult()*1.6),"#ffe27a")}}
+uiT+=dt;if(uiT>.25){uiT=0;ui();tutTick();if(eggLvl()>LFLOOR)promote()}flT+=dt;if(flT>1.6){flT=0;const fs=S.grid.map((l,i)=>l>0?i:-1).filter(i=>i>=0);for(let k=0;k<Math.min(3,fs.length);k++){const i=fs[Math.floor(Math.random()*fs.length)];floatTxt(CELLS[i],"+"+fmt(incOf(S.grid[i])*mult()*1.6),"#ffe27a")}}
 saveT+=dt;if(saveT>3){saveT=0;save()}requestAnimationFrame(loop)}
 /* ---------- Offline-Einnahmen ---------- */
 function offline(){const dt=Math.min((Date.now()-S.last)/1000,offH()*3600);if(dt<60)return;const v=income()/mult()*(1+.25*S.up.inc)*dt*.5;if(v<1)return;S.coins+=v;S.total+=v;
@@ -289,7 +291,7 @@ let p=0;const t0=performance.now();const st=()=>{p=Math.min(1,(performance.now()
 let done=false;function go(){if(done)return;done=true;l.classList.add("out");setTimeout(()=>l.remove(),500);offline()}l.onclick=()=>{ac();go()}}
 /* ---------- Start ---------- */
 for(let n=1;n<=MAXL;n++)setTimeout(()=>fishImg(n),n*30);
-buildBoard();ui();loader();requestAnimationFrame(loop);
+buildBoard();LFLOOR=0;promote();ui();loader();requestAnimationFrame(loop);
 
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script></body></html>
