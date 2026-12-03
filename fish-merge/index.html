@@ -137,11 +137,11 @@ const eggTime=()=>Math.max(2,12*Math.pow(.85,S.up.egg));
 const eggLvl=()=>Math.min(1+S.up.eggq,Math.max(1,S.best-3));
 const offH=()=>1+S.up.off;
 const UPS=[
-{id:"field",n:"Größeres Aquarium",d:()=>{const f=FIELDS[S.up.field+1];return f?`${cols()}×${rows()} → ${f[0]}×${f[1]} Plätze`:"Maximale Größe"},max:FIELDS.length-1,cost:l=>[400,4000,60000,1.2e6,3e7][l],ic:"🐠"},
-{id:"egg",n:"Schnellere Eier",d:()=>`Alle ${eggTime().toFixed(1).replace(".",",")} s ein Ei`,max:14,cost:l=>Math.ceil(120*Math.pow(2.6,l)),ic:"🥚"},
-{id:"eggq",n:"Bessere Eier",d:()=>`Aus Eiern schlüpft Level ${eggLvl()}`,max:12,cost:l=>Math.ceil(2000*Math.pow(9,l)),ic:"✨"},
-{id:"inc",n:"Mehr Münzen",d:()=>`Alle Fische verdienen +${S.up.inc*25} %`,max:40,cost:l=>Math.ceil(250*Math.pow(2.75,l)),ic:"💰"},
-{id:"off",n:"Länger offline verdienen",d:()=>`Bis zu ${offH()} Std. wenn du weg bist`,max:7,cost:l=>Math.ceil(1500*Math.pow(5,l)),ic:"🌙"}];
+{id:"field",n:"Größeres Aquarium",d:()=>{const f=FIELDS[S.up.field+1];return f?`${cols()}×${rows()} → ${f[0]}×${f[1]} Plätze`:"Maximale Größe"},max:FIELDS.length-1,cost:l=>[1200,15000,250000,5e6,1.5e8][l],ic:"🐠"},
+{id:"egg",n:"Schnellere Eier",d:()=>`Alle ${eggTime().toFixed(1).replace(".",",")} s ein Ei`,max:14,cost:l=>Math.ceil(350*Math.pow(2.9,l)),ic:"🥚"},
+{id:"eggq",n:"Bessere Eier",d:()=>`Aus Eiern schlüpft Level ${eggLvl()}`,max:12,cost:l=>Math.ceil(6000*Math.pow(10,l)),ic:"✨"},
+{id:"inc",n:"Mehr Münzen",d:()=>`Alle Fische verdienen +${S.up.inc*25} %`,max:40,cost:l=>Math.ceil(800*Math.pow(3.1,l)),ic:"💰"},
+{id:"off",n:"Länger offline verdienen",d:()=>`Bis zu ${offH()} Std. wenn du weg bist`,max:7,cost:l=>Math.ceil(5000*Math.pow(6,l)),ic:"🌙"}];
 /* ---------- Quatschfisch-Grafiken ---------- */
 const OL="#2a1838";
 function fishSVG(n){const h=(n*47+190)%360,body=`hsl(${h},85%,62%)`,belly=`hsl(${(h+30)%360},95%,82%)`,fin=`hsl(${(h+340)%360},80%,46%)`,shp=n%4,gold=n==MAXL;
@@ -216,7 +216,7 @@ else if(tl==0){S.grid[t]=l;S.grid[i]=0;drawCell(i);drawCell(t,"plop");SFX.pop();
 else if(tl>0){S.grid[t]=l;S.grid[i]=tl;drawCell(i,"plop");drawCell(t,"plop");SFX.pop();save()}
 else{drawCell(i)}}
 addEventListener("pointerup",endDrag);addEventListener("pointercancel",endDrag);
-function tapFish(i){const l=S.grid[i];if(l<=0)return;const v=incOf(l)*mult()*2;S.coins+=v;S.total+=v;floatTxt(CELLS[i],"+"+fmt(v),"#ffe27a");SFX.boing();const f=CELLS[i].querySelector(".fish");if(f){f.classList.remove("tap");void f.offsetWidth;f.classList.add("tap")}}
+function tapFish(i){const l=S.grid[i];if(l<=0)return;SFX.boing();const f=CELLS[i].querySelector(".fish");if(f){f.classList.remove("tap");void f.offsetWidth;f.classList.add("tap")}}
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 /* ---------- Effekte ---------- */
 function floatTxt(el,t,col){const r=el.getBoundingClientRect();const d=document.createElement("div");d.className="ftxt";d.textContent=t;d.style.left=(r.left+r.width/2)+"px";d.style.top=(r.top+r.height*.3)+"px";d.style.color=col||"#fff";document.body.appendChild(d);setTimeout(()=>d.remove(),1100)}
