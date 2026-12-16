@@ -1884,13 +1884,13 @@ function m3Fish(g,x,y,s,c,sp,t){g.save();g.translate(x,y);g.scale(s/40,s/40);if(
  if(sp==4){g.strokeStyle="#fff";g.lineWidth=2;g.beginPath();g.arc(0,0,17+Math.sin(t/120)*2,0,6.28);g.stroke()}g.restore()}
 /* ================= RHYTHMUS-ANGELN 2.0 ================= */
 /* ================= RHYTHMUS-ANGELN: ENDLOS ================= */
-const RHY={LN:4,B0:78,BMAX:165,HEARTS:3,root:196,mel:[0,2,4,7,9,7,4,2,0,4,7,12,9,7,4,2],bass:[0,0,5,7],chord:[[0,4,7],[0,4,7],[5,9,12],[7,11,14]]};
+const RHY={LN:4,B0:78,BMAX:165,HEARTS:1,root:196,mel:[0,2,4,7,9,7,4,2,0,4,7,12,9,7,4,2],bass:[0,0,5,7],chord:[[0,4,7],[0,4,7],[5,9,12],[7,11,14]]};
 const rhyLv=()=>Math.max(1,SV.lv||1);
 const rhyBonus=()=>Math.max(1,Math.round(topV()/20));
 const rhyCoins=sc=>Math.round(sc/100*rhyLv()*rhyBonus());
 function rhyBoard(cur){const B=(SV.rhyB||[]).slice(0,8);if(!B.length)return `<div class="rbd"><div class="rbh">🏆 Bestenliste</div><small class="mu">Noch leer – spiel deine erste Runde!</small></div>`;
  return `<div class="rbd"><div class="rbh">🏆 Bestenliste <span>Meiste Kombo: <b>${(SV.mgHi||{}).rhyC||0}</b></span></div><div class="rbt"><div class="rbr hd"><i>#</i><b>Punkte</b><b>Kombo</b><b>Tempo</b></div>${B.map((r,i)=>`<div class="rbr ${cur&&r.id==cur?"me":""}"><i>${["🥇","🥈","🥉"][i]||i+1}</i><b>${fmt(r.s)}</b><b>🔥 ${r.c}</b><b>${r.b}</b></div>`).join("")}</div></div>`}
-function rhyOpen(){const M=mgShell("rhy","🎵 Rhythmus-Angeln",["Endlos! Wie lange hältst du durch?",`Tippe auf die Bahn, wenn der Fisch die Leuchtlinie erreicht. Jeder Treffer = <b>+1 Kombo</b>. Es wird immer schneller! Verpasst du 3 Fische, ist Schluss. Münzen = Punkte ÷ 100 × dein Level (${rhyLv()})${rhyBonus()>1?` × Gewässer-Bonus ${rhyBonus()}`:""}.`],rhyBoard());const {d,cv,g,w,h,ui}=M;
+function rhyOpen(){const M=mgShell("rhy","🎵 Rhythmus-Angeln",["Endlos! Wie lange hältst du durch?",`Tippe auf die Bahn, wenn der Fisch die Leuchtlinie erreicht. Jeder Treffer = <b>+1 Kombo</b>. Es wird immer schneller! Verpasst du <b>einen einzigen Fisch</b>, ist Schluss! Münzen = Punkte ÷ 100 × dein Level (${rhyLv()})${rhyBonus()>1?` × Gewässer-Bonus ${rhyBonus()}`:""}.`],rhyBoard());const {d,cv,g,w,h,ui}=M;
  d.querySelector(".mgt").innerHTML="<b></b>";
  const LN=RHY.LN,lw=Math.min(96,(w-16)/LN),lx=i=>w/2+(i-(LN-1)/2)*lw,hitY=h*0.8;
  const LC=[0,1,2,3].map(i=>`hsl(${(190+i*55)%360},90%,62%)`);
@@ -1906,7 +1906,7 @@ function rhyOpen(){const M=mgShell("rhy","🎵 Rhythmus-Angeln",["Endlos! Wie la
  const judge=(txt,c,big)=>{J={txt,c,t:0,big}};
  const boom=(l,col,n)=>{for(let k=0;k<n;k++)P.push({x:lx(l)+rand(-10,10),y:hitY,vx:rand(-220,220),vy:rand(-520,-120),t:0,c:k%3?col:"#fff",s:rand(2,5)});RG.push({l,t:0,c:col})};
  const mul=()=>Math.min(10,1+Math.floor(C/10))*(fever?2:1);
- const press=l=>{if(st!=1)return;FL[l]=1;const tt=now();let bi=-1,bd=9;N.forEach((n,k)=>{if(n.l!=l||n.done||n.miss)return;const dd=Math.abs(n.t-tt);if(dd<bd){bd=dd;bi=k}});
+ const press=l=>{if(st!=1||dead)return;FL[l]=1;const tt=now();let bi=-1,bd=9;N.forEach((n,k)=>{if(n.l!=l||n.done||n.miss)return;const dd=Math.abs(n.t-tt);if(dd<bd){bd=dd;bi=k}});
   if(bi<0||bd>0.17){if(C>=5)judge("Kombo weg!","#ff9aa0");C=0;vib(20);return}
   const n=N[bi];n.done=1;const perf=bd<0.06;C++;hits++;best=Math.max(best,C);
   if(C%50==0){fever=1;fvT=tt+beat()*16;judge(`🔥 ${C}er KOMBO! FIEBER x2`,"#ff5ad8",1);SFX.boom&&SFX.boom();shake=8}else if(C%25==0)judge(`${C}er Kombo!`,"#5affff",1);else judge(perf?"PERFEKT":"TREFFER",perf?"#ffd23c":"#7df0b0",perf);
@@ -1919,10 +1919,10 @@ function rhyOpen(){const M=mgShell("rhy","🎵 Rhythmus-Angeln",["Endlos! Wie la
  let last=performance.now();
  const fr=tp=>{try{fr1(tp)}catch(e){console.error(e)}if(d.isConnected)requestAnimationFrame(fr)};
  const fr1=tp=>{if(!d.isConnected)return;g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=1;g.shadowBlur=0;g.globalCompositeOperation="source-over";const dt=Math.min(.05,(tp-last)/1000);last=tp;const tt=st==1?now():-2;
-  if(st==1){spawn(tt);while(nextE<=tt+0.15){sched(nextE);nextE+=beat()/2}
-   N.forEach(n=>{if(!n.done&&!n.miss&&tt-n.t>0.17){n.miss=1;C=0;HP--;judge(HP>0?"Verpasst!":"Vorbei!","#ff7a8a",1);shake=10;vib([60,30,60]);SFX.lose()}});
+  if(st==1){if(!dead){spawn(tt);while(nextE<=tt+0.15){sched(nextE);nextE+=beat()/2}}
+   N.forEach(n=>{if(!dead&&!n.done&&!n.miss&&tt-n.t>0.17){n.miss=1;C=0;HP--;judge("VERPASST! Vorbei!","#ff7a8a",1);n.boom=1;shake=10;vib([60,30,60]);SFX.lose()}});
    if(fever&&tt>fvT)fever=0;
-   if(HP<=0&&!dead){dead=tt}if(dead&&tt-dead>1.2){st=2;d._end=null;rhyDone()}
+   if(HP<=0&&!dead){dead=tt}if(dead&&tt-dead>1.6){st=2;d._end=null;rhyDone()}
    for(let i=N.length-1;i>=0;i--)if(N[i].t<tt-2)N.splice(i,1)}
   const beatT=beat(),pulse=st==1&&tt>0?Math.pow(1-(((tt%beatT)+beatT)%beatT)/beatT,3):0;const sp01=Math.min(1,(bpm-RHY.B0)/(RHY.BMAX-RHY.B0)),hue=200+sp01*140;
   if(shake>0){g.translate(rand(-shake,shake),rand(-shake,shake));shake*=.85;if(shake<.3)shake=0}
@@ -1936,14 +1936,14 @@ function rhyOpen(){const M=mgShell("rhy","🎵 Rhythmus-Angeln",["Endlos! Wie la
   g.strokeStyle=`rgba(160,240,255,${.6+.4*pulse})`;g.lineWidth=4;g.shadowColor=fever?"#ff5ad8":"#5ad8ff";g.shadowBlur=18;g.beginPath();g.moveTo(lx(0)-lw/2,hitY);g.lineTo(lx(LN-1)+lw/2,hitY);g.stroke();g.shadowBlur=0;
   for(let k=0;k<LN;k++){const x=lx(k),pr=Object.values(PL).includes(k);if(pr){g.fillStyle=LC[k];g.globalAlpha=.35;g.beginPath();g.arc(x,hitY,lw*.38,0,6.28);g.fill();g.globalAlpha=1}g.strokeStyle=LC[k];g.lineWidth=3+pulse*2;g.beginPath();g.arc(x,hitY,lw*.38*(1+pulse*.06),0,6.28);g.stroke()}
   RG.forEach(r=>{r.t+=dt;g.strokeStyle=r.c;g.globalAlpha=Math.max(0,1-r.t/.4);g.lineWidth=4;g.beginPath();g.arc(lx(r.l),hitY,lw*.38+r.t*140,0,6.28);g.stroke();g.globalAlpha=1});RG=RG.filter(r=>r.t<.4);
-  N.forEach(n=>{if(n.done)return;const y=hitY-(n.t-tt)*n.spd;if(y<-60||y>h+60)return;g.save();g.translate(lx(n.l),y);g.globalAlpha=n.miss?.3:1;if(n.gold){g.shadowColor="#ffd23c";g.shadowBlur=20}g.rotate(Math.PI/2+Math.sin(tp/150+n.t)*.12);m3Fish(g,0,0,lw*.72,n.gold?"#ffd23c":LC[n.l],0,tp);g.restore()});
+  const tv=dead||tt;N.forEach(n=>{if(n.done)return;const y=hitY-(n.t-tv)*n.spd;if(y<-60||y>h+60)return;g.save();g.translate(lx(n.l),y);if(n.boom){g.strokeStyle="#ff3d5a";g.lineWidth=5;g.shadowColor="#ff3d5a";g.shadowBlur=20;g.beginPath();g.arc(0,0,lw*.45+Math.sin(tp/80)*4,0,6.28);g.stroke();g.shadowBlur=0}g.globalAlpha=n.miss&&!n.boom?.3:1;if(n.gold){g.shadowColor="#ffd23c";g.shadowBlur=20}g.rotate(Math.PI/2+Math.sin(tp/150+n.t)*.12);m3Fish(g,0,0,lw*.72,n.gold?"#ffd23c":LC[n.l],0,tp);g.restore()});
   P.forEach(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=900*dt;g.globalAlpha=Math.max(0,1-p.t/.7);g.fillStyle=p.c;g.fillRect(p.x,p.y,p.s||4,p.s||4)});g.globalAlpha=1;P=P.filter(p=>p.t<.7);
   if(st==1&&tt<0){g.font="900 80px MFont,system-ui";g.textAlign="center";g.fillStyle=`rgba(255,255,255,${.5+pulse*.5})`;g.fillText(Math.ceil(-tt)||"",w/2,h*.42);g.font="800 18px MFont,system-ui";g.fillText("Mach dich bereit …",w/2,h*.5)}
   if(C>=3){const s2=1+pulse*.12;g.save();g.translate(w/2,h*.34);g.scale(s2,s2);g.font="900 64px MFont,system-ui";g.textAlign="center";g.fillStyle=C>=50?"rgba(255,90,216,.28)":"rgba(255,255,255,.16)";g.fillText(C,0,0);g.font="900 16px MFont,system-ui";g.fillText("KOMBO",0,24);g.restore()}
-  if(J){J.t+=dt;const k=Math.min(1,J.t/.12),sc=(J.big?1.4:1.1)*(k<1?.6+k*.6:1.2-Math.min(.2,J.t*.4));g.save();g.translate(w/2,hitY-110);g.scale(sc,sc);g.globalAlpha=Math.max(0,1-Math.max(0,J.t-.35)/.3);g.font="900 24px MFont,system-ui";g.textAlign="center";g.lineWidth=6;g.strokeStyle="rgba(0,0,0,.55)";g.strokeText(J.txt,0,0);g.fillStyle=J.c;g.fillText(J.txt,0,0);g.restore();if(J.t>.65)J=null}
+  if(J){J.t+=dt;const k=Math.min(1,J.t/.12),sc=(J.big?1.4:1.1)*(k<1?.6+k*.6:1.2-Math.min(.2,J.t*.4));g.save();g.translate(w/2,hitY-110);g.scale(sc,sc);g.globalAlpha=dead?1:Math.max(0,1-Math.max(0,J.t-.35)/.3);g.font="900 24px MFont,system-ui";g.textAlign="center";g.lineWidth=6;g.strokeStyle="rgba(0,0,0,.55)";g.strokeText(J.txt,0,0);g.fillStyle=J.c;g.fillText(J.txt,0,0);g.restore();if(J.t>.65&&!dead)J=null}
   g.setTransform(DPR,0,0,DPR,0,0);
   g.fillStyle="rgba(255,255,255,.12)";g.fillRect(16,72,w-32,6);const tg=g.createLinearGradient(16,0,w-16,0);tg.addColorStop(0,"#5affd0");tg.addColorStop(.6,"#ffd23c");tg.addColorStop(1,"#ff3d6e");g.fillStyle=tg;g.fillRect(16,72,(w-32)*sp01,6);g.font="800 11px MFont,system-ui";g.textAlign="left";g.fillStyle="#fff";g.fillText(`TEMPO ${Math.round(bpm)}${sp01>=1?" · MAX!":""}`,16,92);if(fever){g.textAlign="right";g.fillStyle=`hsl(${(tp/6)%360},100%,65%)`;g.fillText("🔥 FIEBER x2",w-16,92)}
-  ui("❤️".repeat(Math.max(0,HP))+"🖤".repeat(RHY.HEARTS-Math.max(0,HP)),fmt(Sc),C>=3?`🔥 ${C} · x${mul()}`:"")};requestAnimationFrame(fr);
+  ui(`🎯 ${hits}`,fmt(Sc),C>=3?`🔥 ${C} · x${mul()}`:"")};requestAnimationFrame(fr);
  function rhyDone(){const id=Date.now();SV.rhyB=(SV.rhyB||[]).concat([{id,s:Sc,c:best,b:maxB}]).sort((a,b)=>b.s-a.s).slice(0,10);const rank=SV.rhyB.findIndex(r=>r.id==id);SV.mgHi=SV.mgHi||{};const newC=best>(SV.mgHi.rhyC||0);if(newC)SV.mgHi.rhyC=best;
   const chests=[];const ch=best>=150?"smaragd":best>=80?"gold":best>=40?"silber":null;if(ch)chests.push(ch);const coins=rhyCoins(Sc);const stars=best>=80?3:best>=40?2:best>=15?1:0;
   mgEnd("rhy",d,{score:Sc,coins,chests,stars,hiKey:"rhy",title:rank==0?"🏆 PLATZ 1!":rank>=0&&rank<3?`Platz ${rank+1}!`:"Runde vorbei",stats:`<div class="rstat big"><span>🔥 Kombo <b>${best}</b>${newC?" · NEU!":""}</span><span>🎯 ${hits} Fische</span><span>⚡ Tempo ${maxB}</span></div><h3>⭐ ${fmt(Sc)} Punkte</h3><small class="mu">${fmt(Sc)} ÷ 100 × Level ${rhyLv()}${rhyBonus()>1?` × ${rhyBonus()}`:""} = Münzen${ch?` · Kombo ${best}: Kiste!`:" · Ab Kombo 40 gibt's Kisten"}</small>${rhyBoard(id)}`})}
