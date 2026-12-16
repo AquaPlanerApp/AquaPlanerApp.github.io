@@ -5,7 +5,7 @@ Alle Spiele, gehostet über GitHub Pages unter https://aquaplanerapp.github.io/
 | Ordner | Spiel | Status |
 |---|---|---|
 | `monsterfaenger/` | Monsterfänger | Live, auch als Android-App im Play Store |
-| `neues-spiel/` | Platzhalter für das nächste Spiel | Kommt bald |
+| `golem-master/` | Golem Master – Schmiede- und Kampfspiel (PWA, Play-Store-Vorbereitung in `golem-master/store/`) | Neu |
 
 ## Wichtig
 
