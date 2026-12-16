@@ -3,11 +3,22 @@
 /* ================= Daten ================= */
 const ORES=[
  {id:'kupfer',n:'Kupfer',c:'#d8783e',l:'#f6b07a',d:'#7e3812',m:1,v:1,s:1,w:10},
+ {id:'zinn',n:'Zinn',c:'#b8c4c8',l:'#eef4f6',d:'#56646a',m:1.3,v:2,s:1.4,w:8},
  {id:'eisen',n:'Eisen',c:'#9aa7b4',l:'#e1e8ef',d:'#4c5763',m:1.6,v:3,s:2,w:6},
  {id:'silber',n:'Silber',c:'#cbd5e3',l:'#ffffff',d:'#6f7a8c',m:2.4,v:8,s:3.2,w:3.5},
  {id:'gold',n:'Gold',c:'#f2c230',l:'#fff3a8',d:'#8e630a',m:3.4,v:20,s:5,w:2},
- {id:'mithril',n:'Mithril',c:'#45d9cb',l:'#c9fff8',d:'#0e6c68',m:5,v:50,s:8,w:1}];
-const RAR=[{n:'Gewöhnlich',c:'#cfc8ba',m:1},{n:'Ungewöhnlich',c:'#6bdc6f',m:1.3},{n:'Selten',c:'#55a8ff',m:1.7},{n:'Episch',c:'#c77dff',m:2.2},{n:'Legendär',c:'#ffb020',m:3}];
+ {id:'kobalt',n:'Kobalt',c:'#3f72ff',l:'#a8c2ff',d:'#12307a',m:4.2,v:35,s:6.5,w:1.4},
+ {id:'mithril',n:'Mithril',c:'#45d9cb',l:'#c9fff8',d:'#0e6c68',m:5,v:50,s:8,w:1},
+ {id:'rubinit',n:'Rubinit',c:'#e8304a',l:'#ffa0ae',d:'#7a0a1a',m:6.2,v:80,s:10,w:.75},
+ {id:'obsidian',n:'Obsidian',c:'#5a3f78',l:'#a888d0',d:'#1a0e28',m:7.6,v:120,s:12.5,w:.55},
+ {id:'adamant',n:'Adamant',c:'#4fe07a',l:'#c8ffd4',d:'#146a2a',m:9.2,v:200,s:15,w:.4},
+ {id:'sternenstahl',n:'Sternenstahl',c:'#8ad0ff',l:'#ffffff',d:'#24467a',m:11,v:350,s:18,w:.3},
+ {id:'drachenerz',n:'Drachenerz',c:'#ff6a1a',l:'#ffd08a',d:'#7a1a00',m:13.5,v:600,s:22,w:.22},
+ {id:'leerenstein',n:'Leerenstein',c:'#9a4aff',l:'#dcb8ff',d:'#2a0a5a',m:16.5,v:1000,s:27,w:.16},
+ {id:'aetherium',n:'Ätherium',c:'#fff0a0',l:'#ffffff',d:'#b08a20',m:20,v:1800,s:33,w:.12}];
+const RAR=[{n:'Gewöhnlich',c:'#cfc8ba',fx:''},{n:'Ungewöhnlich',c:'#6bdc6f',fx:''},{n:'Selten',c:'#55a8ff',fx:''},{n:'Episch',c:'#c77dff',fx:''},{n:'Legendär',c:'#ffb020',fx:''},{n:'Mythisch',c:'#ff4d6d',fx:''},{n:'Uralt',c:'#d9b27a',fx:''},{n:'Heroisch',c:'#ff7a1a',fx:''},{n:'Glorreich',c:'#ffe14a',fx:''},{n:'Exotisch',c:'#1fe0b0',fx:''},{n:'Kosmisch',c:'#6a7bff',fx:''},{n:'Stellar',c:'#9fe8ff',fx:''},{n:'Astral',c:'#c59cff',fx:''},{n:'Galaktisch',c:'#ff5ae0',fx:''},{n:'Ätherisch',c:'#e8fdff',fx:''},{n:'Göttlich',c:'#fff3a0',fx:'gd'},{n:'Himmlisch',c:'#aee9ff',fx:'gd'},{n:'Unsterblich',c:'#ff3b3b',fx:'gd'},{n:'Transzendent',c:'#ffffff',fx:'gd'},{n:'Chaos',c:'#ff2a00',fx:'gl'},{n:'Ewig',c:'#ffd700',fx:'gd'},{n:'Omega',c:'#ff0055',fx:'rb'},{n:'Abyss',c:'#8a4aff',fx:'ab'},{n:'Leere',c:'#b07aff',fx:'ab'},{n:'Pixel',c:'#00ff66',fx:'px'},{n:'Verpixelt',c:'#ff00ff',fx:'px2'},{n:'Glitch',c:'#00ffff',fx:'gl'},{n:'Secret',c:'#e8e8e8',fx:'sc'},{n:'Digga',c:'#ff9900',fx:'dg'},{n:'Unendlich',c:'#ffffff',fx:'rb'}];
+RAR.forEach((r,i)=>r.m=i<5?[1,1.3,1.7,2.2,3][i]:3*Math.pow(1.13,i-4));
+const RTOP=RAR.length-1;
 const SLOTS=[['waffe','Waffe'],['schild','Schild'],['helm','Helm'],['ruestung','Rüstung']];
 const BPS=[
  {id:'kurzschwert',n:'Kurzschwert',slot:'waffe',dmg:8,cd:600,min:3,max:6,un:'s',info:'Schnell und handlich'},
@@ -36,6 +47,7 @@ const BPS=[
  {id:'schattendolch',n:'Schattendolch',slot:'waffe',dmg:13,cd:420,crit:.3,leech:.08,min:8,max:14,un:{b:5},info:'Blitzschnell, heilt etwas'},
  {id:'drachenhelm',n:'Drachenhelm',slot:'helm',hp:36,crit:.08,min:8,max:13,un:{b:5},info:'Viel Leben + Krit'},
  {id:'schuppen',n:'Schuppenpanzer',slot:'ruestung',hp:70,min:10,max:15,un:{b:5},info:'Aus Drachenschuppen'}];
+BPS.forEach(b=>{b.min=Math.max(1,Math.ceil(b.min/2));b.max=Math.max(b.min+1,Math.ceil(b.max/2))});
 const WORLDS=[
  {n:'Felsenhöhle',bg:['#2b2420','#4b3b2e'],fl:'#33291f',acc:'#6e5e4a',foes:[['Schleim','schleim','#7fcf5a'],['Höhlengoblin','goblin','#6aa84f'],['Felsfledermaus','bat','#8a7a9a']],boss:['Felstroll','troll','#7b8a5a']},
  {n:'Lavagrube',bg:['#2a0f0a','#6b1e0e'],fl:'#3a140c',acc:'#ff6a2b',foes:[['Magmaschleim','schleim','#ff7a30'],['Glutkobold','goblin','#d9462b'],['Feuerfledermaus','bat','#ff9a3a']],boss:['Lavaspinne','spider','#d8402a']},
@@ -66,8 +78,8 @@ function petG(id,p=''){const E=(x,y,r=3.2)=>`<circle cx="${x}" cy="${y}" r="${r}
  if(id==='kiesel')return `<g id="${p}pet"><rect x="22" y="22" width="36" height="30" rx="8" fill="#8a8478" stroke="#3a362e" stroke-width="2.5"/><rect x="26" y="8" width="28" height="20" rx="6" fill="#9a948a" stroke="#3a362e" stroke-width="2.5"/><rect x="31" y="14" width="6" height="5" rx="1.5" fill="#6fd0ff" class="core"/><rect x="43" y="14" width="6" height="5" rx="1.5" fill="#6fd0ff" class="core"/><rect x="12" y="26" width="11" height="20" rx="5" fill="#7a746a" stroke="#3a362e" stroke-width="2"/><rect x="57" y="26" width="11" height="20" rx="5" fill="#7a746a" stroke="#3a362e" stroke-width="2"/><rect x="26" y="50" width="11" height="14" rx="4" fill="#6a645a" stroke="#3a362e" stroke-width="2"/><rect x="43" y="50" width="11" height="14" rx="4" fill="#6a645a" stroke="#3a362e" stroke-width="2"/><circle cx="40" cy="36" r="5" fill="#6fd0ff" class="core"/></g>`;
  return `<g id="${p}pet"><ellipse cx="40" cy="64" rx="26" ry="5" fill="#5a3a1a"/><ellipse cx="40" cy="44" rx="22" ry="20" fill="#6a5a6a" stroke="#2a2030" stroke-width="2.5"/><ellipse cx="40" cy="52" rx="13" ry="10" fill="#a898a8"/><ellipse cx="40" cy="44" rx="7" ry="5" fill="#ff8aa8" stroke="#8a3a5a" stroke-width="1.5"/>${E(31,35,2.6)}${E(49,35,2.6)}<path d="M14 56 l-6 4 M14 60 l-5 6 M66 56 l6 4 M66 60 l5 6" stroke="#ffc8b0" stroke-width="3" stroke-linecap="round"/><path d="M28 20 Q40 12 52 20" stroke="#ffc24a" stroke-width="4" fill="none"/><rect x="34" y="12" width="12" height="7" rx="2" fill="#ffc24a" stroke="#8a5a06"/><circle cx="40" cy="15" r="2.4" fill="#fff6a0" class="core"/></g>`}
 const petSVG=id=>`<svg viewBox="-4 0 88 72" aria-hidden="true">${petG(id,'v'+(U++))}</svg>`;
-const PICKS=[['Holz',1,0],['Stein',1.5,150],['Eisen',2.2,700],['Gold',3.2,2800],['Diamant',4.6,10000]];
-const DEPTH=[0,250,1200,4500,15000];
+const PICKS=[['Holz',1,0],['Stein',1.5,150],['Eisen',2.2,700],['Gold',3.2,2800],['Diamant',4.6,10000],['Mithril',6.5,40000],['Drachen',9,160000],['Leere',13,650000],['Götter',18,2.6e6]];
+const DEPTH=[0,120,400,1200,3500,8000,15000,35000,70000,140000,280000,550000,1.1e6,2.5e6];
 const NAMES=['Felsbrecher','Erzwolf','Glutfaust','Steinherz','Ambossa','Kieselkönig','Donnerhuf','Mira_77','Grubenhund','Lavaling','Hammerzeh','Funkenflug'];
 
 /* ================= Helfer ================= */
@@ -77,7 +89,9 @@ const ORE=id=>ORES.find(o=>o.id===id),BP=id=>BPS.find(b=>b.id===id),SK=id=>SKINS
 const fmt=n=>{n=Math.floor(n);return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':String(n)};
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 const gemI=c=>`<i class="gem"><svg viewBox="0 0 20 20"><path d="M10 1 18 7 10 19 2 7Z" fill="${c}" stroke="${shade(c,-.5)}" stroke-width="1.3" stroke-linejoin="round"/><path d="M2 7h16M6 7l4 12 4-12M6 7l4-6 4 6" fill="none" stroke="${shade(c,.55)}" stroke-width=".9" opacity=".8"/></svg></i>`;
-const emptyM=()=>({kupfer:0,eisen:0,silber:0,gold:0,mithril:0});
+const emptyM=()=>Object.fromEntries(ORES.map(o=>[o.id,0]));
+const wOre=w=>ORES[Math.min(ORES.length-1,2+w*2)];
+const barI=c=>`<i class="gem"><svg viewBox="0 0 20 20"><path d="M2 14 L6 7 H14 L18 14Z" fill="${c}" stroke="${shade(c,-.5)}" stroke-width="1.3" stroke-linejoin="round"/><path d="M6 7 L7 9.5 H13 L14 7" fill="${shade(c,.45)}"/><path d="M4 13 H16" stroke="${shade(c,.6)}" stroke-width=".8" opacity=".7"/></svg></i>`;
 let U=0;
 
 /* ================= Icons ================= */
@@ -109,7 +123,7 @@ const ICO={
 const ic=(n,c='')=>`<span class="ic ${c}">${ICO[n]}</span>`;
 
 /* ================= Spielstand (immer neu) ================= */
-const S={coins:15,ore:emptyM(),miners:0,pick:0,depth:1,acc:0,
+const S={coins:15,ore:emptyM(),bar:emptyM(),furn:{lv:1,q:[],p:0},miners:0,pick:0,depth:1,acc:0,
  items:[],eq:{waffe:null,schild:null,helm:null,ruestung:null},lvl:1,skin:'granit',
  bps:new Set(BPS.filter(b=>b.un==='s').map(b=>b.id)),skins:new Set(['granit']),
  w:0,st:1,trophies:0,tab:'mine',tut:0,id:1,gift:false,cleared:false,name:'',tips:new Set(),quests:[],stars:{},potions:0,tw:{floor:1,best:0,hp:null},tal:{str:0,skin:0,end:0,luck:0},ach:{},achSeen:{},cnt:{},pity:0,vib:true,pets:{},pet:null,gems:0,ads:{d:'',n:0},noAds:false,boost:0,starter:false,pass:{xp:0,prem:false,got:{}}};
@@ -218,17 +232,16 @@ function stats(eq=S.eq,lvl=S.lvl){
  const w=it('waffe'),sh=it('schild'),h=it('helm'),a=it('ruestung');
  let hp=100+(lvl-1)*15;[sh,h,a].forEach(x=>{if(x)hp+=x.hp});const tl=S.tal;hp=Math.round(hp*(1+.05*tl.skin));
  return{hp,dmg:Math.round((w?w.dmg:4)*(1+(lvl-1)*.1)*(1+.04*tl.str)),cd:w?w.cd:700,crit:.05+(w?w.crit:0)+(h?h.crit||0:0)+.015*tl.luck,stun:w?w.stun:0,leech:w?w.leech:0,block:sh?sh.block:.35,reg:1+.07*tl.end}}
-const rarW=sc=>[Math.max(4,70-sc*2.2),22+sc*.6,Math.max(0,sc*.9-3),Math.max(0,(sc-14)*.7),Math.max(0,(sc-25)*.6)];
-function rarP(sc){const w=rarW(sc),t=sum(w);return w.map(x=>x/t)}
-function roll(sc){const p=rarP(sc);let r=Math.random();for(let i=0;i<5;i++){if((r-=p[i])<0)return i}return 0}
+function rarP(sc){const mu=.4+Math.pow(Math.max(0,sc),.6)*.12,G=i=>i<=0?1:Math.exp(-Math.pow(i/mu,1.3));return RAR.map((r,i)=>Math.max(0,G(i)-G(i+1)))}
+function roll(sc){const p=rarP(sc);let r=Math.random();for(let i=0;i<RAR.length;i++){if((r-=p[i])<0)return i}return 0}
 function matInfo(mats,bp){const n=sum(mats);let mm=0,sc=0,dom='kupfer',dv=-1;
- for(const o of ORES){const c=mats[o.id]||0;mm+=c*o.m;sc+=c*o.s;if(c&&c*o.s>dv){dv=c*o.s;dom=o.id}}
+ for(const o of ORES){const c=mats[o.id]||0;mm+=c*o.m;sc+=c*o.s*2;if(c&&c*o.s>dv){dv=c*o.s;dom=o.id}}
  return{n,mm:n?mm/n*(1+.06*(n-bp.min)):1,sc,dom}}
 function makeItem(bpId,mats,q){const bp=BP(bpId),mi=matInfo(mats,bp),r=roll(mi.sc*(.85+.3*q)),k=mi.mm*RAR[r].m*(.85+.3*q);
  return{id:S.id++,up:0,bp:bp.id,slot:bp.slot,mat:mi.dom,rar:r,q,name:ORE(mi.dom).n+'-'+bp.n,cd:bp.cd||0,
   dmg:bp.dmg?Math.round(bp.dmg*k):0,hp:bp.hp?Math.round(bp.hp*k):0,
-  block:bp.block?Math.min(.92,bp.block+r*.045+(mi.mm-1)*.015):0,
-  crit:(bp.crit||0)+(r>=3?.05:0)+(r>=4?.05:0),stun:bp.stun||0,leech:bp.leech||0,
+  block:bp.block?Math.min(.92,bp.block+Math.min(r,10)*.035+Math.min(8,mi.mm-1)*.012):0,
+  crit:(bp.crit||0)+Math.min(.25,(r>=3?.05:0)+(r>=4?.05:0)+Math.max(0,r-4)*.006),stun:bp.stun||0,leech:bp.leech||0,
   val:Math.max(1,Math.round(ORES.reduce((s,o)=>s+(mats[o.id]||0)*o.v,0)*RAR[r].m*.6))}}
 function statLines(it){const L=[];
  if(it.dmg)L.push(['Schaden',it.dmg],['Tempo',(1000/it.cd).toFixed(1)+' Schläge/s']);
@@ -239,19 +252,29 @@ const power=it=>it.dmg?it.dmg/it.cd*1000:it.hp+(it.block||0)*100;
 
 /* ================= Mine (Produktion) ================= */
 const minerRate=()=>S.miners*PICKS[S.pick][1]/6*(tutOn()?3:1)*(Date.now()<S.boost?2:1)*(S.pet==='schnuffel'?1+(10+5*petLv('schnuffel'))/100:1);
-function oreWeights(){return ORES.slice(0,S.depth).map((o,i)=>o.w*(1+S.pick*.3*i))}
+function oreWeights(){return ORES.slice(0,S.depth).map((o,i)=>o.w*(1+S.pick*.14*i))}
 const potCost=()=>Math.round(45*(1+S.w*.8));
 const minerCost=()=>Math.round(15*Math.pow(1.55,S.miners));
 function mineTick(dt){
  S.acc+=minerRate()*dt;
  while(S.acc>=1){S.acc--;const w=oreWeights(),t=sum(w);let r=Math.random()*t,i=0;while((r-=w[i])>0&&i<w.length-1)i++;const o=ORES[i];S.ore[o.id]++;popOre(o);if(!tutOn()&&Math.random()<.012){const n=Math.round(R(4,8));S.ore[o.id]+=n;if(S.tab==='mine'&&!F){toast(`💎 Glücksfund! +${n} ${o.n}`);sfx.lucky()}}}}
+const barTime=o=>(2+ORES.indexOf(o)*.7)/(1+(S.furn.lv-1)*.45)/(tutOn()?8:1);
+const furnCost=()=>Math.round(180*Math.pow(2.1,S.furn.lv-1));
+const qBars=id=>S.furn.q.filter(j=>j.o===id).reduce((a,j)=>a+j.n,0);
+function smeltTick(dt){const f=S.furn;let got=0;
+ while(dt>0&&f.q.length){const j=f.q[0],o=ORE(j.o),bt=barTime(o),need=bt-f.p;
+  if(dt>=need){dt-=need;f.p=0;S.bar[j.o]++;got++;j.n--;if(j.n<=0)f.q.shift()}else{f.p+=dt;dt=0}}
+ if(!f.q.length)f.p=0;if(got&&S.tab==='forge'&&ftab==='ofen'&&!F){const fe=$('.fdrop');if(fe){fe.classList.remove('go');void fe.offsetWidth;fe.classList.add('go')}}return got}
+function smeltAdd(id,n){const have=Math.floor(S.ore[id]/2),k=Math.min(have,n==='all'?have:+n);if(k<1)return 0;
+ const f=S.furn,last=f.q[f.q.length-1];if(last&&last.o===id)last.n+=k;else{if(f.q.length>=6)return 0;f.q.push({o:id,n:k})}
+ S.ore[id]-=k*2;return k}
 const minerX=i=>30+i*40;
 function popOre(o){const g=$('#pops');if(!g||!S.miners)return;const x=minerX(Math.floor(Math.random()*Math.min(S.miners,8)));
  const e=document.createElementNS('http://www.w3.org/2000/svg','g');e.innerHTML=`<g class="opop"><rect x="${x+13}" y="112" width="11" height="11" fill="${o.c}" stroke="${o.d}" transform="rotate(45 ${x+18.5} 117.5)"/></g>`;g.append(e);setTimeout(()=>e.remove(),1100)}
 
 /* ================= Header / Live ================= */
 function header(){
- $('#ores').innerHTML=ORES.map((o,i)=>`<span class="ore" ${S.ore[o.id]||i<S.depth?'':'style="opacity:.3"'}>${gemI(o.c)}<span data-l="ore-${o.id}">${fmt(S.ore[o.id])}</span></span>`).join('');
+ $('#ores').innerHTML=ORES.filter((o,i)=>i<Math.max(2,S.depth)||S.ore[o.id]).map((o,i)=>`<span class="ore" title="${o.n}">${gemI(o.c)}<span data-l="ore-${o.id}">${fmt(S.ore[o.id])}</span></span>`).join('');
  $('#gift').disabled=S.gift||tutOn();$('#quests').disabled=tutOn();live()}
 let lastC=null;
 function live(){
@@ -261,7 +284,12 @@ function live(){
  const qn=S.quests.filter(q=>q.p>=q.n).length+achReady(),qb=$('#qb');qb.textContent=qn;qb.style.display=qn?'grid':'none';
  for(const o of ORES)$$(`[data-l="ore-${o.id}"]`).forEach(e=>e.textContent=fmt(S.ore[o.id]));
  $$('[data-cost]').forEach(b=>{b.disabled=S.coins<+b.dataset.cost});
- $$('button.plus').forEach(b=>{const o=b.dataset.o;b.disabled=fm[o]>=S.ore[o]||sum(fm)>=BP(fsel).max});
+ $$('button.plus').forEach(b=>{const o=b.dataset.o;b.disabled=fm[o]>=S.bar[o]||sum(fm)>=BP(fsel).max});
+ for(const o of ORES)$$(`[data-l="bar-${o.id}"]`).forEach(e=>e.textContent=fmt(S.bar[o.id]));
+ $$('[data-smelt]').forEach(b=>{const o=b.dataset.smelt,n=b.dataset.n;b.disabled=S.ore[o]<(n==='all'?2:2*n)||(S.furn.q.length>=6&&!(S.furn.q.length&&S.furn.q[S.furn.q.length-1].o===o))});
+ {const fb=$('#fbar');if(fb){const j=S.furn.q[0];fb.style.width=j?Math.min(100,S.furn.p/barTime(ORE(j.o))*100)+'%':'0%';const ft=$('#ftxt');const tot=S.furn.q.reduce((a,x)=>a+x.n,0);const txt=j?`${ORE(j.o).n}-Barren · noch ${tot}`:'Ofen ist leer';if(ft.textContent!==txt)ft.textContent=txt;
+  const fq=$('#fq'),qh=S.furn.q.map(x=>`<span>${barI(ORE(x.o).c)}${x.n}×</span>`).join('');if(fq&&fq.dataset.h!==qh){fq.dataset.h=qh;fq.innerHTML=qh}
+  const fu=$('.furnace');if(fu)fu.classList.toggle('on',!!j);const mc=$('#fmelt');if(mc&&j)mc.setAttribute('fill',ORE(j.o).c)}}
  $$('[data-l="sellv"]').forEach(e=>e.textContent=fmt(ORES.reduce((s,o)=>s+S.ore[o.id]*o.v,0)));
  $$('[data-sell]').forEach(b=>{const o=ORE(b.dataset.sell);b.disabled=!S.ore[o.id];b.querySelector('span').innerHTML=`${fmt(S.ore[o.id])} → ${fmt(S.ore[o.id]*o.v)}<i class="co"></i>`});
  const fg=$('#forgeGo');if(fg)fg.disabled=sum(fm)<BP(fsel).min;
@@ -275,17 +303,17 @@ const IC={mine:'<path d="M4 20 14 10M9 4c5 0 10 3 11 8-3-2-7-3-11-3z" stroke="cu
 const TABS=[['mine','Mine','pick'],['forge','Schmiede','anvil'],['golem','Golem','golem'],['fight','Kampf','swords'],['shop','Shop','shop']];
 function navDots(){if(tutOn())return{};const d={};d.mine=S.coins>=minerCost()||(PICKS[S.pick+1]&&S.coins>=PICKS[S.pick+1][2])||(S.depth<5&&S.coins>=DEPTH[S.depth]);d.golem=S.coins>=lvlCost()||talFree()>0;return d}
 function nav(){const al=tutAllowed(),dt=navDots();$('#nav').innerHTML=TABS.map(([id,n,i])=>`<button data-tab="${id}" class="${S.tab===id?'on':''}" ${al&&!al.includes(id)?'disabled':''}>${ICO[i]}${n}${dt[id]&&S.tab!==id?'<i class="dot"></i>':''}</button>`).join('')}
-function go(t){if(F)musicStop();F=null;document.body.classList.remove('infight');S.tab=t;nav();render();const v=$('#view');v.scrollTop=0;v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');tutCheck()}
+function go(t){if(t==='forge'&&tutOn()&&!S.items.length&&S.bar.kupfer+qBars('kupfer')<2)ftab='ofen';if(F)musicStop();F=null;document.body.classList.remove('infight');S.tab=t;nav();render();const v=$('#view');v.scrollTop=0;v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');tutCheck()}
 
 /* ================= Ansicht: Mine ================= */
 function mineScene(){const n=Math.min(S.miners,8);
- const veins=ORES.slice(0,S.depth).map((o,i)=>[[40+i*70,48],[80+i*66,74],[20+i*80,90]].map(([x,y])=>`<path d="M${x} ${y} l8 -6 l9 4 l-3 9 l-10 2Z" fill="${o.c}" stroke="${o.d}"/>`).join('')).join('');
+ const veins=ORES.slice(0,S.depth).map((o,i)=>[[(40+i*97)%380,48+(i%3)*4],[(80+i*83)%380,74],[(20+i*71)%380,92-(i%2)*6]].map(([x,y])=>`<path d="M${x} ${y} l8 -6 l9 4 l-3 9 l-10 2Z" fill="${o.c}" stroke="${o.d}"/>`).join('')).join('');
  const miners=Array.from({length:n},(_,i)=>{const x=minerX(i);return `<g transform="translate(${x} 130)"><ellipse cx="18" cy="38" rx="14" ry="3" fill="#0006"/><rect x="10" y="22" width="6" height="16" rx="2" fill="#3b3b52"/><rect x="19" y="22" width="6" height="16" rx="2" fill="#3b3b52"/><rect x="8" y="6" width="20" height="20" rx="6" fill="#4b6fa8"/><circle cx="18" cy="2" r="9" fill="#f0c9a0"/><path d="M8 0 Q18 -12 28 0Z" fill="#ffcc33"/><circle cx="18" cy="-5" r="2.5" fill="#fff8b0"/><circle cx="21" cy="3" r="1.4" fill="#222"/><g class="pk" style="animation-delay:${-i*.27}s"><path d="M24 12 L36 -4" stroke="#7a5230" stroke-width="3.5" stroke-linecap="round"/><path d="M28 -10 Q37 -9 43 0" stroke="${['#8a5a2a','#9a9a9a','#cfd8e6','#f2c230','#6fe3ff'][S.pick]}" stroke-width="4" fill="none" stroke-linecap="round"/></g></g>`}).join('');
  return `<svg viewBox="0 0 400 200"><defs><linearGradient id="cvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a201b"/><stop offset="1" stop-color="#4a372a"/></linearGradient></defs>
  <rect width="400" height="200" fill="url(#cvg)"/><path d="M0 0 H400 V30 L380 46 L360 28 L330 50 L300 26 L260 44 L230 22 L190 40 L150 24 L120 48 L80 26 L40 42 L0 24Z" fill="#1a1310"/>
  <path d="M0 110 Q100 96 200 108 T400 104 V200 H0Z" fill="#33261d"/>${veins}
  <path d="M0 178 H400" stroke="#6b5440" stroke-width="4"/><path d="M0 186 H400" stroke="#6b5440" stroke-width="3"/>${Array.from({length:20},(_,i)=>`<rect x="${i*20+4}" y="174" width="8" height="16" fill="#4a3826"/>`).join('')}
- <g transform="translate(360 150)"><g class="cart"><rect x="-26" y="0" width="52" height="26" rx="4" fill="#5a4636" stroke="#2a1f17" stroke-width="2"/>${ORES.slice(0,S.depth).map((o,i)=>`<rect x="${-20+i*9}" y="-6" width="10" height="10" fill="${o.c}" transform="rotate(45 ${-15+i*9} -1)"/>`).join('')}<circle cx="-14" cy="28" r="6" fill="#222"/><circle cx="14" cy="28" r="6" fill="#222"/></g></g>
+ <g transform="translate(360 150)"><g class="cart"><rect x="-26" y="0" width="52" height="26" rx="4" fill="#5a4636" stroke="#2a1f17" stroke-width="2"/>${ORES.slice(Math.max(0,S.depth-5),S.depth).map((o,i)=>`<rect x="${-20+i*9}" y="-6" width="10" height="10" fill="${o.c}" transform="rotate(45 ${-15+i*9} -1)"/>`).join('')}<circle cx="-14" cy="28" r="6" fill="#222"/><circle cx="14" cy="28" r="6" fill="#222"/></g></g>
  ${miners}${S.miners>8?`<text x="352" y="134" text-anchor="end" fill="#fff" font-size="16" font-weight="800">+${S.miners-8}</text>`:''}
  ${S.miners?'':`<text x="180" y="150" text-anchor="middle" fill="#ffffffaa" font-size="15">Noch keine Miner. Kauf deinen ersten!</text>`}
  <g id="pops"></g></svg>`}
@@ -294,12 +322,13 @@ function vMine(){const pk=PICKS[S.pick],np=PICKS[S.pick+1];
  <div class="row" style="justify-content:space-between;margin-bottom:12px"><span><b>${S.miners}</b> Miner · Spitzhacke <b>${pk[0]}</b></span><span class="mut">${(minerRate()*60).toFixed(0)} Erz/Min, ganz von allein</span></div>
  <div class="ups">
   <div class="up"><b>${ic('pick')} Miner kaufen</b><span class="mut">Jeder Miner baut ganz von allein Erz ab.</span><button class="go" id="buyMiner" data-cost="${minerCost()}">${fmt(minerCost())}<i class="co"></i></button></div>
-  <div class="up"><b>${ic('anvil')} Bessere Spitzhacke</b><span class="mut">${np?`${pk[0]} → ${np[0]}: alle Miner ${(np[1]/pk[1]).toFixed(1)}× schneller und mehr seltene Erze.`:'Diamant: die beste Spitzhacke!'}</span>${np?`<button class="go" id="upPick" data-cost="${np[2]}">${fmt(np[2])}<i class="co"></i></button>`:''}</div>
-  <div class="up"><b>${ic('bolt')} Tiefer graben</b><span class="mut">${S.depth<5?`Schaltet ${gemI(ORES[S.depth].c)} <b style="color:${ORES[S.depth].c}">${ORES[S.depth].n}</b> frei.`:'Du bist ganz unten. Mithril überall!'}</span>${S.depth<5?`<button class="go" id="dig" data-cost="${DEPTH[S.depth]}">${fmt(DEPTH[S.depth])}<i class="co"></i></button>`:''}</div>
+  <div class="up"><b>${ic('anvil')} Bessere Spitzhacke</b><span class="mut">${np?`${pk[0]} → ${np[0]}: alle Miner ${(np[1]/pk[1]).toFixed(1)}× schneller und mehr seltene Erze.`:'Götter-Spitzhacke: die beste!'}</span>${np?`<button class="go" id="upPick" data-cost="${np[2]}">${fmt(np[2])}<i class="co"></i></button>`:''}</div>
+  <div class="up"><b>${ic('bolt')} Tiefer graben</b><span class="mut">${S.depth<ORES.length?`Schaltet ${gemI(ORES[S.depth].c)} <b style="color:${ORES[S.depth].c}">${ORES[S.depth].n}</b> frei (Erz ${S.depth+1} von ${ORES.length}).`:'Ganz unten! Hier gibt es sogar Ätherium.'}</span>${S.depth<ORES.length?`<button class="go" id="dig" data-cost="${DEPTH[S.depth]}">${fmt(DEPTH[S.depth])}<i class="co"></i></button>`:''}</div>
  </div>
  ${tutOn()?'':`<div class="card" style="margin-top:12px"><h3>Händler</h3><p class="mut">Erz, das du nicht zum Schmieden brauchst, kannst du verkaufen.</p>
  <div class="sell">${ORES.filter((o,i)=>i<S.depth||S.ore[o.id]).map(o=>`<button data-sell="${o.id}">${gemI(o.c)}<span></span></button>`).join('')}</div>
  <button id="sellAll" style="margin-top:8px;width:100%">Alles verkaufen (<span data-l="sellv"></span><i class="co"></i>)</button>
+ <h3 style="margin-top:14px">Erz kaufen</h3><p class="mut" style="margin:2px 0 8px">Dir fehlt was zum Schmieden? Kauf 10 Stück.</p><div class="sell">${ORES.slice(0,S.depth).map(o=>`<button data-buyore="${o.id}" data-cost="${o.v*40}">${gemI(o.c)}<span>10 ${o.n}<br>${fmt(o.v*40)}<i class="co"></i></span></button>`).join('')}</div>
  <div class="sec" style="margin-top:14px"><b>${ic('potion')} Heiltrank <span class="mut">(du hast ${S.potions})</span></b><button class="go" id="buyPot" data-cost="${potCost()}" style="min-height:40px">${fmt(potCost())}<i class="co"></i></button></div><div class="mut">Heilt im Kampf 35 % und löscht Brennen und Frost.</div></div>`}`}
 
 /* ================= Ansicht: Schmiede ================= */
@@ -309,23 +338,52 @@ function baseChips(b){const c=[];
  if(b.dmg)c.push(`⚔ ${b.dmg} Schaden`,`⚡ ${(1000/b.cd).toFixed(1)}/s`);
  if(b.hp)c.push(`❤️ +${b.hp} Leben`);if(b.block)c.push(`🛡 ${Math.round(b.block*100)} % Block`);
  if(b.crit)c.push(`🎯 +${Math.round(b.crit*100)} % Krit`);if(b.stun)c.push('💫 Betäubt');if(b.leech)c.push('🩸 Heilt');
- c.push(`⛏ ${b.min}–${b.max} Erz`);return c.map(x=>`<span>${x}</span>`).join('')}
-function vForge(){
- const bp=BP(fsel),mi=matInfo(fm,bp),p=rarP(mi.sc),n=mi.n,o=ORE(mi.dom);
- const avail=ORES.filter((x,i)=>i<S.depth||S.ore[x.id]>0),base=bp.dmg||bp.hp;
- return `<div class="card"><div class="bpsel"><div class="bpic">${itemSVG({bp:bp.id,mat:n?mi.dom:'eisen',rar:0})}</div>
- <div><div class="mut">Bauplan · ${SLOTN[bp.slot]}</div><h2 style="font-size:24px">${n?o.n+'-':''}${bp.n}</h2><div class="mut">${bp.info}</div><div class="chips">${baseChips(bp)}</div></div></div>
- <button id="bpOpen" style="width:100%" ${tutOn()?'disabled':''}>📜 Bauplan wechseln · ${S.bps.size} von ${BPS.length} freigeschaltet</button></div>
- <div class="card"><div class="sec"><h3>Erze reinlegen</h3><span class="mut">${n} / ${bp.max} (mind. ${bp.min})</span></div>
- <div class="row" style="margin-bottom:8px"><button id="fMax" style="flex:1;min-height:38px;padding:6px" ${tutOn()?'disabled':''}>⬆ Beste Erze</button><button id="fClr" style="flex:1;min-height:38px;padding:6px" ${n&&!tutOn()?'':'disabled'}>✕ Leeren</button></div>
- <p class="mut" style="margin:0 0 10px">Mehr und bessere Erze erhöhen die <b>Chance</b> auf ein seltenes Teil. Garantiert ist nichts.</p>
- <div class="mats">${avail.map(x=>`<div class="mrow">${gemI(x.c)}<span>${x.n} <small class="mut">(<span data-l="ore-${x.id}">${fmt(S.ore[x.id])}</span>)</small></span><button class="minus" data-o="${x.id}" ${fm[x.id]?'':'disabled'} aria-label="weniger ${x.n}">−</button><b>${fm[x.id]}</b><button class="plus" data-o="${x.id}" aria-label="mehr ${x.n}">+</button></div>`).join('')}</div></div>
- <div class="card"><div class="sec"><h3>Chancen</h3><span class="mut">${n?`${bp.dmg?'Schaden':'Leben'} ${Math.round(base*mi.mm*.85)} bis ${Math.round(base*mi.mm*RAR[4].m*1.15)}`:'Leg Erze rein'}</span></div>
- <div class="chance">${p.map((x,i)=>`<i style="width:${n?x*100:0}%;background:${RAR[i].c}"></i>`).join('')}</div>
- <div class="leg">${p.map((x,i)=>`<span style="color:${RAR[i].c}">${RAR[i].n} ${n?Math.round(x*100):0} %</span>`).join('')}</div>
- <p class="mut" style="margin:8px 0 0">Sauber geschmiedet im Minispiel = bessere Chancen und Werte.</p>
- <p class="mut" style="margin:4px 0 0">${ic('star')} Glücksgarantie: spätestens in <b class="num" style="color:var(--glow)">${10-S.pity}</b> Schmiedungen kommt ein seltenes Teil.</p></div>
+ c.push(`${b.min}–${b.max} Barren`);return c.map(x=>`<span>${x}</span>`).join('')}
+let ftab='schmiede',pcat='all';
+const pct=x=>x>=.995?'100 %':x>=.1?Math.round(x*100)+' %':x>=.01?(x*100).toFixed(1).replace('.',',')+' %':x>=.0001?(x*100).toFixed(2).replace('.',',')+' %':'< 0,01 %';
+const rName=i=>`<b class="rt${i}">${RAR[i].n}</b>`;
+function furnSVG(){const j=S.furn.q[0],c=j?ORE(j.o).c:'#5a3a2a';
+ return `<svg viewBox="0 0 300 150" class="fsvg"><defs><radialGradient id="fmo"><stop offset="0" stop-color="#fff2a0"/><stop offset=".45" stop-color="#ff8a1a"/><stop offset="1" stop-color="#5a1a04"/></radialGradient></defs>
+ <rect x="128" y="0" width="30" height="40" fill="#3a2e28" stroke="#1a1310" stroke-width="3"/><g class="smoke"><circle cx="143" cy="-6" r="8" fill="#ffffff22"/><circle cx="150" cy="-18" r="11" fill="#ffffff18"/></g>
+ <path d="M60 150 V60 Q60 30 150 30 Q240 30 240 60 V150Z" fill="#4a3c33" stroke="#1a1310" stroke-width="4"/>
+ ${[0,1,2,3].map(r=>[0,1,2,3,4,5].map(k=>`<rect x="${64+k*30+(r%2?15:0)}" y="${66+r*20}" width="28" height="18" rx="3" fill="#5a4a3e" opacity=".55"/>`).join('')).join('')}
+ <path d="M105 150 V105 Q105 78 150 78 Q195 78 195 105 V150Z" fill="#120806" stroke="#1a1310" stroke-width="3"/>
+ <g class="fire"><path d="M115 150 Q118 120 132 112 Q128 130 140 126 Q138 104 152 96 Q150 118 162 120 Q166 108 172 110 Q182 126 185 150Z" fill="url(#fmo)"/><path d="M130 150 Q134 132 146 126 Q146 138 154 136 Q160 128 166 134 Q172 142 170 150Z" fill="#fff3b0" opacity=".85"/></g>
+ <path d="M122 72 L178 72 L172 92 L128 92Z" fill="#2a2a2a" stroke="#111" stroke-width="3"/><ellipse id="fmelt" cx="150" cy="74" rx="26" ry="5" fill="${c}" class="core"/>
+ <g class="fdrop"><path d="M150 92 q-5 9 0 14 q5 -5 0 -14Z" fill="${c}"/></g>
+ <rect x="232" y="118" width="54" height="30" rx="4" fill="#2a1f17" stroke="#120d0a" stroke-width="2"/>${ORES.filter(o=>S.bar[o.id]).slice(-4).map((o,i)=>`<path d="M${236+i*12} 116 l3 -7 h7 l3 7Z" fill="${o.c}" stroke="${o.d}"/>`).join('')}</svg>`}
+function vOfen(){const f=S.furn,avail=ORES.filter((o,i)=>i<S.depth||S.ore[o.id]>0),bars=ORES.filter(o=>S.bar[o.id]>0);
+ return `<div class="card furnace ${f.q.length?'on':''}">${furnSVG()}<div class="fprog"><i id="fbar"></i><span id="ftxt"></span></div><div class="fq" id="fq"></div></div>
+ <div class="card"><div class="sec"><h3>${ic('fire')} Erz einschmelzen</h3><span class="mut">2 Erz = 1 Barren</span></div>
+ <div class="smelt">${avail.map(o=>`<div class="srow">${gemI(o.c)}<div><b>${o.n}</b><small class="mut"> <span data-l="ore-${o.id}">${fmt(S.ore[o.id])}</span> Erz</small></div><button data-smelt="${o.id}" data-n="1">×1</button><button data-smelt="${o.id}" data-n="5">×5</button><button class="go" data-smelt="${o.id}" data-n="all">Alle</button></div>`).join('')}</div>
+ <p class="mut" style="margin:8px 0 0;font-size:13px">Der Ofen arbeitet auch, wenn du woanders bist. Bessere Erze brauchen länger.</p></div>
+ <div class="card"><h3>${barI('#ffc24a')} Barren-Lager</h3>${bars.length?`<div class="blager">${bars.map(o=>`<span>${barI(o.c)}<b data-l="bar-${o.id}">${fmt(S.bar[o.id])}</b><small>${o.n}</small></span>`).join('')}</div><button class="go" data-ft="schmiede" style="width:100%;margin-top:10px">⚒ Zum Schmieden</button>`:'<p class="mut">Noch keine Barren. Schmelz oben dein Erz ein!</p>'}</div>
+ <div class="up" style="margin-bottom:12px"><b>${ic('bolt')} Ofen Stufe ${f.lv}</b><span class="mut">${f.lv<12?`Stufe ${f.lv+1}: schmilzt ${Math.round(((1+f.lv*.45)/(1+(f.lv-1)*.45)-1)*100)} % schneller.`:'Maximale Stufe!'}</span>${f.lv<12&&!tutOn()?`<button class="go" id="furnUp" data-cost="${furnCost()}">${fmt(furnCost())}<i class="co"></i></button>`:''}</div>`}
+function vSchmiede(){const bp=BP(fsel),mi=matInfo(fm,bp),p=rarP(mi.sc),n=mi.n,o=ORE(mi.dom),base=bp.dmg||bp.hp;
+ const bars=ORES.filter(x=>S.bar[x.id]>0||fm[x.id]>0),best=p.reduce((a,x,i)=>x>=1e-5?i:a,0),show=p.map((x,i)=>[i,x]).filter(([i,x])=>x>=5e-5);
+ return `<div class="card fhero"><div class="fpic ${n?'r'+best:''}">${itemSVG({bp:bp.id,mat:n?mi.dom:'eisen',rar:0})}</div><div><div class="mut" style="font-size:13px">${SLOTN[bp.slot]} · Bauplan</div><h2 style="font-size:23px;line-height:1.1">${n?o.n+'-':''}${bp.n}</h2><div class="mut" style="font-size:13px">${bp.info}</div><div class="chips">${baseChips(bp)}</div></div>
+ <button data-ft="plaene" id="bpOpen" class="wide" ${tutOn()?'disabled':''}>📜 Bauplan wechseln · ${S.bps.size}/${BPS.length}</button></div>
+ ${!bars.length?`<div class="card empty"><div style="font-size:42px">🔥</div><h3>Keine Barren</h3><p class="mut">Zum Schmieden brauchst du Barren. Schmelz im Ofen Erz ein.</p><button class="go" data-ft="ofen" style="width:100%">Zum Ofen</button></div>`:
+ `<div class="card"><div class="sec"><h3>Barren einlegen</h3><span class="mut">${n} / ${bp.max} (mind. ${bp.min})</span></div>
+ <div class="row" style="margin-bottom:8px"><button id="fMax" style="flex:1;min-height:38px;padding:6px" ${tutOn()?'disabled':''}>⬆ Beste Barren</button><button id="fClr" style="flex:1;min-height:38px;padding:6px" ${n&&!tutOn()?'':'disabled'}>✕ Leeren</button></div>
+ <div class="mats">${bars.map(x=>`<div class="mrow">${barI(x.c)}<span>${x.n} <small class="mut">(<span data-l="bar-${x.id}">${fmt(S.bar[x.id])}</span>)</small></span><button class="minus" data-o="${x.id}" ${fm[x.id]?'':'disabled'} aria-label="weniger ${x.n}">−</button><b>${fm[x.id]}</b><button class="plus" data-o="${x.id}" aria-label="mehr ${x.n}">+</button></div>`).join('')}</div></div>`}
+ <div class="card"><div class="sec"><h3>${ic('star')} Chancen</h3><button id="rarList" class="sm">Alle ${RAR.length} Seltenheiten</button></div>
+ ${n?`<div class="chance">${p.map((x,i)=>x>.002?`<i style="width:${x*100}%;background:${RAR[i].c}"></i>`:'').join('')}</div>
+ <div class="rlist">${show.map(([i,x])=>`<span style="--rc:${RAR[i].c}"><i></i>${rName(i)}<em>${pct(x)}</em></span>`).join('')}</div>
+ <div class="mut" style="font-size:13px;margin-top:6px">${bp.dmg?'Schaden':'Leben'} etwa ${Math.round(base*mi.mm*.85)} bis ${fmt(Math.round(base*mi.mm*RAR[best].m*1.15))}. Bessere Barren = seltener.</div>`
+ :'<p class="mut" style="margin:6px 0 0">Leg Barren ein, dann siehst du hier deine Chancen. Es gibt <b>'+RAR.length+' Seltenheiten</b>, von '+rName(0)+' bis '+rName(RTOP)+'!</p>'}
+ <p class="mut" style="margin:8px 0 0;font-size:13px">${ic('star')} Glücksgarantie: spätestens in <b class="num" style="color:var(--glow)">${10-S.pity}</b> Schmiedungen kommt mindestens ${rName(2)}.</p></div>
  <button class="go big-btn" id="forgeGo" ${n<bp.min?'disabled':''}>🔥 Schmieden</button>`}
+const statShort=b=>b.dmg?`⚔ ${b.dmg} · ⚡ ${(1000/b.cd).toFixed(1)}/s`:b.block?`🛡 ${Math.round(b.block*100)} % · ❤️ +${b.hp}`:`❤️ +${b.hp}`;
+function vPlaene(){const all=BPS.filter(b=>pcat==='all'||b.slot===pcat).sort((a,b)=>(S.bps.has(b.id)?1:0)-(S.bps.has(a.id)?1:0)||((a.un.c||(a.un.b+1)*1e6)-(b.un.c||(b.un.b+1)*1e6)));
+ return `<div class="pcats">${[['all','Alle'],...SLOTS].map(([id,nm])=>{const l=BPS.filter(b=>id==='all'||b.slot===id);return `<button data-pc="${id}" class="${pcat===id?'on':''}">${nm}<small>${l.filter(b=>S.bps.has(b.id)).length}/${l.length}</small></button>`}).join('')}</div>
+ <div class="pgrid">${all.map(b=>{const has=S.bps.has(b.id),on=fsel===b.id;return `<button class="pcard ${has?'':'lock'} ${on?'on':''}" data-bp="${b.id}" ${!has&&b.un.c?`data-cost="${b.un.c}"`:''} ${!has&&!b.un.c?'disabled':''}>
+  <div class="pp">${itemSVG({bp:b.id,mat:has?'silber':'eisen',rar:0})}</div><b>${b.n}</b><small class="mut">${SLOTN[b.slot]} · ${b.min}–${b.max} Barren</small><div class="pst">${statShort(b)}</div>
+  <span class="pbadge ${has?(on?'sel':''):'lk'}">${has?(on?'✓ Gewählt':'Wählen'):b.un.c?fmt(b.un.c)+'<i class="co"></i>':'🔒 Boss: '+WORLDS[b.un.b].boss[0]}</span></button>`}).join('')}</div>`}
+function vForge(){if(tutOn()&&ftab==='plaene')ftab='schmiede';
+ return `<div class="seg">${[['ofen','Ofen','fire'],['schmiede','Schmieden','anvil'],['plaene','Baupläne','scroll']].map(([id,nm,i])=>`<button data-ft="${id}" class="${ftab===id?'on':''}" ${tutOn()&&id==='plaene'?'disabled':''}>${ICO[i]}<span>${nm}</span>${id==='ofen'&&S.furn.q.length?'<i class="dot hot"></i>':''}</button>`).join('')}</div>
+ ${ftab==='ofen'?vOfen():ftab==='plaene'?vPlaene():vSchmiede()}`}
+function rarModal(){const d=modal(`<h2>Seltenheiten</h2><p class="mut" style="margin-top:-4px">Je besser deine Barren und dein Schmieden, desto höher kannst du kommen.</p><p style="margin:0 0 8px">Dein Rekord: ${S.cnt.bestR0>=0?rName(S.cnt.bestR0):'<span class="mut">noch nichts</span>'}</p><div class="rall">${RAR.map((r,i)=>`<div class="r${i}"><span class="num">${i+1}</span>${rName(i)}<small>${i<=(S.cnt.bestR0??-1)?'✓ ':''}×${r.m<10?r.m.toFixed(1).replace('.',','):Math.round(r.m)}</small></div>`).join('')}</div><button class="big-btn" id="rlC" style="margin-top:12px">Schließen</button>`);d.querySelector('#rlC').onclick=()=>d.remove()}
 function bpModal(){bpCat=BP(fsel).slot;
  const d=modal(`<h2>Baupläne</h2><div class="tabs" id="bpTabs"></div><div class="bplist" id="bpList"></div><button id="bpClose" class="big-btn" style="margin-top:12px">Schließen</button>`);
  const draw=()=>{
@@ -506,7 +564,7 @@ function startFight(arena,farm,tower){
  const ps=stats();let en;
  if(arena){const sk=pick(SKINS).id,lvl=Math.max(1,S.lvl+Math.round(R(-1,1)));
   const bpw=pick(BPS.filter(b=>b.slot==='waffe'&&(S.bps.has(b.id)||Math.random()<.3)));
-  const mo=ORES[Math.min(4,Math.max(0,S.depth-1+Math.round(R(-1,0))))].id;
+  const mo=ORES[Math.min(ORES.length-1,Math.max(0,S.depth-1+Math.round(R(-1,0))))].id;
   const keep=S.id,eq={waffe:makeItem(bpw.id,{[mo]:bpw.min+2},R(.3,.9))};
   if(Math.random()<.8)eq.schild=makeItem(pick(['rundschild','turmschild']),{[mo]:6},.5);
   if(Math.random()<.7)eq.helm=makeItem(pick(['helm','hoerner']),{[mo]:6},.5);
@@ -735,10 +793,10 @@ function result(){const f=F,e=f.en;F=null;document.body.classList.remove('infigh
  if(!f.win){if(f.arena)S.trophies=Math.max(0,S.trophies-10);
   note('Besiegt 💥',`<p>${esc(e.n)} war zu stark.</p><p class="mut">Blocke gelbe Angriffe, weiche roten aus und nutze Schwer gegen Deckung. Bessere Ausrüstung und Level helfen auch.</p>`,'Okay');return}
  if(f.arena){const t=Math.round(R(18,30)),c=15+(S.trophies/5|0),r0=rank(S.trophies)[0];S.trophies+=t;S.coins+=c;const r1=rank(S.trophies)[0];if(r1!==r0){note(`Aufstieg: ${r1}! 🏆`,`${summary(f,stars)}<p>+${t} Trophäen · +${c}<i class="co"></i></p><p>Du bist jetzt in der Liga <b>${r1}</b>!</p>`,'Liga-Kiste öffnen',()=>chest('Liga-Kiste '+r1,r1==='Silber'?'eisen':r1==='Gold'?'gold':'kristall'));return}note('Arena-Sieg! 🏆',`${summary(f,stars)}<p>+${t} Trophäen · +${c}<i class="co"></i></p>`);return}
- if(f.farm){const c=Math.round(6*Math.pow(1.14,e.idx)*(e.boss?5:1)*.6*(1+.25*(stars-1)));S.coins+=c;let ex='';if(Math.random()<.3){const o=ORES[Math.min(4,Math.floor(e.idx/10)+1)],n=Math.round(R(1,3));S.ore[o.id]+=n;ex=` · ${gemI(o.c)} +${n} ${o.n}`}note('Gefarmt! 🔁',`${summary(f,stars)}<p>+${fmt(c)}<i class="co"></i>${ex}</p>`);return}
+ if(f.farm){const c=Math.round(6*Math.pow(1.14,e.idx)*(e.boss?5:1)*.6*(1+.25*(stars-1)));S.coins+=c;let ex='';if(Math.random()<.3){const o=wOre(Math.floor(e.idx/10)),n=Math.round(R(1,3));S.ore[o.id]+=n;ex=` · ${gemI(o.c)} +${n} ${o.n}`}note('Gefarmt! 🔁',`${summary(f,stars)}<p>+${fmt(c)}<i class="co"></i>${ex}</p>`);return}
  S.stars[e.idx]=Math.max(S.stars[e.idx]||0,stars);
  const c=Math.round(6*Math.pow(1.14,e.idx)*(e.boss?5:1)*(1+.25*(stars-1))*(1+.04*S.tal.luck));S.coins+=c;let extra='';
- if(!e.boss&&Math.random()<.35){const o=ORES[Math.min(4,S.w+1)],n=Math.round(R(1,4));S.ore[o.id]+=n;extra=`<br>${gemI(o.c)} +${n} ${o.n}`}
+ if(!e.boss&&Math.random()<.35){const o=wOre(S.w),n=Math.round(R(1,4));S.ore[o.id]+=n;extra=`<br>${gemI(o.c)} +${n} ${o.n}`}
  if(e.boss){const nb=BPS.filter(b=>b.un.b===S.w&&!S.bps.has(b.id)),ns=SKINS.filter(s=>s.un.b===S.w&&!S.skins.has(s.id));
   nb.forEach(b=>S.bps.add(b.id));ns.forEach(s=>S.skins.add(s.id));const np=PETS.filter(p=>p.un.b===S.w&&givePet(p.id));
   extra=(nb.length?`<p><b>Neue Baupläne:</b> ${nb.map(b=>b.n).join(', ')}</p>`:'')+(ns.length?`<p><b>Neuer Golem-Skin:</b> ${ns.map(s=>s.n).join(', ')}</p>`:'')+(np.length?`<div class="bpic" style="width:90px;margin:6px auto 0">${petSVG(np[0].id)}</div><p><b>Neuer Begleiter:</b> ${np[0].n} (${np[0].k})! Schau im Golem-Tab.</p>`:'');
@@ -748,40 +806,71 @@ function result(){const f=F,e=f.en;F=null;document.body.classList.remove('infigh
  S.st++;note('Sieg! ⚔',`${summary(f,stars)}<p>+${fmt(c)}<i class="co"></i>${extra}</p><p class="mut" style="font-size:13px">Mehr Leben übrig = mehr Sterne = mehr Münzen.</p>`,'Weiter',()=>{render();tutCheck()})}
 
 /* ================= Schmiede-Minispiel ================= */
+const HAMMER=`<svg viewBox="0 0 80 80"><rect x="36" y="22" width="9" height="56" rx="3" fill="#7a4a24" stroke="#3a2010" stroke-width="2"/><rect x="14" y="8" width="54" height="22" rx="4" fill="#6a7480" stroke="#2a3038" stroke-width="3"/><rect x="14" y="8" width="54" height="7" rx="3" fill="#a8b4c0"/></svg>`;
 function forgeGame(){
- const bp=BP(fsel),mats={...fm},tier=Math.max(...ORES.map((o,i)=>mats[o.id]?i:0)),speed=1.5+tier*.4;
- for(const o in mats)S.ore[o]-=mats[o];fm=emptyM();
- const d=modal(`<h2 id="fgT">1. Erhitzen</h2><p class="mut" id="fgH">Hol das Metall aus dem Feuer, wenn der Zeiger im <b>weißen Feld</b> ist!</p><div id="fgA"></div><button class="go big-btn" id="fgTap">JETZT!</button>`,'mg');
+ const bp=BP(fsel),mats={...fm},tier=Math.max(...ORES.map((o,i)=>mats[o.id]?i:0)),mi=matInfo(mats,bp),tu=tutOn()?.65:1;
+ for(const o in mats)S.bar[o]-=mats[o];fm=emptyM();
+ const pv={bp:bp.id,mat:mi.dom,rar:0},mc=ORE(mi.dom).c;
+ const d=modal(`<div class="fgsteps"><span class="on">1 Gießen</span><span>2 Hämmern</span><span>3 Abkühlen</span></div><h2 id="fgT">Gießen</h2><p class="mut" id="fgH">Drück und halte, um das flüssige Metall in die Form zu gießen. <b>Lass an der goldenen Linie los!</b></p>
+ <div class="fgs" id="fgS" style="--mc:${mc}"><div class="fgi mold">${itemSVG(pv)}</div><div class="fgi melt" id="melt">${itemSVG(pv)}</div><div class="fgi hot" id="hot">${itemSVG(pv)}</div><div class="fline" id="fline"></div><div class="pourS" id="pourS"></div><div class="hamr" id="hamr">${HAMMER}</div><div class="tub" id="tub"></div><div class="steam" id="steam"></div></div>
+ <div class="heat" id="gauge"><div class="zone" id="zone"></div><div class="nd" id="nd"></div></div><button class="go big-btn" id="fgTap">GIESSEN</button>`,'mg');
  tutHL();
- const area=d.querySelector('#fgA'),box=d.querySelector('.box');let phase='heat',heat=0,hits=[],raf,pos=0;const t0=performance.now();
- const zc=R(.3,.7),zw=Math.max(.08,.17-tier*.02);
- area.innerHTML=`<div class="heat"><div class="zone" style="left:${(zc-zw/2)*100}%;width:${zw*100}%"></div><div class="nd"></div></div>`;
- const nd=area.querySelector('.nd');
- const hl=now=>{if(phase!=='heat')return;pos=(Math.sin((now-t0)/1000*speed*2-1.2)+1)/2;nd.style.left=pos*100+'%';raf=requestAnimationFrame(hl)};raf=requestAnimationFrame(hl);
- let rs,rr=200,rel,done=false;
- function hammer(){phase='hammer';d.querySelector('#fgT').textContent=`2. Hämmern ${hits.length+1}/3`;d.querySelector('#fgH').innerHTML='Schlag zu, wenn der <b>weiße Ring</b> genau auf dem <b>goldenen Kreis</b> liegt!';
-  const mc=ORE(Object.keys(mats).filter(k=>mats[k]).sort((a,b)=>mats[b]-mats[a])[0]).c;
-  area.innerHTML=`<div class="anvil"><div class="tg"></div><div class="rg"></div><svg viewBox="0 0 120 54" width="180" style="position:absolute;bottom:0"><path d="M8 12h104l-16 15H72v15h20v10H28V42h20V27H24z" fill="#4a5a58" stroke="#22302e" stroke-width="2"/><rect x="38" y="3" width="44" height="10" rx="3" fill="${mc}"/><rect x="38" y="3" width="44" height="10" rx="3" fill="#ff6a2b" opacity=".45"/></svg></div>`;
-  rel=area.querySelector('.rg');rs=performance.now();done=false;requestAnimationFrame(ring)}
- function ring(now){if(done)return;const dur=1250-tier*130,k=(now-rs)/dur;rr=200*(1-k);if(rr<=6){hit(0);return}rel.style.width=rel.style.height=rr+'px';requestAnimationFrame(ring)}
- function hit(a){done=true;hits.push(a);flash(a);if(a>0){box.classList.remove('shk');void box.offsetWidth;box.classList.add('shk');const sp=document.createElement('div');sp.className='fsp';sp.innerHTML=Array.from({length:12},()=>`<i style="--dx:${R(-90,90)|0}px;--dy:${R(-90,-20)|0}px"></i>`).join('');area.querySelector('.anvil')?.append(sp);setTimeout(()=>sp.remove(),600)}if(hits.length<3)setTimeout(hammer,380);else fin()}
- function flash(a){if(phase!=='heat'&&phase!=='wait')sfx.anvil(.6+a*.6);if(a>.85)setTimeout(sfx.tick,60);const p=document.createElement('div');p.className='pop';p.style.color=a>.55?'var(--glow)':'#ff8a7a';p.textContent=a>.85?'PERFEKT!':a>.55?'Gut!':a>.2?'Naja…':'Daneben!';box.append(p);setTimeout(()=>p.remove(),900)}
- d.querySelector('#fgTap').onpointerdown=ev=>{ev.preventDefault();
-  if(phase==='heat'){sfx.fire();cancelAnimationFrame(raf);heat=Math.max(0,1-Math.abs(pos-zc)/(zw*1.6));flash(heat);phase='wait';setTimeout(hammer,550)}
-  else if(phase==='hammer'&&!done)hit(Math.max(0,1-Math.abs(rr-60)/45))};
- function fin(){const q=Math.min(1,heat*.4+hits.reduce((a,b)=>a+b,0)/3*.6),it=makeItem(bp.id,mats,q);if(it.rar<2){S.pity++;if(S.pity>=10){const k=RAR[2].m/RAR[it.rar].m;it.dmg=Math.round(it.dmg*k);it.hp=Math.round(it.hp*k);if(it.block)it.block=Math.min(.92,it.block+.05);it.rar=2;it.val=Math.round(it.val*1.4);S.pity=0;setTimeout(()=>toast(`${ic('star')} Glücksgarantie! Dein Teil wurde selten.`),1800)}}else S.pity=0;
-  S.items.push(it);trk('forge');cnt('forge');if(it.rar>=3)cnt('epic');if(it.rar>=4)cnt('legend');if(it.rar>=2)trk('rare');
-  setTimeout(()=>{d.remove();render();reveal(it,q)},650)}}
-function reveal(it,q){
- const d=modal(`<h2>Geschmiedet!</h2><div class="reveal" id="rv">${itemSVG(it)}</div><div class="rn" id="rn" style="color:#888">…</div><div style="font-size:18px"><b>${it.name}</b></div>
- <div class="mut">Schmiede-Qualität ${Math.round(q*100)} %</div>
+ const $d=q=>d.querySelector(q),box=d.querySelector('.box'),btn=$d('#fgTap'),nd=$d('#nd'),zone=$d('#zone'),gauge=$d('#gauge'),fgS=$d('#fgS');
+ let ph='pour',fill=0,pouring=false,downT=0,tog=false,pour=0,hits=[],quench=0,zc=0,zw=0,pos=0,t0=0,lock=false,last=performance.now();
+ const target=R(.66,.86);$d('#fline').style.bottom=(18+target*200)+'px';
+ const setZone=(c,w)=>{zc=c;zw=w;zone.style.left=((c-w/2)*100)+'%';zone.style.width=(w*100)+'%'};setZone(target,.1);
+ const step=(i)=>$$('.fgsteps span').forEach((e,k)=>e.classList.toggle('on',k<=i));
+ function pop(a,txt){const p=document.createElement('div');p.className='pop';p.style.color=a>.55?'var(--glow)':'#ff8a7a';p.textContent=txt||(a>.85?'PERFEKT!':a>.55?'Gut!':a>.2?'Naja…':'Daneben!');box.append(p);setTimeout(()=>p.remove(),900)}
+ function frame(now){if(!d.isConnected||ph==='done')return;const dt=Math.min(50,now-last)/1000;last=now;
+  if(ph==='pour'){if(pouring){fill=Math.min(1,fill+dt*.4*(1+tier*.03)*tu);if(Math.random()<.3)noise(.05,{vol:.03,freq:300});if(fill>=1)stopPour()}
+   $d('#melt').style.clipPath=`inset(${((1-fill)*100).toFixed(1)}% 0 0 0)`;nd.style.left=(fill*100)+'%';fgS.classList.toggle('pouring',pouring)}
+  else if(ph==='hammer'&&!lock){const sp=(1.1+tier*.06+hits.length*.25)*tu;pos=(Math.sin((now-t0)/1000*sp*Math.PI)+1)/2;nd.style.left=(pos*100)+'%'}
+  else if(ph==='quench'&&!lock){pos=Math.min(1,(now-t0)/((2000-tier*40)/tu));nd.style.left=(pos*100)+'%';if(pos>=1)dip()}
+  requestAnimationFrame(frame)}
+ requestAnimationFrame(frame);
+ function stopPour(){if(ph!=='pour'||!pouring)return;pouring=false;ph='wait';fgS.classList.remove('pouring');const dv=Math.abs(fill-target);pour=fill>=1?.1:Math.max(0,1-dv/.18);pop(pour,fill>=1?'Übergelaufen!':null);sfx.fire();
+  setTimeout(()=>{$d('#melt').style.clipPath='';fgS.classList.add('solid');startHammer()},650)}
+ function startHammer(){ph='hammer';step(1);$d('#fgT').textContent=`Hämmern ${hits.length+1}/3`;$d('#fgH').innerHTML='Tippe, wenn der Zeiger im <b>weißen Feld</b> ist. Jeder Schlag macht das Teil besser!';btn.textContent='HAMMER!';gauge.className='heat';
+  setZone(R(.3,.7),Math.max(.07,(.2-hits.length*.04-tier*.005))*(tutOn()?1.5:1));t0=performance.now()-R(0,800);lock=false;$d('#hot').style.opacity=(1-hits.length*.28).toFixed(2)}
+ function hammerHit(){lock=true;const dv=Math.abs(pos-zc),a=dv<=zw/2?1:Math.max(0,1-(dv-zw/2)/(zw*1.2));hits.push(a);
+  const h=$d('#hamr');h.classList.remove('hit');void h.offsetWidth;h.classList.add('hit');
+  setTimeout(()=>{sfx.anvil(.6+a*.6);if(a>.85)setTimeout(sfx.tick,60);pop(a);buzz(a>.5?40:15);box.classList.remove('shk');void box.offsetWidth;box.classList.add('shk');
+   const sp=document.createElement('div');sp.className='fsp';sp.innerHTML=Array.from({length:8+Math.round(a*10)},()=>`<i style="--dx:${R(-110,110)|0}px;--dy:${R(-100,-10)|0}px"></i>`).join('');fgS.append(sp);setTimeout(()=>sp.remove(),650)},140);
+  setTimeout(()=>hits.length<3?startHammer():startQuench(),700)}
+ function startQuench(){ph='quench';step(2);$d('#fgT').textContent='Abkühlen';$d('#fgH').innerHTML='Das Metall kühlt ab. Tauch es ins Wasser, wenn der Zeiger im <b>blauen Feld</b> ist!';btn.textContent='EINTAUCHEN!';
+  fgS.classList.add('qn');gauge.className='heat cold';$d('#hot').style.opacity='.25';setZone(R(.62,.8),(.14-tier*.004)*(tutOn()?1.5:1));t0=performance.now();lock=false}
+ function dip(){if(lock)return;lock=true;const dv=Math.abs(pos-zc);quench=pos>=1?.15:dv<=zw/2?1:Math.max(0,1-(dv-zw/2)/(zw*1.2));fgS.classList.add('dipped');$d('#hot').style.opacity='0';
+  noise(1.1,{vol:.16,freq:5000,type:'highpass'});pop(quench,pos>=1?'Zu spät!':null);setTimeout(fin,900)}
+ btn.onpointerdown=ev=>{ev.preventDefault();
+  if(ph==='pour'){if(!pouring&&fill===0){pouring=true;downT=performance.now();btn.textContent='LOSLASSEN!';sfx.fire()}else if(pouring&&performance.now()-downT>150)stopPour()}
+  else if(ph==='hammer'&&!lock)hammerHit();else if(ph==='quench'&&!lock)dip()};
+ const up=()=>{if(ph==='pour'&&pouring){if(performance.now()-downT<250&&!tog){tog=true;btn.textContent='STOPP!'}else stopPour()}};
+ btn.onpointerup=up;btn.onpointerleave=e=>{if(e.buttons)up()};
+ function fin(){ph='done';const avg=hits.reduce((a,b)=>a+b,0)/3,q=Math.min(1,pour*.3+avg*.5+quench*.2),it=makeItem(bp.id,mats,q);
+  if(it.rar<2){S.pity++;if(S.pity>=10){const k=RAR[2].m/RAR[it.rar].m;it.dmg=Math.round(it.dmg*k);it.hp=Math.round(it.hp*k);if(it.block)it.block=Math.min(.92,it.block+.05);it.rar=2;it.val=Math.round(it.val*1.4);S.pity=0;setTimeout(()=>toast(`${ic('star')} Glücksgarantie! Dein Teil wurde selten.`),2400)}}else S.pity=0;
+  S.items.push(it);S.cnt.bestR=Math.max(S.cnt.bestR||0,it.rar);if(it.rar>(S.cnt.bestR0??-1)){S.cnt.bestR0=it.rar;if(it.rar>=5)setTimeout(()=>toast(`${ic('medal')} Neuer Rekord: ${RAR[it.rar].n}!`),2600)}trk('forge');cnt('forge');if(it.rar>=3)cnt('epic');if(it.rar>=4)cnt('legend');if(it.rar>=2)trk('rare');
+  d.remove();render();reveal(it,q)}}
+const HYPE=r=>r>=28?'DIGGAAA! 🤯':r>=27?'WAS?! SECRET!':r>=24?'KRASS!!':r>=20?'UNFASSBAR!':r>=15?'WAHNSINN!':r>=10?'MEGA!':'';
+function reveal(it,q){const R0=it.rar;
+ const d=modal(`<h2>Geschmiedet!</h2><div class="reveal" id="rv">${itemSVG(it)}</div><div class="rladder" id="rl"></div><div class="rn" id="rn" style="color:#888">…</div><div style="font-size:18px"><b>${it.name}</b></div>
+ <div class="mut">Schmiede-Qualität ${Math.round(q*100)} % · Seltenheit ${R0+1} von ${RAR.length}</div>
  <div class="sl">${statLines(it).map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
- <div class="row" style="justify-content:center"><button class="go" id="equipNow">Ausrüsten</button><button id="keep">Ins Inventar</button></div>`);
- const rv=d.querySelector('#rv'),rn=d.querySelector('#rn');let i=0;sfx.riser(1.1+it.rar*.09);
- const tick=setInterval(()=>{const r=i%5;rv.style.borderColor=RAR[r].c;rn.textContent=RAR[r].n;rn.style.color=RAR[r].c;
-  if(++i>12+it.rar){clearInterval(tick);sfx.reveal(it.rar);if(it.rar>=3){rv.insertAdjacentHTML('afterbegin',`<div class="rays" style="--rc:${RAR[it.rar].c}"></div>`);confetti(it.rar>=4?110:50);buzz(80)}rv.style.borderColor=RAR[it.rar].c;rv.style.boxShadow=`0 0 ${10+it.rar*9}px ${RAR[it.rar].c}`;rn.textContent=RAR[it.rar].n+(it.rar>=3?' ✨':'');rn.style.color=RAR[it.rar].c}},85);
- d.querySelector('#equipNow').onclick=()=>{clearInterval(tick);S.eq[it.slot]=it.id;d.remove();render();tutCheck()};
- d.querySelector('#keep').onclick=()=>{clearInterval(tick);d.remove();render();tutCheck()};
+ <div class="row" style="justify-content:center"><button class="go" id="equipNow">Ausrüsten</button><button id="keep">Ins Inventar</button><button id="again" ${tutOn()?'hidden':''}>Nochmal</button></div>`);
+ const rv=d.querySelector('#rv'),rn=d.querySelector('#rn'),box=d.querySelector('.box');let i=0,tm=null,done=false;sfx.riser(Math.min(3,.9+R0*.07));
+ const show=k=>{rv.className='reveal r'+k;rn.className='rn rt'+k;rn.textContent=RAR[k].n;rn.style.color=RAR[k].c};
+ function fx(){done=true;show(R0);sfx.reveal(R0);
+  if(R0>=3)rv.insertAdjacentHTML('afterbegin',`<div class="rays" style="--rc:${RAR[R0].c}"></div>`);
+  if(R0>=4){confetti(Math.min(170,40+R0*5));buzz(Math.min(250,60+R0*6))}
+  if(R0>=10){const f=document.createElement('div');f.className='sflash';f.style.background=RAR[R0].c;document.body.append(f);setTimeout(()=>f.remove(),700)}
+  if(R0>=15){box.classList.remove('shk');void box.offsetWidth;box.classList.add('shk')}
+  const h=HYPE(R0);if(h){const b=document.createElement('div');b.className='rban rt'+R0;b.textContent=h;box.append(b);setTimeout(()=>b.remove(),2200)}}
+ function stepR(){if(!d.isConnected||done)return;show(i);if(i>0&&i%5===0)tone(400+i*30,.12,{type:'triangle',vol:.05});else tone(300+i*25,.04,{type:'square',vol:.02});
+  if(i>=R0){fx();return}i++;const left=R0-i;tm=setTimeout(stepR,left<2?320:left<4?190:Math.max(40,Math.min(110,2600/(R0+1))))}
+ tm=setTimeout(stepR,250);
+ const skip=()=>{clearTimeout(tm);if(!done)fx()};rv.onclick=skip;
+ d.querySelector('#equipNow').onclick=()=>{skip();S.eq[it.slot]=it.id;d.remove();render();tutCheck()};
+ d.querySelector('#keep').onclick=()=>{skip();d.remove();render();tutCheck()};
+ d.querySelector('#again').onclick=()=>{skip();d.remove();ftab='schmiede';go('forge')};
  tutCheck()}
 
 /* ================= Modals ================= */
@@ -826,7 +915,7 @@ function chestSVG(t){const c=CT[t];return `<svg viewBox="0 0 200 190" aria-hidde
   <path d="M40 84 Q40 40 48 34 L64 31 Q56 44 56 84Z M144 84 Q144 44 136 31 L152 34 Q160 40 160 84Z" fill="${c.band}" stroke="${c.d}" stroke-width="3"/>
   <rect x="12" y="78" width="176" height="12" rx="5" fill="${c.d}"/>
   ${t==='gold'||t==='kristall'?`<path d="M100 34l6 10h-12z" fill="${c.bl}"/><circle cx="100" cy="52" r="7" fill="${t==='gold'?'#ff4a5a':'#6fe3ff'}" stroke="${c.d}" stroke-width="2"/>`:''}</g></svg>`}
-function bestOre(){return ORES[Math.min(4,Math.max(S.depth-1,S.w))]}
+function bestOre(){return ORES[Math.min(ORES.length-1,Math.max(S.depth-1,S.w*2))]}
 function chestLoot(t){const w=S.w,L=[],mult={holz:1,eisen:1.7,gold:3,kristall:5}[t];
  const coins=Math.round(R(22,48)*(1+w*1.3)*mult);S.coins+=coins;L.push({ic:ICO.coin,t:fmt(coins),s:'Münzen',r:0});
  const bo=bestOre(),lo=ORES[Math.max(0,ORES.indexOf(bo)-1)];
@@ -861,10 +950,13 @@ function chest(src,tier){
 /* ================= Tutorial ================= */
 const TUT=[
  {t:'Kauf deinen ersten <b>Miner</b>. Der baut ab jetzt ganz von allein Erz für dich ab.',tabs:['mine'],el:'#buyMiner',ok:()=>S.miners>0},
- {t:'Dein Miner arbeitet! Du musst nichts tun. Warte, bis du <b>3 Kupfer</b> hast. Hier siehst du, wie viel du hast.',tabs:['mine'],el:'#ores .ore',ok:()=>S.ore.kupfer>=3},
- {t:'Genug Kupfer! Jetzt ab in die <b>Schmiede</b>.',tabs:['mine','forge'],el:'[data-tab=forge]',ok:()=>S.tab==='forge'},
- {t:'Dein Bauplan ist das <b>Kurzschwert</b>. Tippe 3× auf <b>+</b> bei Kupfer, um 3 Kupfer reinzulegen.',tabs:['forge'],el:'.plus[data-o=kupfer]',ok:()=>fm.kupfer>=3||S.items.length>0},
- {t:'Der Balken zeigt deine Chancen auf jede Seltenheit. Jetzt <b>Schmieden</b> drücken!',tabs:['forge'],el:'#forgeGo',ok:()=>S.items.length>0},
+ {t:'Dein Miner arbeitet! Du musst nichts tun. Warte, bis du <b>4 Kupfer</b> hast. Hier siehst du, wie viel du hast.',tabs:['mine'],el:'#ores .ore',ok:()=>S.ore.kupfer>=4||S.bar.kupfer+qBars('kupfer')>=2||S.items.length>0},
+ {t:'Genug Kupfer! Jetzt ab in die <b>Schmiede</b>.',tabs:['mine','forge'],el:'[data-tab=forge]',ok:()=>S.tab==='forge'||S.items.length>0},
+ {t:'Das ist dein <b>Schmelzofen</b>. Aus 2 Erz wird 1 Barren. Tippe bei Kupfer auf <b>Alle</b>.',tabs:['forge'],el:'[data-smelt=kupfer][data-n=all]',ok:()=>S.bar.kupfer+qBars('kupfer')>=2||S.items.length>0,fix:()=>{if(S.tab==='forge'&&ftab!=='ofen'){ftab='ofen';render()}}},
+ {t:'Das Kupfer schmilzt! Warte kurz, bis <b>2 Kupfer-Barren</b> fertig sind.',tabs:['forge'],el:'.furnace',ok:()=>S.bar.kupfer>=2||S.items.length>0},
+ {t:'Fertig! Jetzt oben auf <b>Schmieden</b> tippen.',tabs:['forge'],el:'[data-ft=schmiede]',ok:()=>(S.tab==='forge'&&ftab==='schmiede')||S.items.length>0},
+ {t:'Dein Bauplan ist das <b>Kurzschwert</b>. Tippe 2× auf <b>+</b> bei Kupfer, um 2 Barren reinzulegen.',tabs:['forge'],el:'.plus[data-o=kupfer]',ok:()=>fm.kupfer>=2||S.items.length>0},
+ {t:'Hier siehst du deine Chancen. Es gibt 30 Seltenheiten! Jetzt <b>Schmieden</b> drücken!',tabs:['forge'],el:'#forgeGo',ok:()=>S.items.length>0},
  {t:()=>`Deine erste Waffe! Drück <b>Ausrüsten</b>, damit ${GN()} sie in die Hand nimmt.`,tabs:['forge','golem'],el:'#equipNow',ok:()=>!!S.eq.waffe,fix:()=>{if(!$('#equipNow')&&!$('.mg')&&S.items[0]){S.eq.waffe=S.items[0].id}}},
  {t:()=>`${GN()} ist bewaffnet. Ab zum <b>Kampf</b>!`,tabs:['forge','golem','fight'],el:'[data-tab=fight]',ok:()=>S.tab==='fight'},
  {t:'Drück <b>Kämpfen</b>. Im Kampf erkläre ich dir alles, Schritt für Schritt.',tabs:['fight'],el:'#startFight',ok:()=>S.st>1}];
@@ -943,7 +1035,7 @@ const sfx={
  miss:()=>tone(190,.18,{type:'square',vol:.06,slide:.7}),
  tick:()=>tone(1150,.03,{type:'square',vol:.03}),
  riser:d=>{tone(220,d,{type:'triangle',vol:.05,slide:4,attack:.3});noise(d,{vol:.05,freq:500,slide:8,q:.4})},
- reveal:r=>{const b=[523,587,659,784,1047][r];[1,1.25,1.5,2].slice(0,2+Math.min(2,r)).forEach((m,i)=>tone(b*m,.3+r*.12,{type:r>=3?'sawtooth':'triangle',vol:.06,delay:i*.09}));if(r>=3)noise(.9,{vol:.12,freq:6500,type:'highpass',delay:.25})},
+ reveal:r=>{const b=[523,587,659,784,1047][Math.min(4,r)]*(r>4?Math.pow(1.03,r-4):1);[1,1.25,1.5,2,2.5,3].slice(0,2+Math.min(4,Math.floor(r/3))).forEach((m,i)=>tone(b*m,.3+Math.min(r,12)*.1,{type:r>=3?'sawtooth':'triangle',vol:.06,delay:i*.09}));if(r>=3)noise(.9,{vol:.12,freq:6500,type:'highpass',delay:.25});if(r>=15)[0,1,2].forEach(k=>tone(b*4*(1+k*.25),.6,{type:'sine',vol:.04,delay:.5+k*.12}))},
  chest:()=>{noise(.16,{vol:.22,freq:600});[784,988,1175,1568].forEach((f,i)=>tone(f,.22,{type:'triangle',vol:.07,delay:.12+i*.07}))},
  lvl:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.18,{type:'square',vol:.05,delay:i*.07})),
  buy:()=>{tone(660,.08,{type:'triangle',vol:.08});tone(990,.13,{type:'triangle',vol:.08,delay:.07})},
@@ -991,7 +1083,7 @@ function newQuest(){const ks=S.quests.map(q=>q.k),d=pick(QP.filter(q=>!ks.includ
 function initQuests(){if(!S.quests.length){for(let i=0;i<3;i++)S.quests.push(newQuest())}}
 function trk(k,v=1){if(tutOn())return;for(const q of S.quests){if(q.k!==k||q.p>=q.n)continue;const d=QP.find(x=>x.k===k);q.p=d.max?Math.max(q.p,v):Math.min(q.n,q.p+v);
  if(q.p>=q.n){toast(`✅ Auftrag erledigt: ${q.txt}`);sfx.quest()}}}
-const rwTxt=q=>(q.rw==='coins'?`${fmt(q.amt)}<i class="co"></i>`:q.rw==='ore'?`${q.amt}× ${ORES[Math.min(4,Math.max(S.depth-1,S.w))].n}`:'Kiste 🧰')+' + 3 Kristalle';
+const rwTxt=q=>(q.rw==='coins'?`${fmt(q.amt)}<i class="co"></i>`:q.rw==='ore'?`${q.amt}× ${bestOre().n}`:'Kiste 🧰')+' + 3 Kristalle';
 let qTab='q';
 function questModal(){const d=modal(`<h2>Aufträge</h2><div class="tabs" style="grid-template-columns:1fr 1fr" id="qTabs"></div><div id="ql" class="ql"></div><button id="qClose" class="big-btn" style="margin-top:12px">Schließen</button>`);
  const draw=()=>{const ar=achReady(),qr=S.quests.filter(q=>q.p>=q.n).length;
@@ -1005,7 +1097,7 @@ function questModal(){const d=modal(`<h2>Aufträge</h2><div class="tabs" style="
   if(t.dataset.ach){const a=ACH.find(x=>x.k===t.dataset.ach);if(!a||S.ach[a.k]||!a.c())return;S.ach[a.k]=1;const r=a.r;sfx.quest();confetti(40);S.gems+=10;toast(`${ic('gem')} +10 Kristalle`);
    if(r[0]==='coins')S.coins+=r[1];else if(r[0]==='pot')S.potions+=r[1];else{d.remove();chest('Erfolg: '+a.n,r[1]);return}live();draw();return}
   if(t.dataset.claim){const i=+t.dataset.claim,q=S.quests[i];S.quests[i]=newQuest();S.gems+=3;toast(`${ic('gem')} +3 Kristalle`);
-   if(q.rw==='coins'){S.coins+=q.amt;sfx.coin()}else if(q.rw==='ore'){const o=ORES[Math.min(4,Math.max(S.depth-1,S.w))];S.ore[o.id]+=q.amt;sfx.buy()}
+   if(q.rw==='coins'){S.coins+=q.amt;sfx.coin()}else if(q.rw==='ore'){const o=bestOre();S.ore[o.id]+=q.amt;sfx.buy()}
    live();if(q.rw==='chest'){d.remove();chest('Auftrags-Kiste');return}draw()}})}
 
 /* ================= Aufwerten ================= */
@@ -1026,7 +1118,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><div class="sl" st
  <div><span>Musik-Lautstärke</span><input type="range" id="vM" min="0" max="100" value="${Math.round(SND.mvol*100)}" aria-label="Musik-Lautstärke"></div>
  <div><span>📳 Vibration</span><button id="tVib">${S.vib?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
- <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v1.0</p>`);
+ <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v1.1</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -1084,9 +1176,19 @@ function veinTick(){if(S.tab!=='mine'||F||tutOn()||$('.modal'))return;const m=$(
   b.classList.add('got');sfx.lucky();buzz(40);toast(`${gemI(o.c)} Goldader! +${n} ${o.n} und +${c}<i class="co"></i>`);setTimeout(()=>b.remove(),400);live()}}
 
 /* ================= Render ================= */
+function morph(a,b){
+ if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.replaceWith(b);return}
+ if(a.nodeType!==1){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
+ for(const at of [...a.attributes])if(!b.hasAttribute(at.name))a.removeAttribute(at.name);
+ for(const at of [...b.attributes])if(a.getAttribute(at.name)!==at.value)a.setAttribute(at.name,at.value);
+ if(a.tagName==='INPUT'&&a.value!==b.value&&document.activeElement!==a)a.value=b.value;
+ morphKids(a,b)}
+function morphKids(a,b){const ak=[...a.childNodes],bk=[...b.childNodes];
+ for(let i=0;i<bk.length;i++){if(i<ak.length)morph(ak[i],bk[i]);else a.appendChild(bk[i])}
+ for(let i=bk.length;i<ak.length;i++)ak[i].remove()}
 function render(){if(F)return;
  const v={mine:vMine,forge:vForge,golem:vGolem,fight:vFight,shop:vShop}[S.tab]();
- $('#view').innerHTML=v+'';
+ const tp=document.createElement('template');tp.innerHTML=v+'';morphKids($('#view'),tp.content);
  header()}
 
 /* ================= Eingaben ================= */
@@ -1098,7 +1200,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.id==='buyPot'){S.coins-=potCost();S.potions++;sfx.buy();toast(`${ic('potion')} Heiltrank gekauft (${S.potions})`);return render()}
  if(t.id==='bestEq'){bestEquip();sfx.buy();return render()}
  if(t.id==='sellJunk'){const js=S.items.filter(junk),v=js.reduce((a,i)=>a+i.val,0);S.items=S.items.filter(i=>!junk(i));S.coins+=v;toast(`🧹 ${js.length} Teile (Gewöhnlich & Ungewöhnlich) für ${fmt(v)}<i class="co"></i> verkauft`);return render()}
- if(t.id==='fMax'){const b=BP(fsel);fm=emptyM();let left=b.max;for(const o of [...ORES].reverse()){const k=Math.min(S.ore[o.id],left);fm[o.id]=k;left-=k}return render()}
+ if(t.id==='fMax'){const b=BP(fsel);fm=emptyM();let left=b.max;for(const o of [...ORES].reverse()){const k=Math.min(S.bar[o.id],left);fm[o.id]=k;left-=k}return render()}
+ if(ds.ft){ftab=ds.ft;render();$('#view').scrollTop=0;return tutCheck()}
+ if(ds.pc){pcat=ds.pc;return render()}
+ if(t.id==='rarList')return rarModal();
+ if(ds.smelt){const k=smeltAdd(ds.smelt,ds.n);if(k){sfx.fire();toast(`${ic('fire')} ${k}× ${ORE(ds.smelt).n} in den Ofen`)}render();return tutCheck()}
+ if(t.id==='furnUp'){const c=furnCost();if(S.coins<c)return;S.coins-=c;S.furn.lv++;sfx.lvl();toast(`${ic('fire')} Ofen Stufe ${S.furn.lv}!`);return render()}
  if(t.id==='fClr'){fm=emptyM();return render()}
  if(t.id==='farm')return startFight(false,true);
  if(ds.tab)return go(ds.tab);
@@ -1106,14 +1213,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.id==='upPick'){S.coins-=PICKS[S.pick+1][2];S.pick++;sfx.lvl();toast(`⛏ Spitzhacke: ${PICKS[S.pick][0]}!`);return render()}
  if(t.id==='dig'){S.coins-=DEPTH[S.depth];S.depth++;sfx.lvl();note('Tiefer gegraben! 🕳',`Deine Miner finden jetzt auch ${gemI(ORES[S.depth-1].c)} <b>${ORES[S.depth-1].n}</b>.`);return}
  if(ds.sell){const o=ORE(ds.sell);trk('sell',S.ore[o.id]);S.coins+=S.ore[o.id]*o.v;S.ore[o.id]=0;return render()}
+ if(ds.buyore){const o=ORE(ds.buyore);if(S.coins<o.v*40)return;S.coins-=o.v*40;S.ore[o.id]+=10;sfx.buy();toast(`${gemI(o.c)} +10 ${o.n}`);return render()}
  if(t.id==='sellAll'){trk('sell',sum(S.ore));for(const o of ORES){S.coins+=S.ore[o.id]*o.v;S.ore[o.id]=0}return render()}
- if(ds.bp){const b=BP(ds.bp);if(!S.bps.has(b.id)){if(b.un.c&&S.coins>=b.un.c){S.coins-=b.un.c;S.bps.add(b.id);fsel=b.id;note('Bauplan gekauft! 📜',`<div class="bpic" style="width:100px;margin:0 auto 6px">${itemSVG({bp:b.id,mat:'gold',rar:2})}</div><p>Du kannst jetzt <b>${b.n}</b> schmieden.</p>`)}return}
-  if(tutOn())return;fsel=b.id;if(sum(fm)>b.max)fm=emptyM();return render()}
+ if(ds.bp){const b=BP(ds.bp);if(!S.bps.has(b.id)){if(b.un.c&&S.coins>=b.un.c){S.coins-=b.un.c;S.bps.add(b.id);fsel=b.id;ftab='schmiede';note('Bauplan gekauft! 📜',`<div class="bpic" style="width:100px;margin:0 auto 6px">${itemSVG({bp:b.id,mat:'gold',rar:2})}</div><p>Du kannst jetzt <b>${b.n}</b> schmieden.</p>`)}return}
+  if(tutOn())return;fsel=b.id;ftab='schmiede';if(sum(fm)>b.max)fm=emptyM();render();$('#view').scrollTop=0;return}
  if(t.classList.contains('plus')){fm[ds.o]++;render();return tutCheck()}
  if(t.classList.contains('minus')){fm[ds.o]--;return render()}
  if(t.id==='forgeGo')return forgeGame();
- if(t.id==='bpOpen')return bpModal();
- if(t.id==='tipOk'){if(F){F.paused=false;F.last=performance.now()}const ft=$('#ftip');ft.hidden=true;ft.innerHTML='';return}
+  if(t.id==='tipOk'){if(F){F.paused=false;F.last=performance.now()}const ft=$('#ftip');ft.hidden=true;ft.innerHTML='';return}
  if(t.id==='lvlUp'){S.coins-=lvlCost();S.lvl++;sfx.lvl();confetti(30);toast(`⬆ ${GN()} ist jetzt Level ${S.lvl}! +1 Talentpunkt`);return render()}
  if(ds.f){invF=ds.f;return render()}
  if(ds.item){itemModal(item(+ds.item));return}
@@ -1139,19 +1246,19 @@ function saveGame(force){if(!canSave()||!S.name)return;const n=Date.now();if(!fo
  try{localStorage.setItem(SAVE,JSON.stringify({...S,bps:[...S.bps],skins:[...S.skins],tips:[...S.tips],t:n}))}catch(e){}}
 function loadSave(){if(!canSave())return null;try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.name?o:null}catch(e){return null}}
 function applySave(o){const t=o.t||Date.now();delete o.t;Object.assign(S,o,{bps:new Set(o.bps||[]),skins:new Set(o.skins||['granit']),tips:new Set(o.tips||[])});
- S.ore={...emptyM(),...(o.ore||{})};S.tab=S.tab==='fight'?'fight':S.tab;return t}
+ S.ore={...emptyM(),...(o.ore||{})};S.bar={...emptyM(),...(o.bar||{})};if(!o.bar&&o.depth)S.depth=[1,3,4,5,7][Math.min(5,o.depth)-1];S.furn={lv:1,q:[],p:0,...(o.furn||{})};for(const k in S.ore)if(!(S.ore[k]>=0))S.ore[k]=0;S.tab=S.tab==='fight'?'fight':S.tab;return t}
 function offlineGain(t){const sec=Math.min(8*3600,Math.max(0,(Date.now()-t)/1000));if(sec<60||!S.miners||tutOn())return null;
  const n=Math.floor(minerRate()*sec*.5),w=oreWeights(),tot=sum(w),got={};
- ORES.slice(0,S.depth).forEach((o,i)=>{const k=Math.floor(n*w[i]/tot);if(k){S.ore[o.id]+=k;got[o.id]=k}});return{sec,got}}
+ ORES.slice(0,S.depth).forEach((o,i)=>{const k=Math.floor(n*w[i]/tot);if(k){S.ore[o.id]+=k;got[o.id]=k}});const b0={...S.bar};smeltTick(sec*.5);const gotB={};for(const k in S.bar)if(S.bar[k]>b0[k])gotB[k]=S.bar[k]-b0[k];return{sec,got,gotB}}
 function welcomeBack(g){const h=Math.floor(g.sec/3600),m=Math.round(g.sec%3600/60);
- note('Willkommen zurück! ⛏',`<p>Du warst ${h?h+' Std. ':''}${m} Min. weg. Deine Miner haben weitergearbeitet:</p><div class="loot">${Object.entries(g.got).map(([k,v])=>`<div class="lcard"><div class="lic">${gemI(ORE(k).c)}</div><b>+${fmt(v)}</b><small class="mut">${ORE(k).n}</small></div>`).join('')}</div><p class="mut" style="font-size:13px">Offline arbeiten sie halb so schnell, höchstens 8 Stunden.</p>`,'Einsammeln',()=>{sfx.coin();render()})}
+ note('Willkommen zurück! ⛏',`<p>Du warst ${h?h+' Std. ':''}${m} Min. weg. Deine Miner haben weitergearbeitet:</p><div class="loot">${Object.entries(g.got).map(([k,v])=>`<div class="lcard"><div class="lic">${gemI(ORE(k).c)}</div><b>+${fmt(v)}</b><small class="mut">${ORE(k).n}</small></div>`).join('')}${Object.entries(g.gotB||{}).map(([k,v])=>`<div class="lcard"><div class="lic">${barI(ORE(k).c)}</div><b>+${fmt(v)}</b><small class="mut">${ORE(k).n}-Barren</small></div>`).join('')}</div><p class="mut" style="font-size:13px">Offline arbeiten sie halb so schnell, höchstens 8 Stunden.</p>`,'Einsammeln',()=>{sfx.coin();render()})}
 addEventListener('visibilitychange',()=>{if(document.hidden)saveGame(true)});addEventListener('pagehide',()=>saveGame(true));
 
 /* ================= Test-Zugang (nur in Tests aktiv) ================= */
-if(window.__TEST)window.T={towerFoe,S,get F(){return F},act,startFight,go,makeItem,BPS,chest,render,stats};
+if(window.__TEST)window.T={towerFoe,S,get F(){return F},act,startFight,go,makeItem,BPS,chest,render,stats,ORES,RAR,rarP,smeltTick,reveal};
 /* ================= Start ================= */
 let lastT=performance.now();
-setInterval(()=>{const n=performance.now();mineTick((n-lastT)/1000*((window.__TEST&&window.__TEST.ms)||1));lastT=n;live();saveGame();veinTick();if(!tutOn()&&!F)achCheck();if(!$('.modal'))tutCheck()},250);
+setInterval(()=>{const n=performance.now();{const dt=(n-lastT)/1000*((window.__TEST&&window.__TEST.ms)||1);mineTick(dt);smeltTick(dt)}lastT=n;live();saveGame();veinTick();if(!tutOn()&&!F)achCheck();if(!$('.modal'))tutCheck()},250);
 nav();render();
 const IDEAS=['Granitor','Kraxx','Steinbart','Magmor','Felsi','Titanus','Rumbel','Kolossus','Obsidor','Krachbumm','Ambosso','Gromm'];
 function nameModal(first){
@@ -1176,5 +1283,13 @@ function splash(){const sp=document.createElement('button');sp.id='splash';sp.cl
   if(sv){const t=applySave(sv);nav();render();const g=offlineGain(t);if(g)welcomeBack(g);else tutHL()}else nameModal(true)},450)};document.body.append(sp)}
 function embers(){const b=$('#bgfx');if(!b)return;b.innerHTML=Array.from({length:14},()=>`<i style="left:${R(0,100).toFixed(1)}%;--x:${R(-60,60)|0}px;animation-duration:${R(9,18).toFixed(1)}s;animation-delay:-${R(0,18).toFixed(1)}s;transform:scale(${R(.5,1.3).toFixed(2)})"></i>`).join('')}
 function initHeader(){$('#qbI').innerHTML=ICO.scroll;$('#gfI').innerHTML=ICO.gift;$('#stI').innerHTML=ICO.gear;$('#coinI').innerHTML=ICO.coin;setHud()}
+(()=>{const st=document.createElement('style');let c='';
+ RAR.forEach((r,i)=>{c+=`.r${i}{--rc:${r.c};border-color:${r.c}!important;${i>=3?`box-shadow:0 0 ${Math.min(26,5+i)}px ${r.c}${i>=15?'bb':'66'}!important;`:''}}svg.g${i}{${i>=3?`filter:drop-shadow(0 0 ${Math.min(9,2+i*.35).toFixed(1)}px ${r.c})`:''}}.rt${i}{color:${r.c}}`;
+  const f=r.fx;if(f==='gd')c+=`.r${i}{animation:gdp 1.6s ease-in-out infinite}`;if(f==='rb')c+=`.r${i}{animation:rbw 3s linear infinite}`;if(f==='gl')c+=`.r${i} svg{animation:glt 1.1s steps(1) infinite}.rt${i}{animation:glt 1.1s steps(1) infinite;display:inline-block}`;
+  if(f==='ab')c+=`.r${i}{background:radial-gradient(circle,#3a0a6a,#06020c 75%)!important;animation:gdp 2s ease-in-out infinite}`;if(f==='px')c+=`.r${i} svg{filter:url(#pxf)!important}`;if(f==='px2')c+=`.r${i} svg{filter:url(#pxf2)!important;animation:glt 1.4s steps(1) infinite}`;
+  if(f==='sc')c+=`.r${i}{background:#000!important;animation:rbw 2.2s linear infinite}`;if(f==='dg')c+=`.r${i}{animation:rbw 1s linear infinite,wob .7s ease-in-out infinite}`;
+  if(f==='rb'||f==='sc'||f==='dg')c+=`.rt${i}{background:linear-gradient(90deg,#ff4a4a,#ffc23a,#4aff7a,#3ad6ff,#c84aff,#ff4a4a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:rbt 1.6s linear infinite}`});
+ st.textContent=c;document.head.append(st);
+ document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pxf" x="0" y="0" width="1" height="1"><feFlood x="2" y="2" height="2" width="2"/><feComposite width="6" height="6"/><feTile result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology operator="dilate" radius="3"/></filter><filter id="pxf2" x="0" y="0" width="1" height="1"><feFlood x="4" y="4" height="2" width="2"/><feComposite width="10" height="10"/><feTile result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology operator="dilate" radius="5"/></filter></svg>')})();
 initHeader();embers();splash();
 })();

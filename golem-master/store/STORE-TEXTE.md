@@ -15,7 +15,7 @@ Dein Golem ist noch klein und schwach – aber das ändert sich schnell. Lass Mi
 Kaufe Miner, verbessere deine Spitzhacke und grabe immer tiefer: Kupfer, Eisen, Silber, Gold und Mithril. Auch wenn du offline bist, wird weiter gegraben.
 
 🔨 SCHMIEDEN MIT GLÜCK UND GESCHICK
-Über 25 Baupläne: Schwerter, Äxte, Katanas, Hämmer, Sensen, Dreizacke, Schilde, Helme und Rüstungen. Je besser deine Erze und dein Timing am Amboss, desto seltener das Teil – von Gewöhnlich bis Legendär.
+26 Baupläne, 14 Erze, ein Schmelzofen und 30 Seltenheiten von Gewöhnlich bis Digga: Schwerter, Äxte, Katanas, Hämmer, Sensen, Dreizacke, Schilde, Helme und Rüstungen. Je besser deine Erze und dein Timing am Amboss, desto seltener das Teil – von Gewöhnlich bis Legendär.
 
 ⚔ ECHTE 2D-KÄMPFE
 Angreifen, schwer zuschlagen, blocken, ausweichen. Perfekte Blocks lösen Konter aus, jede Waffenart hat einen eigenen Spezialangriff. Bosse speien Feuer, spinnen Netze, frieren dich ein oder verschwinden in den Schatten.
