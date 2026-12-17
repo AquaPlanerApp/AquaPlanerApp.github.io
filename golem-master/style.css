@@ -324,7 +324,7 @@ button.sm{min-height:32px;padding:4px 10px;font-size:12px}
 @media (max-width:420px){.top h1 b{display:block;font-size:.72em;line-height:.9}.top h1{line-height:1}}
 /* ===== Golem v3 ===== */
 .gcard{padding:12px}
-.eqgrid{display:grid;grid-template-columns:72px 1fr 72px;gap:8px;align-items:center}
+.eqgrid{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;gap:8px;align-items:center}.gmid{min-width:0}.gmid .gstage{overflow:hidden}
 .eqcol{display:flex;flex-direction:column;gap:8px}
 .eqs{position:relative;width:72px;height:78px;min-height:0;padding:4px;border-radius:14px;border:2px dashed #5a4a3c;background:#0005;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:none}
 .eqs.full{border-style:solid;background:radial-gradient(circle,#3a2a1c,#14100c 75%)}
@@ -433,7 +433,7 @@ button.go{text-shadow:0 1px 0 #ffd49a88;position:relative;overflow:hidden}
 button.go::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:skewX(-20deg);animation:shine 4.5s ease-in-out infinite;pointer-events:none}
 @keyframes shine{0%,70%{left:-60%}100%{left:130%}}
 button.go:disabled::after{display:none}
-main.enter>*{animation:vin2 .35s cubic-bezier(.2,1.2,.4,1) both}main.enter>*:nth-child(2){animation-delay:.04s}main.enter>*:nth-child(3){animation-delay:.08s}main.enter>*:nth-child(4){animation-delay:.12s}main.enter>*:nth-child(5){animation-delay:.16s}
+main.enter>*{animation:vin2 .35s cubic-bezier(.2,1.2,.4,1) backwards}main.enter>*:nth-child(2){animation-delay:.04s}main.enter>*:nth-child(3){animation-delay:.08s}main.enter>*:nth-child(4){animation-delay:.12s}main.enter>*:nth-child(5){animation-delay:.16s}
 @keyframes vin2{from{opacity:0;transform:translateY(18px) scale(.97)}}
 .modal>.box{box-shadow:0 0 0 2px #000,0 0 0 4px #c8873a,0 20px 60px #000c,0 0 40px #ff8a2a33,inset 0 1px 0 #ffffff22!important}
 .modal{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
@@ -451,5 +451,12 @@ main.enter>*{animation:vin2 .35s cubic-bezier(.2,1.2,.4,1) both}main.enter>*:nth
 .reveal.has3d>svg{opacity:0}
 .gstage:has(.g3d.on) .gpet{display:none}
 img.snap{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 8px #000a)}
-.pt .pic img.snap{width:72px}.pt.lock .pic img.snap{filter:grayscale(1) brightness(.4)}
+.pt .pic img.snap{width:72px}.pt.lock .pic img.snap{filter:grayscale(1) brightness(.6) contrast(.9)}
 .skins button img.snap{width:100%;max-width:90px;margin:0 auto}
+/* Golem-Bühne: volle Breite, Ausrüstung liegt links/rechts darüber */
+.eqgrid{grid-template-columns:72px minmax(0,1fr) 72px!important;position:relative}
+.eqgrid>.gmid{grid-column:1/-1;grid-row:1}
+.eqgrid>.eqcol{grid-row:1;z-index:2;align-self:center;padding:0 2px}
+.eqgrid>.eqcol:first-child{grid-column:1}.eqgrid>.eqcol:last-child{grid-column:3}
+.gmid .gstage{aspect-ratio:auto!important;width:100%;height:300px;min-height:0!important}
+.eqs{background:#0008;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
