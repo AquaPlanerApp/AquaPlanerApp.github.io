@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+ <radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#1fb6d9"/><stop offset=".45" stop-color="#0b5a95"/><stop offset="1" stop-color="#06173f"/></radialGradient>
+ <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff6ff" stop-opacity=".45"/><stop offset="1" stop-color="#bff6ff" stop-opacity="0"/></linearGradient>
+ <radialGradient id="head" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#ff8fd8"/><stop offset=".45" stop-color="#d23aa8"/><stop offset="1" stop-color="#6a1078"/></radialGradient>
+ <linearGradient id="tent" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c22e9e"/><stop offset="1" stop-color="#7a137e"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6b0"/><stop offset=".4" stop-color="#ffd23c"/><stop offset="1" stop-color="#d98a00"/></linearGradient>
+ <radialGradient id="eyeglow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff59a" stop-opacity=".55"/><stop offset="1" stop-color="#fff59a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="vig" cx="50%" cy="50%" r="72%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
+ <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<g opacity=".9">
+ <path d="M300 0 L420 0 L330 1024 L120 1024Z" fill="url(#ray)"/>
+ <path d="M520 0 L600 0 L640 1024 L470 1024Z" fill="url(#ray)" opacity=".7"/>
+ <path d="M760 0 L860 0 L1024 900 L1024 1024 L900 1024Z" fill="url(#ray)" opacity=".6"/>
+</g>
+<g fill="none" stroke="#d8fbff" stroke-opacity=".55" stroke-width="5">
+ <circle cx="150" cy="300" r="22"/><circle cx="110" cy="210" r="12"/><circle cx="880" cy="420" r="26"/><circle cx="920" cy="330" r="14"/><circle cx="850" cy="250" r="9"/><circle cx="190" cy="620" r="10"/>
+</g>
+<!-- tentacles back -->
+<g stroke="#160f2e" stroke-width="18" stroke-linejoin="round" stroke-linecap="round" fill="url(#tent)">
+ <path d="M300 690 C190 740 120 840 170 930 C200 985 270 960 250 910 C235 870 280 820 350 780Z"/>
+ <path d="M720 690 C840 730 920 820 880 920 C855 985 780 965 795 915 C808 872 760 820 690 785Z"/>
+ <path d="M390 760 C350 860 330 960 400 1010 L470 1024 C430 990 430 900 470 820Z"/>
+ <path d="M630 760 C680 860 700 960 640 1010 L570 1024 C610 990 600 900 560 820Z"/>
+</g>
+<g fill="#ffb8ea" opacity=".85"><circle cx="790" cy="455" r="9"/><circle cx="768" cy="485" r="8"/><circle cx="198" cy="900" r="9"/><circle cx="210" cy="850" r="8"/><circle cx="850" cy="890" r="9"/><circle cx="840" cy="840" r="8"/><circle cx="395" cy="960" r="8"/><circle cx="640" cy="960" r="8"/></g>
+<!-- head -->
+<path d="M512 230 C720 230 800 400 790 560 C782 690 680 800 512 800 C344 800 242 690 234 560 C224 400 304 230 512 230Z" fill="url(#head)" stroke="#160f2e" stroke-width="20"/>
+<ellipse cx="420" cy="330" rx="70" ry="38" fill="#fff" opacity=".35" transform="rotate(-25 420 330)"/>
+<g fill="#8a1a86" opacity=".55"><circle cx="600" cy="320" r="20"/><circle cx="660" cy="380" r="14"/><circle cx="560" cy="270" r="11"/><circle cx="340" cy="430" r="13"/></g>
+<!-- eyes -->
+<circle cx="420" cy="575" r="120" fill="url(#eyeglow)" filter="url(#glow)"/>
+<circle cx="612" cy="575" r="120" fill="url(#eyeglow)" filter="url(#glow)"/>
+<g stroke="#160f2e" stroke-width="14">
+ <ellipse cx="420" cy="580" rx="72" ry="80" fill="#fffde8"/>
+ <ellipse cx="612" cy="580" rx="72" ry="80" fill="#fffde8"/>
+</g>
+<circle cx="438" cy="594" r="50" fill="#ffc21a" stroke="#160f2e" stroke-width="6"/><circle cx="594" cy="594" r="50" fill="#ffc21a" stroke="#160f2e" stroke-width="6"/><circle cx="440" cy="597" r="28" fill="#160f2e"/><circle cx="592" cy="597" r="28" fill="#160f2e"/>
+<circle cx="455" cy="578" r="14" fill="#fff"/><circle cx="607" cy="578" r="14" fill="#fff"/>
+<circle cx="428" cy="612" r="6" fill="#fff" opacity=".8"/><circle cx="580" cy="612" r="6" fill="#fff" opacity=".8"/>
+<!-- brows -->
+<path d="M340 490 L490 528" stroke="#160f2e" stroke-width="26" stroke-linecap="round"/>
+<path d="M692 490 L542 528" stroke="#160f2e" stroke-width="26" stroke-linecap="round"/>
+<!-- grin -->
+<path d="M440 700 C480 740 552 740 592 700" fill="none" stroke="#160f2e" stroke-width="16" stroke-linecap="round"/>
+<path d="M470 716 L480 748 L494 724Z" fill="#fff" stroke="#160f2e" stroke-width="6" stroke-linejoin="round"/>
+<path d="M538 724 L552 748 L562 716Z" fill="#fff" stroke="#160f2e" stroke-width="6" stroke-linejoin="round"/>
+<!-- line + hook -->
+<path d="M790 -10 L790 100" stroke="#eafcff" stroke-width="7" opacity=".9"/>
+<g transform="translate(790,100)">
+ <path d="M0 0 L0 190 C0 270 120 275 130 195 L102 210" fill="none" stroke="#160f2e" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M0 0 L0 190 C0 270 120 275 130 195 L102 210" fill="none" stroke="url(#gold)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M-6 20 L-6 140" stroke="#fffbe0" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+ <circle cx="0" cy="-6" r="22" fill="url(#gold)" stroke="#160f2e" stroke-width="10"/>
+</g>
+<!-- reaching tentacle in front -->
+<path d="M740 600 C860 600 900 470 860 360 C835 290 770 270 745 315 C728 348 760 372 790 352 C815 336 830 380 818 420 C800 480 760 520 720 520Z" fill="url(#tent)" stroke="#160f2e" stroke-width="18" stroke-linejoin="round"/>
+<g fill="#ffb8ea" opacity=".9"><circle cx="845" cy="430" r="9"/><circle cx="835" cy="480" r="9"/><circle cx="810" cy="530" r="8"/></g>
+<!-- small fish -->
+<g transform="translate(170,470) rotate(-8)"><ellipse cx="0" cy="0" rx="46" ry="26" fill="#ffd23c" stroke="#160f2e" stroke-width="9"/><path d="M-40 0 L-78 -26 L-78 26Z" fill="#ffb020" stroke="#160f2e" stroke-width="9" stroke-linejoin="round"/><circle cx="20" cy="-6" r="7" fill="#160f2e"/></g>
+<rect width="1024" height="1024" fill="url(#vig)"/>
+</svg>
