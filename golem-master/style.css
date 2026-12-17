@@ -460,3 +460,10 @@ img.snap{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 8px #000a
 .eqgrid>.eqcol:first-child{grid-column:1}.eqgrid>.eqcol:last-child{grid-column:3}
 .gmid .gstage{aspect-ratio:auto!important;width:100%;height:300px;min-height:0!important}
 .eqs{background:#0008;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+/* 3D: kein Aufblitzen der 2D-Zeichnung beim Laden */
+.g3d>svg{visibility:hidden}
+.g3d.fail>svg{visibility:visible}
+.g3d.on>svg{visibility:hidden!important}
+.g3d .g3dc{opacity:0;transition:opacity .45s ease-out}.g3d.on .g3dc{opacity:1}
+.g3d:not(.on):not(.fail)::before{content:'';position:absolute;left:50%;top:52%;width:62%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ff8a2a66,#ff5a1a22 45%,transparent 70%);animation:g3w 1.1s ease-in-out infinite alternate}
+@keyframes g3w{from{opacity:.4;transform:translate(-50%,-50%) scale(.85)}to{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}

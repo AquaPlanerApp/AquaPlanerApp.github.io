@@ -464,7 +464,7 @@ function vGolem(){const s=stats(),k=SK(S.skin);
  const inv=S.items.filter(i=>invF==='all'||i.slot===invF).sort((a,b)=>b.rar-a.rar||power(b)-power(a));
  const eqIds=Object.values(S.eq);
  return `<div class="card gcard"><div class="eqgrid"><div class="eqcol">${['helm','ruestung','beine'].map(slotBtn).join('')}</div>
- <div class="gmid"><div class="gstage"><div id="g3d" class="g3d" ${G3fail?'':'data-keep'}>${golemSVG()}<span class="g3hint">Ziehen zum Drehen · Tippen</span></div>${S.pet?`<div class="gpet">${petSVG(S.pet)}</div>`:''}</div></div>
+ <div class="gmid"><div class="gstage"><div id="g3d" class="g3d${G3fail?' fail':''}" ${G3fail?'':'data-keep'}>${golemSVG()}<span class="g3hint">Ziehen zum Drehen · Tippen</span></div>${S.pet?`<div class="gpet">${petSVG(S.pet)}</div>`:''}</div></div>
  <div class="eqcol">${['waffe','schild','amulett'].map(slotBtn).join('')}</div></div>
  <div class="gname"><h2>${GN()}</h2><button id="rename" aria-label="Namen ändern">✏️</button><span class="mut">Golem-Lv ${S.lvl} · ${k.n}</span></div>
  <div class="stats st5"><div><span>${ic('heart')}</span><b>${fmt(s.hp)}</b><small>Leben</small></div><div><span>${ic('sword')}</span><b>${fmt(s.dmg)}</b><small>Schaden</small></div><div><span>${ic('bolt')}</span><b>${(1000/s.cd).toFixed(1)}</b><small>Tempo/s</small></div><div><span>${ic('target')}</span><b>${Math.round(s.crit*100)}%</b><small>Krit</small></div><div><span>${ic('shield')}</span><b>${Math.round(s.block*100)}%</b><small>Blocken</small></div></div>
@@ -1272,7 +1272,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><div class="sl" st
  <div><span>Musik-Lautstärke</span><input type="range" id="vM" min="0" max="100" value="${Math.round(SND.mvol*100)}" aria-label="Musik-Lautstärke"></div>
  <div><span>📳 Vibration</span><button id="tVib">${S.vib?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
- <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v1.7</p>`);
+ <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v1.8</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -1350,10 +1350,11 @@ function g3cfg(skin=S.skin,eq=S.eq,lv=S.lvl){const k=SK(skin),E={};
 const SNP={};let snpQ=[],snpT=null;
 function snapImg(key,fb){if(SNP[key])return `<img class="snap" src="${SNP[key]}" alt="">`;if(!G3fail&&!(window.__TEST&&!window.__TEST.f3)&&!snpQ.includes(key)){snpQ.push(key);if(!snpT)snpT=setTimeout(runSnaps,60)}return fb()}
 function runSnaps(){loadG3().then(()=>{snpT=null;if(!G3||!G3.snapshot){snpQ=[];return}const q=snpQ;snpQ=[];let i=0;const step=()=>{const t0=performance.now();while(i<q.length&&performance.now()-t0<40){const k=q[i++],[kind,id]=k.split(':');try{SNP[k]=kind==='pet'?G3.snapshot('pet',id):G3.snapshot('golem',{...g3cfg(id,{},0),pet:null})}catch(e){console.warn(e)}}if(i<q.length)setTimeout(step,16);else if(!F)render()};step()})}
-function g3el(id,cfg,opts){const el=document.getElementById(id);if(!el||G3fail)return;
- if(!G3){loadG3().then(()=>{if(G3)g3el(id,cfg,opts);else{const e=document.getElementById(id);if(e)e.removeAttribute('data-keep')}});return}
+function g3el(id,cfg,opts){const el=document.getElementById(id);if(!el)return;if(G3fail){el.classList.add('fail');return}
+ if(!el._g3to)el._g3to=setTimeout(()=>{if(!el.classList.contains('on'))el.classList.add('fail')},4000);
+ if(!G3){loadG3().then(()=>{if(G3)g3el(id,cfg,opts);else{const e=document.getElementById(id);if(e){e.removeAttribute('data-keep');e.classList.add('fail')}}});return}
  const c=cfg();
- if(!el._g3||!el._g3.el.isConnected){try{el._g3=G3.mount(el,c,opts||{});el.classList.add('on')}catch(e){G3fail=true;el.removeAttribute('data-keep');console.warn(e)}}else el._g3.update(c)}
+ if(!el._g3||!el._g3.el.isConnected){try{el._g3=G3.mount(el,c,opts||{});requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')))}catch(e){G3fail=true;el.removeAttribute('data-keep');el.classList.add('fail');console.warn(e)}}else el._g3.update(c)}
 function mountF3(){if(!F)return;if(!F3m){if(!G3fail&&(!window.__TEST||window.__TEST.f3))loadG3().then(()=>{if(F&&!F.f3&&F3m)mountF3()});return}if(window.__TEST&&!window.__TEST.f3)return;
  const sw=$('.swrap');if(!sw)return;const en=F.en;
  try{F.f3=F3m.mountFight(sw,{world:F.wi,golem:g3cfg(),pet:S.pet,enemy:{type:en.type,c:en.c,sc:en.arena?1:en.sc,arena:!!en.arena,golem:en.arena?g3cfg(en.skin,en.eq,en.lvl):null}});sw.classList.add('f3d')}catch(e){console.warn('3D-Kampf aus',e);F.f3=null}}
@@ -1466,5 +1467,6 @@ function initHeader(){$('#qbI').innerHTML=ICO.scroll;$('#gfI').innerHTML=ICO.gif
   if(f==='rb'||f==='sc'||f==='dg')c+=`.rt${i}{background:linear-gradient(90deg,#ff4a4a,#ffc23a,#4aff7a,#3ad6ff,#c84aff,#ff4a4a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:rbt 1.6s linear infinite}`});
  st.textContent=c;document.head.append(st);
  document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pxf" x="0" y="0" width="1" height="1"><feFlood x="2" y="2" height="2" width="2"/><feComposite width="6" height="6"/><feTile result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology operator="dilate" radius="3"/></filter><filter id="pxf2" x="0" y="0" width="1" height="1"><feFlood x="4" y="4" height="2" width="2"/><feComposite width="10" height="10"/><feTile result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology operator="dilate" radius="5"/></filter></svg>')})();
+if(!window.__TEST||window.__TEST.f3)loadG3();
 initHeader();embers();splash();
 })();
