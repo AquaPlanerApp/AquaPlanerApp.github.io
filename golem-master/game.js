@@ -658,6 +658,7 @@ function startFight(arena,farm,tower){
  S.tab='fight';nav();$('#view').innerHTML=fightView();tutHL();$('#view').scrollTop=0;
  if(tower&&!S.tips.has('tower'))tip('tower');else if(!S.tips.has('start'))tip('start');else if(S.potions>0&&!S.tips.has('pot'))tip('pot');
  musicStart(wi,en.boss);
+ mountF3();
  if(!farm&&!tutOn()){const sw=$('.swrap');if(sw){sw.insertAdjacentHTML('beforeend',`<div class="vs ${en.boss?'boss':''}" id="vsO"><div class="vsl"><div class="vp">${golemSVG()}</div><b>${esc(GN())}</b></div><span class="vsx">VS</span><div class="vsr"><div class="vp">${en.arena?golemSVG(en.skin,en.eq,en.lvl):monSVG(en)}</div><b>${esc(en.n)}</b></div></div>`);tone(180,.4,{type:'sawtooth',vol:.06,slide:2});setTimeout(()=>{const v=$('#vsO');if(v)v.remove()},1700)}}
  requestAnimationFrame(loop)}
 const F0w=(arena,farm)=>arena?S.w:(farm?prevStage()[0]:S.w);
@@ -666,7 +667,7 @@ const ecx=()=>F.en.arena?F.E.x+56:F.E.x+70*F.en.sc;
 function fightView(){const e=F.en,sp=SPEC[wclass()];
  return `<div class="fhud"><div><div class="fname"><b>${GN()}</b></div><div class="hp"><i id="plB"></i><span class="hpt num" id="plT"></span></div><div class="sta"><i id="plS"></i></div><div class="fx-st" id="pst"></div></div>
  <div><div class="fname r"><b>${esc(e.n)}${e.boss?' <span style="color:var(--hot)">BOSS</span>':''}${e.arena?` <span class="mut">Lv ${e.lvl}</span>`:''}</b></div><div class="hp en"><i id="enB"></i><span class="hpt num" id="enT"></span></div><div class="fx-st" id="est" style="justify-content:flex-end"></div></div></div>
- <div class="swrap"><svg class="scene" viewBox="0 0 400 240"><g id="world">${bgScene(F.wi)}
+ <div class="swrap"><svg class="scene" viewBox="0 0 400 240"><g id="world"><g id="bg2d">${bgScene(F.wi)}</g>
  <g id="plG" transform="translate(-80 98) scale(.8)">${golemG(S.skin,S.eq,'pl',0,false,S.lvl)}<ellipse id="frz" cx="70" cy="96" rx="62" ry="78" fill="#9fe3ff" opacity="0"/><g id="webO" opacity="0"><path d="M10 40 L130 150 M130 40 L10 150 M70 20 V170 M0 96 H140" stroke="#fff" stroke-width="3" opacity=".9"/><ellipse cx="70" cy="96" rx="40" ry="50" fill="none" stroke="#fff" stroke-width="2.5"/><ellipse cx="70" cy="96" rx="64" ry="78" fill="#ffffff22" stroke="#fff" stroke-width="2"/></g></g>
  ${S.pet?`<g id="petG" transform="translate(-140 190) scale(.62)">${petG(S.pet,'f')}</g>`:''}<ellipse id="gd" cx="0" cy="168" rx="13" ry="54" fill="#55a8ff" opacity="0"/>
  <g id="enG" transform="translate(440 ${enY(e)})"><ellipse id="enGlow" cx="70" cy="100" rx="72" ry="82" fill="#ffc24a" opacity="0"/>${e.elite?'<ellipse cx="70" cy="100" rx="78" ry="88" fill="none" stroke="#ffd23a" stroke-width="5" opacity=".7" class="core"/>':''}<g id="enBody">${e.arena?golemG(e.skin,e.eq,'en',0,false,e.lvl):monG(e.type,e.c)}</g></g>
@@ -805,7 +806,7 @@ function pHit(mult,hv,sp,o={}){if(!F||F.phase!=='fight')return;const T=F.t,P=F.P
  E.kb=sp?24:hv?20:10;E.flashT=T;F.shake=Math.max(F.shake,sp?12:hv?8:2);slash(hv||sp||o.ko);
  fxT(ecx(),102,(o.ko?'KONTER! ':crit?'KRIT! ':'')+d,crit||o.ko?'#ffc24a':'#fff',crit||hv?27:21)}
 function draw(){const T=F.t,P=F.P,E=F.E,en=F.en;
- F.zoom+=(F.zt-F.zoom)*.15;const zx=F.zx,zy=150;$('#world').setAttribute('transform',`translate(${((Math.random()-.5)*F.shake).toFixed(1)} ${((Math.random()-.5)*F.shake).toFixed(1)}) translate(${zx} ${zy}) scale(${F.zoom.toFixed(3)}) translate(${-zx} ${-zy})`);
+ F.zoom+=(F.zt-F.zoom)*.15;const zx=F.zx,zy=150,shx=(Math.random()-.5)*F.shake,shy=(Math.random()-.5)*F.shake;$('#world').setAttribute('transform',`translate(${shx.toFixed(1)} ${shy.toFixed(1)}) translate(${zx} ${zy}) scale(${F.zoom.toFixed(3)}) translate(${-zx} ${-zy})`);
  const dg=T<P.dodgeT+460&&T>=P.dodgeT?Math.sin(Math.PI*(T-P.dodgeT)/460):0;
  const walk=F.phase==='walk',wv=walk?Math.sin(T/70):0,won=F.phase==='end'&&F.win,jump=won?Math.abs(Math.sin((T-F.endT)/160))*14:0;
  const ft=T-P.finT,fj=ft>=0&&ft<700?Math.sin(Math.PI*Math.min(1,ft/520))*60:0,fx_=ft>=0&&ft<700?Math.min(1,ft/520)*50:0;
@@ -872,7 +873,12 @@ function draw(){const T=F.t,P=F.P,E=F.E,en=F.en;
  {const bl_=$('#bl'),win=F.phase==='fight'&&T>=P.cdL&&T<=P.cdL+600&&F.chain<2&&T-P.spentL<3000;bl_.classList.toggle('chn',win);const cd_=bl_.querySelector('.chd');if(cd_)cd_.dataset.n=T-P.spentL<P.cdL-P.spentL+600?F.chain+1:0;
   const fin_=canFin();$('#bh').classList.toggle('fin',fin_);if(fin_&&!S.tips.has('fin')&&!$('.modal'))at(F.t+1,()=>tip('fin'));if(win&&F.t>6000&&!S.tips.has('chain')&&!tutOn())at(F.t+1,()=>tip('chain'));const hs=$('#bh span');if(hs){const tx=fin_?'FINISHER!':'Schwer';const lb=hs.childNodes[1];if(lb&&lb.nodeValue!==tx)lb.nodeValue=tx}}
  $('#mB').style.width=P.meter+'%';$('#bs').classList.toggle('ready',P.meter>=100);
- const pb=$('#bp');pb.classList.toggle('low',S.potions<1);$('#potN').textContent=S.potions;pb.querySelector('.cd').style.setProperty('--p',Math.max(0,Math.min(1,(P.potT+900-T)/900)).toFixed(3))}
+ const pb=$('#bp');pb.classList.toggle('low',S.potions<1);$('#potN').textContent=S.potions;pb.querySelector('.cd').style.setProperty('--p',Math.max(0,Math.min(1,(P.potT+900-T)/900)).toFixed(3));
+ if(F.f3){let petx=0,pety=0;if(F.pet){const pa=T-F.pet.act,hop=pa>=0&&pa<400?Math.sin(Math.PI*pa/400)*14:0,lu=(F.pet.id==='funki'||F.pet.id==='schnuffel')&&pa>=0&&pa<400?Math.sin(Math.PI*pa/400)*18:0;petx=P.x-40+lu+25;pety=190-hop-Math.abs(wv)*4-jump*.6+45}
+  const eo=+($('#enG').getAttribute('opacity')??1);
+  try{F.f3.sync({px:P.x+P.kb-44*dg+fx_+56,pfeet:98-16*dg-Math.abs(wv)*3-jump-fj+131,dg,walk,wv,arm:a,block:bl,won,hurt:T-(P.hurtT||-1e9)<110,frozen:frozen(),charge:ht>=0&&ht<480&&!(ft>=0&&ft<700)?ht/480:0,dead:F.phase==='end'&&!F.win,deadK:(T-F.endT)/600,
+   ex:en.arena?ex+56:ex+70*sc,efeet:en.arena?ey+131:ey+164*sc,erot:rot,esy:sy,sq,eop:isNaN(eo)?1:eo,wind:E.st==='wind',wk:E.st==='wind'?Math.min(1,(T-E.wS)/E.cur.w):0,strike:E.st==='strike',breath:E.st==='breath',guard:E.st==='guard',
+   eflash:T-(E.flashT||-1e9)<90,glowC:red?'#ff2b2b':'#ffc24a',glowO:E.st==='wind'?Math.max(0,(red?.3:.12)+.1*Math.sin(T/50)):0,petx,pety,zoom:F.zoom,zx:F.zx,shx,shy})}catch(e){console.warn(e);F.f3=null;$('.swrap').classList.remove('f3d')}}}
 function fin(win){F.phase='end';F.win=win;F.endT=F.t;F.P.web=null;if(win){ring(ecx(),130,'#ffd23a',70,9);ring(ecx(),130,'#ffffff',50,5);debris(ecx(),150,F.en.c||'#8a6a4a',12);slowmo(650,1.15,ecx());F.flash=.8;sparks(ecx(),110,F.en.c||'#ff8a3a',22);sparks(ecx(),120,'#ffd23a',26);sparks(ecx(),140,'#ffffff',14);coinFly()}big(win?(F.stat.fin?'FINISHER K.O.!':F.en.boss?'BOSS K.O.!':'K.O.!'):'BESIEGT',win?'#ffc24a':'#ff5d5d');musicStop();setTimeout(win?sfx.win:sfx.lose,150);if(win)setTimeout(()=>confetti(60),400)}
 function towerResult(f,stars){const fl=S.tw.floor;
  if(!f.win){S.tw.best=Math.max(S.tw.best,fl-1);S.tw.floor=1;S.tw.hp=null;note('Absturz! 💥',`<p>Du bist auf <b>Etage ${fl}</b> gescheitert.</p><p>Rekord: <b class="num" style="color:var(--glow)">${S.tw.best}</b></p><p class="mut">Der nächste Aufstieg beginnt wieder bei Etage 1, mit vollen Leben.</p>`,'Okay');return}
@@ -954,8 +960,8 @@ function reveal(it,q){const R0=it.rar;
  <div class="mut">Schmiede-Qualität ${Math.round(q*100)} % · Seltenheit ${R0+1} von ${RAR.length}</div>
  <div class="sl">${statLines(it).map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
  <div class="row" style="justify-content:center"><button class="go" id="equipNow">Ausrüsten</button><button id="keep">Ins Inventar</button><button id="again" ${tutOn()?'hidden':''}>Nochmal</button></div>`);
- const rv=d.querySelector('#rv'),rn=d.querySelector('#rn'),box=d.querySelector('.box');let i=0,tm=null,done=false;sfx.riser(Math.min(3,.9+R0*.07));
- const show=k=>{rv.className='reveal r'+k;rn.className='rn rt'+k;rn.textContent=RAR[k].n;rn.style.color=RAR[k].c};
+ const rv=d.querySelector('#rv'),rn=d.querySelector('#rn'),box=d.querySelector('.box');item3d(rv,it);let i=0,tm=null,done=false;sfx.riser(Math.min(3,.9+R0*.07));
+ const show=k=>{rv.className='reveal r'+k+(rv.querySelector('.i3d')?' has3d':'');rn.className='rn rt'+k;rn.textContent=RAR[k].n;rn.style.color=RAR[k].c};
  function fx(){done=true;show(R0);sfx.reveal(R0);
   if(R0>=3)rv.insertAdjacentHTML('afterbegin',`<div class="rays" style="--rc:${RAR[R0].c}"></div>`);
   if(R0>=4){confetti(Math.min(170,40+R0*5));buzz(Math.min(250,60+R0*6))}
@@ -984,7 +990,7 @@ function itemModal(it){const isEq=S.eq[it.slot]===it.id,ench=it.en||[];
  <div class="sl">${statLines(it).map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
  <div class="row it3"><button class="tool" id="fuse" ${S.plv<3?'disabled':''}><span>🔗</span><b>Fusion</b><small>${S.plv<3?'ab Meister-Lv 3':(it.fu||0)>=10?'Maximum':'Stärker machen'}</small></button><button class="tool" id="ench" ${S.plv<5?'disabled':''}><span>✨</span><b>Verzaubern</b><small>${S.plv<5?'ab Meister-Lv 5':ench.length+' / '+enSlots()+' Zauber'}</small></button></div>
  <div class="row" style="justify-content:center">${isEq?`<button id="unq">Ablegen</button>`:`<button class="go" id="eq">Ausrüsten</button>`}<button id="sell" ${isEq?'disabled':''}>Verkaufen ${fmt(it.val)}<i class="co"></i></button><button id="cl">Zu</button></div>`);
- const c=()=>{d.remove();render()};
+ const c=()=>{d.remove();render()};item3d(d.querySelector('.reveal'),it);
  d.querySelector('#cl').onclick=c;
  d.querySelector('#fuse').onclick=()=>{d.remove();fuseModal(it)};d.querySelector('#ench').onclick=()=>{d.remove();enchModal(it)};
  if(isEq)d.querySelector('#unq').onclick=()=>{S.eq[it.slot]=null;c()};else d.querySelector('#eq').onclick=()=>{S.eq[it.slot]=it.id;c()};
@@ -1265,7 +1271,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><div class="sl" st
  <div><span>Musik-Lautstärke</span><input type="range" id="vM" min="0" max="100" value="${Math.round(SND.mvol*100)}" aria-label="Musik-Lautstärke"></div>
  <div><span>📳 Vibration</span><button id="tVib">${S.vib?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
- <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v1.4</p>`);
+ <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v1.5</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -1335,8 +1341,8 @@ function morphKids(a,b){const ak=[...a.childNodes],bk=[...b.childNodes];
  for(let i=0;i<bk.length;i++){if(i<ak.length)morph(ak[i],bk[i]);else a.appendChild(bk[i])}
  for(let i=bk.length;i<ak.length;i++)ak[i].remove()}
 /* ================= 3D-Golem ================= */
-let G3=null,G3fail=false,G3p=null;
-function loadG3(){if(G3p)return G3p;G3p=import('./golem3d.js').then(m=>{if(!m.supported())throw new Error('webgl');G3=m}).catch(e=>{G3fail=true;console.warn('3D aus',e&&e.message)});return G3p}
+let G3=null,G3fail=false,G3p=null,F3m=null;
+function loadG3(){if(G3p)return G3p;G3p=import('./golem3d.js').then(m=>{if(!m.supported())throw new Error('webgl');G3=m;return import('./fight3d.js').then(f=>{F3m=f})}).catch(e=>{G3fail=true;console.warn('3D aus',e&&e.message)});return G3p}
 function g3cfg(skin=S.skin,eq=S.eq,lv=S.lvl){const k=SK(skin),E={};
  for(const [sl] of SLOTS){const it=eq[sl]?(typeof eq[sl]==='object'?eq[sl]:item(eq[sl])):null;if(!it)continue;const o=ORE(it.mat);E[sl]={bp:it.bp,c:o.c,d:o.d,l:o.l,gem:RAR[it.rar].c,el:it.el?{k:it.el.k,c:EL[it.el.k].c}:null}}
  return{skinId:skin,skin:{b:k.b,d:k.d,l:k.l,core:k.core,crack:k.crack||null,moss:k.moss||null},lv,eq:E}}
@@ -1344,6 +1350,11 @@ function g3el(id,cfg,opts){const el=document.getElementById(id);if(!el||G3fail)r
  if(!G3){loadG3().then(()=>{if(G3)g3el(id,cfg,opts);else{const e=document.getElementById(id);if(e)e.removeAttribute('data-keep')}});return}
  const c=cfg();
  if(!el._g3||!el._g3.el.isConnected){try{el._g3=G3.mount(el,c,opts||{});el.classList.add('on')}catch(e){G3fail=true;el.removeAttribute('data-keep');console.warn(e)}}else el._g3.update(c)}
+function mountF3(){if(!F)return;if(!F3m){if(!G3fail&&(!window.__TEST||window.__TEST.f3))loadG3().then(()=>{if(F&&!F.f3&&F3m)mountF3()});return}if(window.__TEST&&!window.__TEST.f3)return;
+ const sw=$('.swrap');if(!sw)return;const en=F.en;
+ try{F.f3=F3m.mountFight(sw,{world:F.wi,golem:g3cfg(),pet:S.pet,enemy:{type:en.type,c:en.c,sc:en.arena?1:en.sc,arena:!!en.arena,golem:en.arena?g3cfg(en.skin,en.eq,en.lvl):null}});sw.classList.add('f3d')}catch(e){console.warn('3D-Kampf aus',e);F.f3=null}}
+function i3cfg(it){const o=ORE(it.mat);return{slot:it.slot,bp:it.bp,c:o.c,d:o.d,l:o.l,gem:RAR[it.rar].c,el:it.el?{k:it.el.k,c:EL[it.el.k].c}:null}}
+function item3d(box,it){if(!box||G3fail||(window.__TEST&&!window.__TEST.f3))return;const go=()=>{if(!G3||!box.isConnected)return;try{const h=document.createElement('div');h.className='i3d';box.append(h);G3.mountItem(h,i3cfg(it));box.classList.add('has3d')}catch(e){console.warn(e)}};G3?go():loadG3().then(go)}
 function render(){if(F)return;
  const v={mine:vMine,forge:vForge,golem:vGolem,fight:vFight,shop:vShop}[S.tab]();
  const tp=document.createElement('template');tp.innerHTML=v+'';morphKids($('#view'),tp.content);

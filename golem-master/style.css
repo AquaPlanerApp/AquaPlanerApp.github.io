@@ -440,3 +440,12 @@ main.enter>*{animation:vin2 .35s cubic-bezier(.2,1.2,.4,1) both}main.enter>*:nth
 #coins{box-shadow:inset 0 2px 4px #0008,0 0 0 2px #5a4430,0 0 12px #ffc24a33}
 .logo{filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 30px #ff7a1a88)}
 .swrap{border:3px solid #5a4636;box-shadow:0 0 0 2px #000,0 8px 30px #000c,inset 0 0 30px #000a;border-radius:18px;overflow:hidden}
+/* ===== 3D-Kampf ===== */
+.swrap .f3dc{position:absolute;left:0;top:0;width:100%!important;height:100%!important;z-index:0;display:block}
+.swrap svg.scene{position:relative;z-index:1}
+.f3d #bg2d,.f3d #plG,.f3d #enG,.f3d #petG,.f3d #chg{display:none}
+.f3d svg.scene{background:transparent!important}
+.f3d::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 55%,transparent 55%,#000a 100%)}
+.f3d svg.scene{border-color:transparent;box-shadow:none;border-radius:0}
+.i3d{position:absolute;inset:0;z-index:2}.i3d .i3dc{width:100%!important;height:100%!important;display:block;touch-action:pan-y}
+.reveal.has3d>svg{opacity:0}

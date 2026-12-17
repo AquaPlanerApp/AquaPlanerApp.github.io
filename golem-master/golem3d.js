@@ -336,3 +336,62 @@ export function mount(el, cfg, opts = {}) {
   function destroy() { if (!alive) return; alive = false; ro.disconnect(); io.disconnect(); renderer.dispose(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cv.remove(); }
   return { update, play, destroy, el };
 }
+
+export { THREE, buildGolem, buildWeapon, buildShield, buildHelm, rockGeo, M, mesh, glow, envMap, glowTex };
+
+/* ---------- Einzelnes Teil in 3D (Schmiede-Aufdecken, Item-Ansicht) ---------- */
+function buildItemModel(it) {
+  const g = new THREE.Group();
+  if (it.slot === 'waffe') { const w = buildWeapon(it); w.position.y = -0.8; g.add(w); if (it.bp === 'dolche') { const w2 = buildWeapon(it); w2.position.set(0.35, -0.8, 0); w2.rotation.z = -0.3; g.add(w2); } }
+  else if (it.slot === 'schild') { const s = buildShield(it); s.rotation.y = -Math.PI / 2; g.add(s); }
+  else if (it.slot === 'helm') { const h = buildHelm(it); h.position.y = -0.3; g.add(h); }
+  else if (it.slot === 'ruestung') {
+    const mat = M.metal(it.c, 0.3); const p = mesh(new THREE.CylinderGeometry(0.7, 0.6, 1.0, 16, 1, true, -1.2, 2.4), mat, 0, 0, -0.25, g); p.material = mat.clone(); p.material.side = THREE.DoubleSide;
+    for (const s of [-1, 1]) { const pd = mesh(new THREE.SphereGeometry(0.36, 12, 8, 0, TAU, 0, Math.PI / 2), mat, s * 0.65, 0.42, -0.2, g); pd.scale.set(1, 0.6, 1); }
+    mesh(new THREE.OctahedronGeometry(0.12), M.emis(it.gem, 2), 0, 0.05, 0.47, g);
+  } else if (it.slot === 'beine') {
+    const mat = it.bp === 'lederbeine' ? M.leather('#7a4a24') : M.metal(it.c, 0.32);
+    mesh(new THREE.BoxGeometry(1.0, 0.18, 0.5), M.metal(it.d || it.c, 0.4), 0, 0.55, 0, g);
+    for (const s of [-1, 1]) { mesh(new THREE.CylinderGeometry(0.24, 0.2, 1.0, 10), mat, s * 0.26, -0.05, 0, g); mesh(new THREE.SphereGeometry(0.13, 10, 6), M.metal(it.c, 0.25), s * 0.26, 0.05, 0.2, g); }
+    mesh(new THREE.OctahedronGeometry(0.08), M.emis(it.gem, 2), 0, 0.55, 0.27, g);
+  } else {
+    const ch = mesh(new THREE.TorusGeometry(0.55, 0.035, 6, 24), M.metal(it.c, 0.2), 0, 0.25, 0, g); ch.rotation.x = 0.5;
+    mesh(new THREE.OctahedronGeometry(0.24), M.emis(it.gem, 2.4), 0, -0.4, 0.2, g);
+    mesh(new THREE.TorusGeometry(0.26, 0.05, 6, 16), M.metal(it.c, 0.25), 0, -0.4, 0.2, g);
+  }
+  return g;
+}
+export function mountItem(el, it, opts = {}) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const cv = renderer.domElement; cv.className = 'i3dc'; el.appendChild(cv);
+  const scene = new THREE.Scene(); scene.environment = envMap(renderer);
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 30); cam.position.set(0, 0.3, 5.2); cam.lookAt(0, 0, 0);
+  scene.add(new THREE.HemisphereLight('#fff2e0', '#201410', 0.8));
+  const k = new THREE.DirectionalLight('#ffffff', 2.2); k.position.set(2, 3, 4); scene.add(k);
+  const rl = new THREE.PointLight(it.gem, 25, 8, 2); rl.position.set(-2, 1, -1.5); scene.add(rl);
+  const rl2 = new THREE.PointLight(it.gem, 12, 8, 2); rl2.position.set(2, -1, 2); scene.add(rl2);
+  const m = buildItemModel(it); const b = new THREE.Box3().setFromObject(m), sz = b.getSize(new THREE.Vector3()), s = 2.2 / Math.max(sz.x, sz.y, sz.z);
+  const piv = new THREE.Group(); scene.add(piv); m.scale.setScalar(s); const c = b.getCenter(new THREE.Vector3()); m.position.set(-c.x * s, -c.y * s, -c.z * s); piv.add(m);
+  const halo = glow(it.gem, 3.4, 0.35); halo.position.z = -1; scene.add(halo);
+  const n = 50, geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), sd = []; for (let i = 0; i < n; i++) sd.push([Math.random() * TAU, 0.9 + Math.random() * 0.8, Math.random()]);
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: it.el ? it.el.c : it.gem, size: 0.08, map: (GLOW = GLOW || glowTex()), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(pts);
+  let alive = true, rot = 0, vel = 0.012, drag = null; const t0 = performance.now();
+  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, r: rot }; cv.setPointerCapture(e.pointerId); e.stopPropagation(); });
+  cv.addEventListener('pointermove', e => { if (drag) { const nr = drag.r + (e.clientX - drag.x) * 0.015; vel = nr - rot; rot = nr; } });
+  cv.addEventListener('pointerup', () => { drag = null; });
+  function size() { const w = el.clientWidth || 200, h = el.clientHeight || 200; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  size(); const ro = new ResizeObserver(size); ro.observe(el);
+  function frame(now) {
+    if (!alive) return; if (!el.isConnected) { destroy(); return; } requestAnimationFrame(frame);
+    const t = (now - t0) / 1000; if (!drag) { rot += vel; vel += (0.012 - vel) * 0.02; }
+    const intro = Math.min(1, t / 0.6); piv.scale.setScalar(0.3 + 0.7 * (1 - Math.pow(1 - intro, 3))); piv.rotation.set(Math.sin(t * 0.9) * 0.15, rot + (1 - intro) * 4, 0); piv.position.y = Math.sin(t * 1.6) * 0.06;
+    for (let i = 0; i < n; i++) { const p = sd[i], ph = (t * 0.3 + p[2]) % 1; pos[i * 3] = Math.cos(p[0] + t * 0.6) * p[1]; pos[i * 3 + 1] = -1.2 + ph * 2.6; pos[i * 3 + 2] = Math.sin(p[0] + t * 0.6) * p[1]; }
+    geo.attributes.position.needsUpdate = true; halo.material.opacity = 0.28 + Math.sin(t * 2) * 0.1;
+    renderer.render(scene, cam);
+  }
+  requestAnimationFrame(frame);
+  function destroy() { if (!alive) return; alive = false; ro.disconnect(); renderer.dispose(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cv.remove(); }
+  return { destroy };
+}
