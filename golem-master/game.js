@@ -341,7 +341,7 @@ function smeltAdd(id,n){const have=Math.floor(S.ore[id]/2),k=Math.min(have,n==='
  const f=S.furn,last=f.q[f.q.length-1];if(last&&last.o===id)last.n+=k;else{if(f.q.length>=6)return 0;f.q.push({o:id,n:k})}
  S.ore[id]-=k*2;return k}
 const minerX=i=>30+i*40;
-function popOre(o){const g=$('#pops');if(!g||!S.miners)return;const x=minerX(Math.floor(Math.random()*Math.min(S.miners,8)));
+function popOre(o){if(M3&&M3.alive&&$('#m3d.on')){M3.pop(o.c);return}const g=$('#pops');if(!g||!S.miners)return;const x=minerX(Math.floor(Math.random()*Math.min(S.miners,8)));
  const e=document.createElementNS('http://www.w3.org/2000/svg','g');e.innerHTML=`<g class="opop"><rect x="${x+13}" y="112" width="11" height="11" fill="${o.c}" stroke="${o.d}" transform="rotate(45 ${x+18.5} 117.5)"/></g>`;g.append(e);setTimeout(()=>e.remove(),1100)}
 
 /* ================= Header / Live ================= */
@@ -393,7 +393,7 @@ function mineScene(){const n=Math.min(S.miners,8);
  ${S.miners?'':`<text x="180" y="150" text-anchor="middle" fill="#ffffffaa" font-size="15">Noch keine Miner. Kauf deinen ersten!</text>`}
  <g id="pops"></g><rect width="400" height="200" fill="url(#mvg)" pointer-events="none"/></svg>`}
 function vMine(){const pk=PICKS[S.pick],np=PICKS[S.pick+1];
- return `${tutOn()?'':todayCard()}<div class="mine">${mineScene()}</div>
+ return `${tutOn()?'':todayCard()}<div class="mine"><div id="m3d" class="g3d m3d${G3fail?' fail':''}" ${G3fail?'':'data-keep'}>${mineScene()}</div></div>
  <div class="row" style="justify-content:space-between;margin-bottom:12px"><span><b>${S.miners}</b> Miner · Spitzhacke <b>${pk[0]}</b></span><span class="mut">${(minerRate()*60).toFixed(0)} Erz/Min, ganz von allein</span></div>
  <div class="ups">
   <div class="up"><b>${ic('pick')} Miner kaufen</b><span class="mut">Jeder Miner baut ganz von allein Erz ab.</span><button class="go" id="buyMiner" data-cost="${minerCost()}">${fmt(minerCost())}<i class="co"></i></button></div>
@@ -1232,12 +1232,13 @@ function chest(src,tier){
  const t=tier||(/Boss/.test(src)?(S.cleared?'kristall':'gold'):/Tages/.test(src)?'eisen':/Auftrag/.test(src)?(Math.random()<.35?'eisen':'holz'):'holz');
  const c=CT[t];let taps=0,opened=false;
  const d=modal(`<h2>${src}</h2><div class="mut" style="margin-top:-4px">${c.n}</div><div class="cstage" style="--cc:${c.glow}"><div class="crays"></div><div class="cflash"></div><button class="chest-hit" aria-label="Kiste antippen">${chestSVG(t)}</button></div><div id="cbot"><div class="tapc">Tippe 3× auf die Kiste!</div></div>`,'cmodal');
- const hit=d.querySelector('.chest-hit'),st=d.querySelector('.cstage'),bot=d.querySelector('#cbot'),gl=d.querySelector('.cglow');
+ const hit=d.querySelector('.chest-hit'),st=d.querySelector('.cstage'),bot=d.querySelector('#cbot'),gl=d.querySelector('.cglow');let c3=null;
+ if(G3&&G3.mountChest&&!(window.__TEST&&!window.__TEST.f3)){try{const h=document.createElement('div');h.className='c3d';hit.append(h);c3=G3.mountChest(h,c);hit.classList.add('has3d')}catch(e){console.warn(e)}}
  hit.onclick=e=>{e.stopPropagation();if(opened)return;taps++;
-  hit.classList.remove('sh1','sh2','sh3');void hit.offsetWidth;hit.classList.add('sh'+Math.min(3,taps));
+  hit.classList.remove('sh1','sh2','sh3');void hit.offsetWidth;hit.classList.add('sh'+Math.min(3,taps));if(c3)c3.hit(taps);
   tone(80+taps*40,.18,{type:'square',vol:.12,slide:.6});noise(.1,{vol:.25,freq:400+taps*300});buzz(30*taps);gl.setAttribute('opacity',(.25*taps).toFixed(2));
   if(taps<3){bot.innerHTML=`<div class="tapc">${['','Noch 2×!','Noch 1×!'][taps]}</div>`;return}
-  opened=true;setTimeout(()=>{st.classList.add('open');sfx.chest();sfx.reveal(t==='kristall'?4:t==='gold'?3:2);buzz(120);confetti(t==='holz'?40:90);
+  opened=true;if(c3)c3.open();setTimeout(()=>{st.classList.add('open');sfx.chest();sfx.reveal(t==='kristall'?4:t==='gold'?3:2);buzz(120);confetti(t==='holz'?40:90);
    const L=chestLoot(t);
    bot.innerHTML=`<div class="loot">${L.map((x,i)=>`<div class="lcard" style="--lc:${x.r?RAR[x.r].c:'#5e4a39'};--lg:${x.r>=2?RAR[x.r].c+'88':'transparent'};animation-delay:${.25+i*.28}s"><div class="lic">${x.ic}</div><b>${x.t}</b><small class="mut">${esc(x.s)}</small></div>`).join('')}</div><button class="go big-btn" id="cOk" style="animation:lc .4s ${.3+L.length*.28}s backwards">Einsammeln</button>`;
    L.forEach((x,i)=>setTimeout(()=>tone(600+x.r*180,.12,{type:'triangle',vol:.07}),300+i*280));
@@ -1427,7 +1428,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><div class="sl" st
  <div><span>Musik-Lautstärke</span><input type="range" id="vM" min="0" max="100" value="${Math.round(SND.mvol*100)}" aria-label="Musik-Lautstärke"></div>
  <div><span>📳 Vibration</span><button id="tVib">${S.vib?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
- <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v2.0</p>`);
+ <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v2.1</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -1525,10 +1526,14 @@ function mountF3(){if(!F)return;if(!F3m){if(!G3fail&&(!window.__TEST||window.__T
  try{F.f3=F3m.mountFight(sw,{world:F.wi,golem:g3cfg(),pet:S.pet,petEvo:S.pet?petEvo(petLv(S.pet)):0,enemy:{type:en.type,c:en.c,sc:en.arena?1:en.sc,arena:!!en.arena,golem:en.arena?g3cfg(en.skin,en.eq,en.lvl):null}});sw.classList.add('f3d')}catch(e){console.warn('3D-Kampf aus',e);F.f3=null}}
 function i3cfg(it){const o=ORE(it.mat);return{slot:it.slot,bp:it.bp,c:o.c,d:o.d,l:o.l,gem:RAR[it.rar].c,el:it.el?{k:it.el.k,c:EL[it.el.k].c}:null}}
 function item3d(box,it){if(!box||G3fail||(window.__TEST&&!window.__TEST.f3))return;const go=()=>{if(!G3||!box.isConnected)return;try{const h=document.createElement('div');h.className='i3d';box.append(h);G3.mountItem(h,i3cfg(it));box.classList.add('has3d')}catch(e){console.warn(e)}};G3?go():loadG3().then(go)}
+let M3=null;const m3cfg=()=>({miners:S.miners,ores:ORES.slice(0,S.depth).map(o=>o.c),pickC:['#a0784a','#8a8a8a','#9aa7b4','#f2c230','#9ff4ff','#45d9cb','#ff6a1a','#9a4aff','#fff0a0'][S.pick]||'#9aa7b4'});
+function m3el(){const el=document.getElementById('m3d');if(!el)return;if(G3fail||(window.__TEST&&!window.__TEST.f3)){el.classList.add('fail');el.removeAttribute('data-keep');return}
+ if(!G3||!G3.mountMine){loadG3().then(()=>{if(G3)m3el();else{const e=document.getElementById('m3d');if(e){e.classList.add('fail');e.removeAttribute('data-keep')}}});return}
+ if(!el._m3||!el._m3.alive){try{el._m3=M3=G3.mountMine(el,m3cfg());requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')))}catch(e){console.warn(e);el.classList.add('fail')}}else el._m3.update(m3cfg())}
 function render(){if(F)return;
  const v={mine:vMine,forge:vForge,golem:vGolem,fight:vFight,shop:vShop}[S.tab]();
  const tp=document.createElement('template');tp.innerHTML=v+'';morphKids($('#view'),tp.content);
- header();if(S.tab==='golem')g3el('g3d',()=>g3cfg(),{camY:2.3,lookY:1.85,onTap:a=>{a==='roar'?(sfx.boss(),buzz(80)):sfx.swing()}})}
+ header();if(S.tab==='mine')m3el();if(S.tab==='golem')g3el('g3d',()=>g3cfg(),{camY:2.3,lookY:1.85,onTap:a=>{a==='roar'?(sfx.boss(),buzz(80)):sfx.swing()}})}
 
 /* ================= Eingaben ================= */
 document.addEventListener('pointerdown',()=>ac(),{once:true});
