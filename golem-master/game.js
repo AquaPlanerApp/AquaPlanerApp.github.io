@@ -136,7 +136,7 @@ const ic=(n,c='')=>`<span class="ic ${c}">${ICO[n]}</span>`;
 const S={coins:15,ore:emptyM(),bar:emptyM(),furn:{lv:1,q:[],p:0},miners:0,pick:0,depth:1,acc:0,
  items:[],eq:{waffe:null,schild:null,helm:null,ruestung:null,beine:null,amulett:null},lvl:1,skin:'granit',
  bps:new Set(BPS.filter(b=>b.un==='s').map(b=>b.id)),skins:new Set(['granit']),
- w:0,st:1,trophies:0,tab:'mine',tut:0,id:1,gift:false,cleared:false,name:'',tips:new Set(),quests:[],stars:{},potions:0,tw:{floor:1,best:0,hp:null},tal:{str:0,skin:0,end:0,luck:0},ach:{},achSeen:{},cnt:{},pity:0,vib:true,pets:{},pet:null,xp:0,plv:1,gems:0,ads:{d:'',n:0},noAds:false,boost:0,starter:false,pass:{xp:0,prem:false,got:{}}};
+ w:0,st:1,trophies:0,tab:'mine',tut:0,id:1,gift:false,cleared:false,name:'',tips:new Set(),quests:[],stars:{},potions:0,tw:{floor:1,best:0,hp:null},tal:{str:0,skin:0,end:0,luck:0},ach:{},achSeen:{},cnt:{},pity:0,vib:true,pets:{},pet:null,xp:0,plv:1,daily:{last:'',streak:0,claimed:''},free:{t:0,n:1},wheel:{d:'',free:1,extra:0},dch:'',col:{},colGot:{},gems:0,ads:{d:'',n:0},noAds:false,boost:0,starter:false,pass:{xp:0,prem:false,got:{}}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GN=()=>esc(S.name||'Golem');
 const item=id=>S.items.find(i=>i.id===id);
@@ -321,7 +321,7 @@ function popOre(o){const g=$('#pops');if(!g||!S.miners)return;const x=minerX(Mat
 /* ================= Header / Live ================= */
 function header(){
  $('#ores').innerHTML=`<button id="plvB" class="plv" aria-label="Meister-Level">Lv <b>${S.plv}</b><i style="width:${S.xp/xpNeed(S.plv)*100}%"></i></button>`+ORES.filter((o,i)=>i<Math.max(2,S.depth)||S.ore[o.id]).map((o,i)=>`<span class="ore" title="${o.n}">${gemI(o.c)}<span data-l="ore-${o.id}">${fmt(S.ore[o.id])}</span></span>`).join('');
- $('#gift').disabled=S.gift||tutOn();$('#quests').disabled=tutOn();live()}
+ dailyRoll();$('#gift').disabled=tutOn();$('#gift').classList.toggle('glow',giftOpen());$('#quests').disabled=tutOn();live()}
 let lastC=null;
 function live(){
  if(!tutOn()&&!S.quests.length)initQuests();
@@ -331,6 +331,7 @@ function live(){
  for(const o of ORES)$$(`[data-l="ore-${o.id}"]`).forEach(e=>e.textContent=fmt(S.ore[o.id]));
  $$('[data-cost]').forEach(b=>{b.disabled=S.coins<+b.dataset.cost});
  $$('button.plus').forEach(b=>{const o=b.dataset.o;b.disabled=fm[o]>=S.bar[o]||sum(fm)>=BP(fsel).max});
+ {const ft=$('[data-l="freeT"]');if(ft){const n0=S.free.n;freeTick();if(S.free.n!==n0&&!F)render();else ft.textContent=tLeft(S.free.t-Date.now())}}
  for(const o of ORES)$$(`[data-l="bar-${o.id}"]`).forEach(e=>e.textContent=fmt(S.bar[o.id]));
  $$('[data-smelt]').forEach(b=>{const o=b.dataset.smelt,n=b.dataset.n;b.disabled=S.ore[o]<(n==='all'?2:2*n)||(S.furn.q.length>=6&&!(S.furn.q.length&&S.furn.q[S.furn.q.length-1].o===o))});
  {const fb=$('#fbar');if(fb){const j=S.furn.q[0];fb.style.width=j?Math.min(100,S.furn.p/barTime(ORE(j.o))*100)+'%':'0%';const ft=$('#ftxt');const tot=S.furn.q.reduce((a,x)=>a+x.n,0);const txt=j?`${ORE(j.o).n}-Barren · noch ${tot}`:'Ofen ist leer';if(ft.textContent!==txt)ft.textContent=txt;
@@ -347,7 +348,7 @@ const IC={mine:'<path d="M4 20 14 10M9 4c5 0 10 3 11 8-3-2-7-3-11-3z" stroke="cu
  golem:'<rect x="8" y="2" width="8" height="7" rx="2" fill="currentColor"/><rect x="5" y="10" width="14" height="8" rx="3" fill="currentColor"/><rect x="7" y="19" width="4" height="4" rx="1" fill="currentColor"/><rect x="13" y="19" width="4" height="4" rx="1" fill="currentColor"/>',
  fight:'<path d="M4 3l9 9M3 6l3-3M20 3l-9 9M21 6l-3-3M7 14l-3 3 3 3 3-3M17 14l3 3-3 3-3-3" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>'};
 const TABS=[['mine','Mine','pick'],['forge','Schmiede','anvil'],['golem','Golem','golem'],['fight','Kampf','swords'],['shop','Shop','shop']];
-function navDots(){if(tutOn())return{};const d={};d.mine=S.coins>=minerCost()||(PICKS[S.pick+1]&&S.coins>=PICKS[S.pick+1][2])||(S.depth<5&&S.coins>=DEPTH[S.depth]);d.golem=S.coins>=lvlCost()||talFree()>0;return d}
+function navDots(){if(tutOn())return{};const d={};d.mine=giftOpen()||S.free.n>0||spins()>0||colClaimable()>0||S.coins>=minerCost()||(PICKS[S.pick+1]&&S.coins>=PICKS[S.pick+1][2])||(S.depth<5&&S.coins>=DEPTH[S.depth]);d.golem=S.coins>=lvlCost()||talFree()>0;return d}
 function nav(){const al=tutAllowed(),dt=navDots();$('#nav').innerHTML=TABS.map(([id,n,i])=>`<button data-tab="${id}" class="${S.tab===id?'on':''}" ${al&&!al.includes(id)?'disabled':''}>${ICO[i]}${n}${dt[id]&&S.tab!==id?'<i class="dot"></i>':''}</button>`).join('')}
 function go(t){if(t==='forge'&&tutOn()&&!S.items.length&&S.bar.kupfer+qBars('kupfer')<2)ftab='ofen';if(F)musicStop();F=null;document.body.classList.remove('infight');S.tab=t;nav();render();const v=$('#view');v.scrollTop=0;v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');tutCheck()}
 
@@ -366,7 +367,7 @@ function mineScene(){const n=Math.min(S.miners,8);
  ${S.miners?'':`<text x="180" y="150" text-anchor="middle" fill="#ffffffaa" font-size="15">Noch keine Miner. Kauf deinen ersten!</text>`}
  <g id="pops"></g><rect width="400" height="200" fill="url(#mvg)" pointer-events="none"/></svg>`}
 function vMine(){const pk=PICKS[S.pick],np=PICKS[S.pick+1];
- return `<div class="mine">${mineScene()}</div>
+ return `${tutOn()?'':todayCard()}<div class="mine">${mineScene()}</div>
  <div class="row" style="justify-content:space-between;margin-bottom:12px"><span><b>${S.miners}</b> Miner · Spitzhacke <b>${pk[0]}</b></span><span class="mut">${(minerRate()*60).toFixed(0)} Erz/Min, ganz von allein</span></div>
  <div class="ups">
   <div class="up"><b>${ic('pick')} Miner kaufen</b><span class="mut">Jeder Miner baut ganz von allein Erz ab.</span><button class="go" id="buyMiner" data-cost="${minerCost()}">${fmt(minerCost())}<i class="co"></i></button></div>
@@ -636,7 +637,7 @@ function petCard(){return `<div class="card"><h3>${ic('star')} Begleiter</h3><di
  return lv?`<div class="pt ${on?'on':''}"><div class="pic">${snapImg('pet:'+p.id,()=>petSVG(p.id))}</div><div><b>${p.n} <span class="mut">Lv ${lv}</span></b><div class="mut" style="font-size:12px">${p.k}</div><div style="font-size:13px;margin-top:2px">${p.d(lv)}</div><div class="row" style="margin-top:6px;gap:6px"><button data-pet="${p.id}" style="min-height:36px;padding:4px 12px" ${on?'disabled':''}>${on?'Dabei':'Mitnehmen'}</button>${lv<10?`<button class="go" data-petup="${p.id}" data-cost="${petCost(p.id)}" style="min-height:36px;padding:4px 12px">Lv ${lv+1}: ${fmt(petCost(p.id))}<i class="co"></i></button>`:'<span class="mut">Max!</span>'}</div></div></div>`
  :`<div class="pt lock"><div class="pic">${snapImg('pet:'+p.id,()=>petSVG(p.id))}</div><div><b>${p.n}</b><div class="mut" style="font-size:12px">${p.k}</div><div class="mut" style="font-size:13px;margin-top:2px">🔒 Boss: ${WORLDS[p.un.b].boss[0]} oder Ei aus einer Kiste</div></div></div>`}).join('')}</div></div>`}
 function givePet(id){if(S.pets[id])return false;S.pets[id]=1;if(!S.pet)S.pet=id;return true}
-function startFight(arena,farm,tower){
+function startFight(arena,farm,tower,daily){
  const ps=stats();let en;
  if(arena){const sk=pick(SKINS).id,lvl=Math.max(1,S.lvl+Math.round(R(-1,1)));
   const bpw=pick(BPS.filter(b=>b.slot==='waffe'&&(S.bps.has(b.id)||Math.random()<.3)));
@@ -648,10 +649,11 @@ function startFight(arena,farm,tower){
   S.id=keep;
   en={n:pick(NAMES),arena:true,skin:sk,eq,lvl,type:'arena',idx:99,hp:Math.round(ps.dmg*R(40,52)),dmg:Math.round(ps.hp*R(.09,.12)),sc:.8}}
  else if(tower){en=towerFoe(S.tw.floor);en.n=`Etage ${S.tw.floor}: ${en.n}`}
+ else if(daily){en=dailyFoe()}
  else{en=farm?foe(...prevStage()):foe();if(!en.boss&&en.idx>=3&&!tutOn()&&Math.random()<.15){en.elite=true;en.n='Elite-'+en.n;en.hp=Math.round(en.hp*1.8);en.dmg=Math.round(en.dmg*1.3)}}
  en.max=en.hp;en.moves=moveSet(en.type,en.idx);if(en.boss)en.moves.x=2;en.spd=SPD[en.type];
  const wi=tower?en.tower:F0w(arena,farm);
- F={arena,farm,tower,ps,en,wi,t:0,paused:false,ev:[],shake:0,flash:0,hurt:0,hold:0,bigT:-1e9,pet:S.pet?{id:S.pet,lv:petLv(S.pet),next:2500,act:-1e9}:null,pots:0,slowU:0,zoom:1,zt:1,zx:200,chain:0,finT:-1e9,stat:{perf:0,dodge:0,maxC:0,taken:0,crit:0,ko:0},phase:'walk',last:performance.now(),
+ F={arena,farm,tower,daily:!!daily,ps,en,wi,t:0,paused:false,ev:[],shake:0,flash:0,hurt:0,hold:0,bigT:-1e9,pet:S.pet?{id:S.pet,lv:petLv(S.pet),next:2500,act:-1e9}:null,pots:0,slowU:0,zoom:1,zt:1,zx:200,chain:0,finT:-1e9,stat:{perf:0,dodge:0,maxC:0,taken:0,crit:0,ko:0},phase:'walk',last:performance.now(),
   P:{x:-80,hp:ps.hp,max:ps.hp,sta:100,spent:-1e9,busy:0,stag:0,cdL:0,cdH:0,cdB:0,cdD:0,blockT:-1e9,dodgeT:-1e9,swingT:-1e9,heavyT:-1e9,spinT:-1e9,kb:0,meter:0,combo:0,ko:0,burn:0,frost:0,poison:0,web:null,tick:0,potT:-1e9},
   E:{x:440,st:'walk',t:0,q:[],cur:null,wS:0,kb:0,ph:1,bleed:0,btick:0,bite:0}};
  if(tower&&S.tw.hp!==null)F.P.hp=Math.min(F.P.max,Math.max(1,S.tw.hp));
@@ -894,6 +896,9 @@ function result(){const f=F,e=f.en;F=null;document.body.classList.remove('infigh
  if(f.win){gainXp(e.boss&&!f.farm&&!f.arena?40:f.arena?10:8);passXp(e.boss&&!f.farm&&!f.arena?6:2);trk('win');cnt('win');if(f.arena)cnt('arena');if(e.boss&&!f.farm&&!f.arena)cnt('boss');if(stars===3)trk('stars')}
  cnt('perfect',f.stat.perf);cnt('ko',f.stat.ko);cnt('combo',f.stat.maxC,1);
  if(f.tower){towerResult(f,stars);return}
+ if(f.daily){if(!f.win){note('Tages-Boss zu stark 💥','<p>Kein Problem: Du kannst es heute noch so oft versuchen, wie du willst.</p>','Okay');return}
+  S.dch=dStr();S.gems+=15;S.wheel.extra++;const c=Math.round(6*Math.pow(1.14,e.idx)*4);S.coins+=c;gainXp(60);
+  note('Tages-Boss besiegt! 🏆',`${summary(f,stars)}<p>+${fmt(c)}<i class="co"></i> · +15 ${ic('gem')} · +1 Glücksrad-Dreh</p><p class="mut">Morgen wartet ein neuer Tages-Boss.</p>`,'Goldkiste öffnen',()=>chest('Tages-Boss','gold'));return}
  if(!f.win){if(f.arena)S.trophies=Math.max(0,S.trophies-10);
   note('Besiegt 💥',`<p>${esc(e.n)} war zu stark.</p><p class="mut">Blocke gelbe Angriffe, weiche roten aus und nutze Schwer gegen Deckung. Bessere Ausrüstung und Level helfen auch.</p>`,'Okay');return}
  if(f.arena){const t=Math.round(R(18,30)),c=15+(S.trophies/5|0),r0=rank(S.trophies)[0];S.trophies+=t;S.coins+=c;const r1=rank(S.trophies)[0];if(r1!==r0){note(`Aufstieg: ${r1}! 🏆`,`${summary(f,stars)}<p>+${t} Trophäen · +${c}<i class="co"></i></p><p>Du bist jetzt in der Liga <b>${r1}</b>!</p>`,'Liga-Kiste öffnen',()=>chest('Liga-Kiste '+r1,r1==='Silber'?'eisen':r1==='Gold'?'gold':'kristall'));return}note('Arena-Sieg! 🏆',`${summary(f,stars)}<p>+${t} Trophäen · +${c}<i class="co"></i></p>`);return}
@@ -904,7 +909,7 @@ function result(){const f=F,e=f.en;F=null;document.body.classList.remove('infigh
  if(e.boss){const nb=BPS.filter(b=>b.un.b===S.w&&!S.bps.has(b.id)),ns=SKINS.filter(s=>s.un.b===S.w&&!S.skins.has(s.id));
   nb.forEach(b=>S.bps.add(b.id));ns.forEach(s=>S.skins.add(s.id));const np=PETS.filter(p=>p.un.b===S.w&&givePet(p.id));
   extra=(nb.length?`<p><b>Neue Baupläne:</b> ${nb.map(b=>b.n).join(', ')}</p>`:'')+(ns.length?`<p><b>Neuer Golem-Skin:</b> ${ns.map(s=>s.n).join(', ')}</p>`:'')+(np.length?`<div class="bpic" style="width:90px;margin:6px auto 0">${petSVG(np[0].id)}</div><p><b>Neuer Begleiter:</b> ${np[0].n} (${np[0].k})! Schau im Golem-Tab.</p>`:'');
-  if(S.w<WORLDS.length-1){S.w++;S.st=1}else S.cleared=true;
+  S.wheel.extra++;if(S.w<WORLDS.length-1){S.w++;S.st=1}else S.cleared=true;
   note(`${e.n} besiegt! 👑`,`${summary(f,stars)}<p>+${fmt(c)}<i class="co"></i></p>${extra}${S.cleared?'':`<p>Neue Welt: <b>${WORLDS[S.w].n}</b></p>`}`,'Boss-Kiste öffnen',()=>chest('Boss-Kiste'));return}
  if(e.elite){S.coins+=c;S.st++;note('Elite besiegt! ⭐',`${summary(f,stars)}<p>+${fmt(c*2)}<i class="co"></i> (doppelt)${extra}</p>`,'Kiste öffnen',()=>chest('Elite-Kiste','holz'));return}
  S.st++;note('Sieg! ⚔',`${summary(f,stars)}<p>+${fmt(c)}<i class="co"></i>${extra}</p><p class="mut" style="font-size:13px">Mehr Leben übrig = mehr Sterne = mehr Münzen.</p>`,'Weiter',()=>{render();tutCheck()})}
@@ -952,7 +957,8 @@ function forgeGame(){
  btn.onpointerup=up;btn.onpointerleave=e=>{if(e.buttons)up()};
  function fin(){ph='done';const avg=hits.reduce((a,b)=>a+b,0)/3,q=Math.min(1,pour*.3+avg*.5+quench*.2),it=makeItem(bp.id,mats,q);
   if(it.rar<2){S.pity++;if(S.pity>=10){const k=RAR[2].m/RAR[it.rar].m;it.dmg=Math.round(it.dmg*k);it.hp=Math.round(it.hp*k);if(it.block)it.block=Math.min(.92,it.block+.05);it.rar=2;it.val=Math.round(it.val*1.4);S.pity=0;setTimeout(()=>toast(`${ic('star')} Glücksgarantie! Dein Teil wurde selten.`),2400)}}else S.pity=0;
-  gainXp(15+it.rar*4+Math.round(effN(sum(mats),bp)*2));S.items.push(it);S.cnt.bestR=Math.max(S.cnt.bestR||0,it.rar);if(it.rar>(S.cnt.bestR0??-1)){S.cnt.bestR0=it.rar;if(it.rar>=5)setTimeout(()=>toast(`${ic('medal')} Neuer Rekord: ${RAR[it.rar].n}!`),2600)}trk('forge');cnt('forge');if(it.rar>=3)cnt('epic');if(it.rar>=4)cnt('legend');if(it.rar>=2)trk('rare');
+  gainXp(15+it.rar*4+Math.round(effN(sum(mats),bp)*2));if(S.col[it.bp]===undefined){S.col[it.bp]=it.rar;setTimeout(()=>toast(`📖 Neu im Sammelbuch: ${BP(it.bp).n}!`),2900)}else S.col[it.bp]=Math.max(S.col[it.bp],it.rar);
+  S.items.push(it);S.cnt.bestR=Math.max(S.cnt.bestR||0,it.rar);if(it.rar>(S.cnt.bestR0??-1)){S.cnt.bestR0=it.rar;if(it.rar>=5)setTimeout(()=>toast(`${ic('medal')} Neuer Rekord: ${RAR[it.rar].n}!`),2600)}trk('forge');cnt('forge');if(it.rar>=3)cnt('epic');if(it.rar>=4)cnt('legend');if(it.rar>=2)trk('rare');
   d.remove();render();reveal(it,q)}}
 const HYPE=r=>r>=28?'DIGGAAA! 🤯':r>=27?'WAS?! SECRET!':r>=24?'KRASS!!':r>=20?'UNFASSBAR!':r>=15?'WAHNSINN!':r>=10?'MEGA!':'';
 function reveal(it,q){const R0=it.rar;
@@ -1030,11 +1036,70 @@ function enchModal(it){const ens=it.en||(it.en=[]),of=enOffers(it),eo=elOffer(it
   setTimeout(()=>{d.remove();toast(`✨ ${ENCH[o.k].n} ${ROM[o.l]}!`);enchModal(it)},1100)})}
 /* ================= Tagesbelohnung ================= */
 const DAYS=[['holz','Holzkiste'],['holz','Holzkiste'],['eisen','Eisenkiste'],['eisen','Eisenkiste'],['eisen','Eisenkiste'],['gold','Goldkiste'],['kristall','Kristallkiste']];
-function giftModal(){const day=0;const d=modal(`<h2>Tagesbelohnung</h2><p class="mut" style="margin-top:0">Komm jeden Tag wieder, die Kisten werden immer besser!</p>
- <div class="cal">${DAYS.map(([t,n],i)=>`<div class="${i===day?'now':''}"><b>Tag ${i+1}</b><span class="ic" style="filter:${t==='holz'?'none':t==='eisen'?'grayscale(1) brightness(1.3)':t==='gold'?'saturate(2) brightness(1.2)':'hue-rotate(220deg) saturate(2)'}">${ICO.chest}</span></div>`).join('')}</div>
- <button class="go big-btn" id="gOk">Tag 1 abholen</button>`);
- d.querySelector('#gOk').onclick=e=>{e.stopPropagation();S.gift=true;d.remove();header();chest('Tagesbelohnung',DAYS[day][0])}}
-
+/* ================= Tägliche Motivation ================= */
+const dStr=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toDateString()};
+function dailyRoll(){const D=S.daily,t=dStr();if(D.last===t)return;D.streak=D.last===dStr(-1)?D.streak+1:1;D.last=t;if(S.wheel.d!==t){S.wheel.d=t;S.wheel.free=1}}
+const giftOpen=()=>S.daily.claimed!==dStr()&&!tutOn();
+const streakMult=()=>1+Math.min(S.daily.streak,30)*.05;
+function giftModal(){dailyRoll();const day=(S.daily.streak-1)%7,can=giftOpen(),bonus=Math.round(80*(1+S.w)*streakMult());
+ const d=modal(`<h2>Tagesbelohnung</h2><div class="streak"><span class="fl">🔥</span><b class="num">${S.daily.streak}</b><span>Tage in Folge<br><small class="mut">Bonus: ×${streakMult().toFixed(2).replace('.',',')} auf die Münzen</small></span></div>
+ <div class="cal">${DAYS.map(([t,n],i)=>`<div class="${i===day?'now':''} ${i<day||(i===day&&!can)?'done':''}"><b>Tag ${i+1}</b><span class="ic" style="filter:${t==='holz'?'none':t==='eisen'?'grayscale(1) brightness(1.3)':t==='gold'?'saturate(2) brightness(1.2)':'hue-rotate(220deg) saturate(2)'}">${ICO.chest}</span>${i===6?'<small>+50 💎</small>':''}</div>`).join('')}</div>
+ <p class="mut" style="font-size:13px">Verpasst du einen Tag, beginnt die Serie von vorne.</p>
+ <button class="go big-btn" id="gOk" ${can?'':'disabled'}>${can?`Tag ${day+1} abholen (+${fmt(bonus)})`:'Morgen wieder!'}</button><button id="gX" style="width:100%;margin-top:8px">Schließen</button>`);
+ d.querySelector('#gX').onclick=()=>d.remove();
+ d.querySelector('#gOk').onclick=e=>{e.stopPropagation();if(!giftOpen())return;S.daily.claimed=dStr();S.coins+=bonus;if(day===6)S.gems+=50;gainXp(25);d.remove();header();render();chest(`Tagesbelohnung Tag ${day+1}`,DAYS[day][0])}}
+// Gratis-Kiste alle 4 Stunden (max. 2 gespeichert)
+const FREE_MS=4*3600*1000;
+function freeTick(){const f=S.free,now=Date.now();if(f.n>=2){f.t=0;return}if(!f.t)f.t=now+FREE_MS;while(f.n<2&&now>=f.t){f.n++;f.t=f.n<2?f.t+FREE_MS:0}}
+const tLeft=ms=>{const s_=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s_/3600),m=Math.floor(s_%3600/60),x=s_%60;return h?`${h}h ${String(m).padStart(2,'0')}m`:`${m}:${String(x).padStart(2,'0')}`};
+function freeClaim(){freeTick();if(S.free.n<1)return;S.free.n--;if(!S.free.t)S.free.t=Date.now()+FREE_MS;gainXp(10);chest('Gratis-Kiste',Math.random()<.22?'eisen':'holz')}
+// Glücksrad
+const WHEEL=[['coins',1,'Münzen','#ffb23a',24],['gems',5,'5 💎','#3ad6ff',16],['bars',5,'Barren','#c8a06a',16],['pots',2,'2 Tränke','#ff5ab0',14],['coins',3,'Viele Münzen','#ffd23a',12],['chest','eisen','Eisenkiste','#9fb8d0',10],['gems',25,'25 💎','#6af0ff',5],['chest','gold','GOLDKISTE','#ffe14a',3]];
+const spins=()=>S.wheel.free+S.wheel.extra;
+function wheelModal(){dailyRoll();const n=WHEEL.length,seg=360/n;
+ const conic=WHEEL.map((w,i)=>`${w[3]} ${i*seg}deg ${(i+1)*seg}deg`).join(',');
+ const d=modal(`<h2>Glücksrad</h2><p class="mut" style="margin-top:-4px">Jeden Tag 1 Gratis-Dreh. Extra-Drehs gibt es für Bosse und erledigte Aufträge.</p>
+ <div class="wheel"><div class="wptr"></div><div class="wdisk" id="wd" style="background:conic-gradient(${conic})">${WHEEL.map((w,i)=>`<span style="transform:rotate(${i*seg+seg/2}deg)"><b>${w[2]}</b></span>`).join('')}</div><div class="whub">★</div></div>
+ <button class="go big-btn" id="wGo" ${spins()?'':'disabled'}>${spins()?`Drehen! (${spins()} übrig)`:'Morgen wieder!'}</button><button id="wX" style="width:100%;margin-top:8px">Schließen</button>`);
+ d.querySelector('#wX').onclick=()=>{d.remove();render()};
+ const go=d.querySelector('#wGo');go.onclick=e=>{e.stopPropagation();if(!spins()||go.dataset.busy)return;go.dataset.busy=1;go.disabled=true;
+  if(S.wheel.free)S.wheel.free--;else S.wheel.extra--;
+  let r=Math.random()*WHEEL.reduce((a,w)=>a+w[4],0),k=0;for(;k<n;k++){r-=WHEEL[k][4];if(r<0)break}k=Math.min(k,n-1);
+  const wd=d.querySelector('#wd'),base=+(wd.dataset.r||0),target=base+360*6+(360-(k*seg+seg/2))-(base%360);wd.dataset.r=target;
+  wd.style.transition='transform 4.2s cubic-bezier(.12,.75,.18,1)';wd.style.transform=`rotate(${target}deg)`;
+  let tk=0;const iv=setInterval(()=>{tone(700+Math.random()*200,.03,{type:'square',vol:.03});if(++tk>34)clearInterval(iv)},4200/40);
+  setTimeout(()=>{const w=WHEEL[k];let txt='';sfx.reveal(w[0]==='chest'?4:2);confetti(50);gainXp(8);
+   if(w[0]==='coins'){const c=Math.round(sack()*.4*w[1]);S.coins+=c;txt=`+${fmt(c)}<i class="co"></i>`}
+   else if(w[0]==='gems'){S.gems+=w[1];txt=`+${w[1]} ${ic('gem')} Kristalle`}
+   else if(w[0]==='bars'){const o=ORES[Math.max(0,Math.min(ORES.length-1,S.depth-1))];const q=w[1]+S.w*2;S.bar[o.id]+=q;txt=`+${q}× ${barI(o.c)} ${o.n}-Barren`}
+   else if(w[0]==='pots'){S.potions+=w[1];txt=`+${w[1]} ${ic('potion')} Heiltränke`}
+   else{d.remove();chest('Glücksrad',w[1]);return}
+   const p=document.createElement('div');p.className='wwin';p.innerHTML=`Gewonnen: <b>${txt}</b>`;d.querySelector('.box').insertBefore(p,go);go.textContent=spins()?`Nochmal! (${spins()} übrig)`:'Morgen wieder!';go.disabled=!spins();delete go.dataset.busy;header()},4300)}}
+// Tages-Boss
+const dchOpen=()=>S.dch!==dStr()&&!tutOn()&&(S.w>0||S.st>3);
+function dailyFoe(){const st=Math.max(1,Math.min(9,S.st===10?9:S.st)),e=foe(S.w,st);e.n='Tages-Boss: '+e.n;e.hp=Math.round(e.hp*3.2);e.dmg=Math.round(e.dmg*1.35);e.elite=true;e.daily=true;return e}
+// Sammelbuch
+const COLM=[[3,'3 verschiedene Teile geschmiedet',['gems',10]],[8,'8 verschiedene Teile',['gems',25]],[15,'15 verschiedene Teile',['chest','gold']],[25,'25 verschiedene Teile',['gems',80]],[BPS.length,'Alle Teile geschmiedet!',['chest','kristall']]];
+const RARM=[[4,'Legendär erreicht',['gems',15]],[8,'Glorreich erreicht',['gems',30]],[12,'Astral erreicht',['chest','gold']],[15,'Göttlich erreicht',['gems',100]],[20,'Ewig erreicht',['chest','kristall']],[25,'Verpixelt erreicht',['gems',300]]];
+const colN=()=>Object.keys(S.col).length;
+const colClaimable=()=>COLM.filter(([n],i)=>colN()>=n&&!S.colGot['c'+i]).length+RARM.filter(([r],i)=>(S.cnt.bestR0??-1)>=r&&!S.colGot['r'+i]).length;
+function colModal(){const best=S.cnt.bestR0??-1;
+ const row=(k,ok,txt,rw,prog)=>`<div class="cm ${ok?'ok':''} ${S.colGot[k]?'got':''}"><span>${txt}${prog?`<small class="mut"> ${prog}</small>`:''}</span><button class="go" data-colget="${k}" ${ok&&!S.colGot[k]?'':'disabled'}>${S.colGot[k]?'✓':rwName(rw)}</button></div>`;
+ const d=modal(`<h2>Sammelbuch</h2><div class="xpb"><i style="width:${colN()/BPS.length*100}%"></i><span>${colN()} / ${BPS.length} Teile entdeckt</span></div>
+ <div class="colgrid">${BPS.map(b=>{const r=S.col[b.id];return `<div class="cg ${r===undefined?'no':'r'+r}" title="${b.n}">${r===undefined?'<span class="q">?</span>':itemSVG({bp:b.id,mat:'silber',rar:r})}<small>${r===undefined?'???':b.n}</small></div>`}).join('')}</div>
+ <h3 style="margin:12px 0 6px">Meilensteine</h3><div class="cms">${COLM.map(([n,t,rw],i)=>row('c'+i,colN()>=n,t,rw,`${Math.min(colN(),n)}/${n}`)).join('')}${RARM.map(([r,t,rw],i)=>row('r'+i,best>=r,t,rw,'')).join('')}</div>
+ <button class="big-btn" id="colX" style="margin-top:10px">Schließen</button>`);
+ d.querySelector('#colX').onclick=()=>{d.remove();render()};
+ d.querySelectorAll('[data-colget]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.colget,i=+k.slice(1),m=(k[0]==='c'?COLM:RARM)[i];if(S.colGot[k])return;S.colGot[k]=1;sfx.quest();confetti(40);d.remove();if(!giveRw(m[2],'Sammelbuch-Kiste')){toast(`📖 ${rwName(m[2])}`);colModal()}})}
+function todayCard(){dailyRoll();freeTick();const fc=S.free.n,g=giftOpen(),w=spins(),dc=dchOpen(),cc=colClaimable();
+ const tile=(id,ic_,t,sub,on)=>`<button class="tday ${on?'on':''}" id="${id}"><span class="ti">${ic_}</span><b>${t}</b><small>${sub}</small></button>`;
+ return `<div class="card today"><div class="sec"><h3>☀️ Heute</h3><span class="mut">🔥 ${S.daily.streak} Tage Serie</span></div><div class="tgrid">
+ ${tile('tGift',ICO.gift,'Tagesbonus',g?'Abholen!':'Morgen',g)}
+ ${tile('tFree',ICO.chest,'Gratis-Kiste',fc?`${fc}× bereit`:`<span data-l="freeT">${tLeft(S.free.t-Date.now())}</span>`,fc>0)}
+ ${tile('tWheel','🎡','Glücksrad',w?`${w}× drehen`:'Morgen',w>0)}
+ ${tile('tBoss',ICO.swords,'Tages-Boss',dc?'Kämpfen!':(S.dch===dStr()?'Geschafft ✓':'ab Kampf 4'),dc)}
+ ${tile('tCol','📖','Sammelbuch',cc?`${cc} Belohnung${cc>1?'en':''}!`:`${colN()}/${BPS.length}`,cc>0)}</div></div>`}
+function giftModalLegacy(){giftModal()}
 /* ================= Kisten ================= */
 const CT={
  holz:{n:'Holzkiste',b:'#a0602a',d:'#4e2a0c',l:'#d08a4a',band:'#7d8894',bl:'#c9d3dd',glow:'#ffb04a',cards:[2,3]},
@@ -1250,7 +1315,7 @@ function questModal(){const d=modal(`<h2>Aufträge</h2><div class="tabs" style="
   if(t.dataset.qt){qTab=t.dataset.qt;draw();return}
   if(t.dataset.ach){const a=ACH.find(x=>x.k===t.dataset.ach);if(!a||S.ach[a.k]||!a.c())return;S.ach[a.k]=1;const r=a.r;sfx.quest();confetti(40);S.gems+=10;toast(`${ic('gem')} +10 Kristalle`);
    if(r[0]==='coins')S.coins+=r[1];else if(r[0]==='pot')S.potions+=r[1];else{d.remove();chest('Erfolg: '+a.n,r[1]);return}live();draw();return}
-  if(t.dataset.claim){const i=+t.dataset.claim,q=S.quests[i];S.quests[i]=newQuest();S.gems+=3;toast(`${ic('gem')} +3 Kristalle`);
+  if(t.dataset.claim){const i=+t.dataset.claim,q=S.quests[i];S.quests[i]=newQuest();S.gems+=3;S.cnt.qdone=(S.cnt.qdone||0)+1;if(S.cnt.qdone%3===0){S.wheel.extra++;setTimeout(()=>toast('🎡 +1 Glücksrad-Dreh für 3 Aufträge!'),400)}toast(`${ic('gem')} +3 Kristalle`);
    if(q.rw==='coins'){S.coins+=q.amt;sfx.coin()}else if(q.rw==='ore'){const o=bestOre();S.ore[o.id]+=q.amt;sfx.buy()}
    live();if(q.rw==='chest'){d.remove();chest('Auftrags-Kiste');return}draw()}})}
 
@@ -1272,7 +1337,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><div class="sl" st
  <div><span>Musik-Lautstärke</span><input type="range" id="vM" min="0" max="100" value="${Math.round(SND.mvol*100)}" aria-label="Musik-Lautstärke"></div>
  <div><span>📳 Vibration</span><button id="tVib">${S.vib?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
- <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v1.8</p>`);
+ <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v1.9</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -1408,7 +1473,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.id==='tower'||t.id==='twNext'){$$('.modal').forEach(m=>m.remove());return startFight(false,false,true)}
  if(t.id==='twLater'){$$('.modal').forEach(m=>m.remove());return render()}
  if(t.id==='flee'){if(F&&F.tower){S.tw.best=Math.max(S.tw.best,S.tw.floor-1);S.tw.floor=1;S.tw.hp=null}F=null;musicStop();document.body.classList.remove('infight');return render()}
- if(t.id==='gift')return giftModal();
+ if(t.id==='gift'||t.id==='tGift')return giftModal();
+ if(t.id==='tFree'){if(S.free.n<1)return toast('Die nächste Gratis-Kiste lädt noch.');freeClaim();return render()}
+ if(t.id==='tWheel')return wheelModal();
+ if(t.id==='tCol')return colModal();
+ if(t.id==='tBoss'){if(!dchOpen())return toast(S.dch===dStr()?'Heute schon geschafft! Morgen kommt ein neuer Tages-Boss.':'Schaff erst ein paar Kämpfe.');return startFight(false,false,false,true)}
  if(false){note('Tagesgeschenk 🎁','<p>+25<i class="co"></i> und eine Kiste!</p><p class="mut">Im echten Spiel gibt es jeden Tag ein Geschenk, das mit jedem Tag in Folge besser wird.</p>','Kiste öffnen',()=>chest('Tages-Kiste'))}
 });
 document.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-a]');if(!t)return;e.preventDefault();act(t.dataset.a)});
