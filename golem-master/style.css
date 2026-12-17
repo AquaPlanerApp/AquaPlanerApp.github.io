@@ -399,3 +399,44 @@ button.sm{min-height:32px;padding:4px 10px;font-size:12px}
 .eloff .eli{grid-row:1/4;align-self:center;font-size:30px;filter:drop-shadow(0 0 8px var(--ec))}.eloff b{font-family:var(--disp);font-weight:400;font-size:17px}.eloff span:not(.eli){font-size:12px}.eloff small{font-size:11px;color:#9be37a}.eloff em{grid-column:3;grid-row:1/4;align-self:center;font-style:normal;font-family:var(--disp);color:#ffd23a}
 .elall{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;justify-content:center}.elall span{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid color-mix(in srgb,var(--ec) 60%,transparent);color:#ddd;opacity:.7}.elall span.on{opacity:1;background:color-mix(in srgb,var(--ec) 30%,transparent)}
 .box.elfx{animation:elfx 1.2s ease-out}@keyframes elfx{30%{box-shadow:0 0 70px var(--ec),inset 0 0 50px var(--ec);filter:brightness(1.35)}}
+/* ===== 3D ===== */
+.g3d{position:relative;width:100%;height:100%;min-height:250px}
+.g3d .g3dc{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:pan-y;cursor:grab}
+.g3d.on>svg{visibility:hidden}
+.g3d>svg{width:100%;height:100%}
+.g3hint{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:10px;color:#ffffff66;pointer-events:none;display:none}.g3d.on .g3hint{display:block}
+.gmid .gstage{min-height:290px}.gmid .gstage>.g3d{position:absolute;inset:0}
+.sgolem .g3d{width:min(86vw,380px);height:min(60vh,420px);margin:0 auto}.sgolem .g3dc{pointer-events:none}
+.ray{animation:ray 6s ease-in-out infinite alternate;mix-blend-mode:screen}@keyframes ray{from{opacity:.35}to{opacity:1}}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flk .18s ease-in-out infinite alternate}
+.tglow{animation:tgl .3s ease-in-out infinite alternate}@keyframes tgl{from{opacity:.75}to{opacity:1}}
+.fog{animation:fog 9s ease-in-out infinite alternate}@keyframes fog{to{transform:translateX(26px)}}
+/* ===== Spiel-Optik v4 ===== */
+body{background:#0b0806 radial-gradient(120% 60% at 50% 0%,#2a1a10,transparent 60%) fixed}
+.card{background:
+  radial-gradient(circle at 8px 8px,#c8a06a 0 2.2px,#5a4430 2.6px,transparent 3.2px),
+  radial-gradient(circle at calc(100% - 8px) 8px,#c8a06a 0 2.2px,#5a4430 2.6px,transparent 3.2px),
+  radial-gradient(circle at 8px calc(100% - 8px),#c8a06a 0 2.2px,#5a4430 2.6px,transparent 3.2px),
+  radial-gradient(circle at calc(100% - 8px) calc(100% - 8px),#c8a06a 0 2.2px,#5a4430 2.6px,transparent 3.2px),
+  repeating-linear-gradient(115deg,#ffffff03 0 2px,transparent 2px 7px),
+  linear-gradient(#3a2f26,#261e18 60%,#211a15);
+ border:2px solid #5a4636;box-shadow:0 6px 0 #120d0a,0 10px 24px #0008,inset 0 1px 0 #ffffff1c,inset 0 -2px 0 #0004,inset 0 0 0 1px #00000040}
+.card::after{content:'';position:absolute;left:14px;right:14px;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#ffc27a55,transparent);pointer-events:none}
+.card h3{text-shadow:0 2px 0 #000}
+header{background:linear-gradient(#1c1510,#0c0907);border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#3a2e25,#c8873a,#ffd27a,#c8873a,#3a2e25) 1}
+nav{border-top:3px solid transparent;border-image:linear-gradient(90deg,#3a2e25,#c8873a,#ffd27a,#c8873a,#3a2e25) 1;background:linear-gradient(#22190f,#0c0907)}
+nav button{transition:transform .15s}nav button.on{transform:translateY(-6px);box-shadow:0 5px 0 #8a3406,0 0 22px #ff7a1a88,inset 0 2px 0 #ffd49a}
+nav button.on svg{animation:nb .5s cubic-bezier(.2,1.8,.4,1)}@keyframes nb{from{transform:scale(.6) rotate(-10deg)}}
+nav button svg{filter:drop-shadow(0 2px 0 #0008)}
+button:not(.act):not(.eqs):not(.pcard):active:not(:disabled){transform:translateY(3px) scale(.97)}
+button.go{text-shadow:0 1px 0 #ffd49a88;position:relative;overflow:hidden}
+button.go::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:skewX(-20deg);animation:shine 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,70%{left:-60%}100%{left:130%}}
+button.go:disabled::after{display:none}
+main.enter>*{animation:vin2 .35s cubic-bezier(.2,1.2,.4,1) both}main.enter>*:nth-child(2){animation-delay:.04s}main.enter>*:nth-child(3){animation-delay:.08s}main.enter>*:nth-child(4){animation-delay:.12s}main.enter>*:nth-child(5){animation-delay:.16s}
+@keyframes vin2{from{opacity:0;transform:translateY(18px) scale(.97)}}
+.modal>.box{box-shadow:0 0 0 2px #000,0 0 0 4px #c8873a,0 20px 60px #000c,0 0 40px #ff8a2a33,inset 0 1px 0 #ffffff22!important}
+.modal{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#coins{box-shadow:inset 0 2px 4px #0008,0 0 0 2px #5a4430,0 0 12px #ffc24a33}
+.logo{filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 30px #ff7a1a88)}
+.swrap{border:3px solid #5a4636;box-shadow:0 0 0 2px #000,0 8px 30px #000c,inset 0 0 30px #000a;border-radius:18px;overflow:hidden}

@@ -191,18 +191,18 @@ function golemG(skinId,eq,p='pl',arm=0,block=false,lv=0){
  const W=it('waffe'),Sh=it('schild'),Hm=it('helm'),A=it('ruestung'),Bn=it('beine'),Am=it('amulett'),bo=Bn?ORE(Bn.mat):null,ao=Am?ORE(Am.mat):null;
  const legA=x=>bo?`<rect x="${x+1}" y="116" width="22" height="34" rx="6" fill="${bo.c}" stroke="${bo.d}" stroke-width="2.5"/><ellipse cx="${x+12}" cy="132" rx="7" ry="5" fill="${bo.l}" stroke="${bo.d}" stroke-width="1.5"/><rect x="${x-1}" y="148" width="26" height="6" rx="2" fill="${bo.d}"/>`:'';
  const crack=k.crack||k.d;
- return `${lv>=5?`<ellipse cx="70" cy="96" rx="74" ry="86" fill="${k.core}" opacity=".16" class="core"/>`:''}<ellipse cx="70" cy="164" rx="50" ry="7" fill="#0006"/>
- <g id="${p}LL"><rect x="40" y="114" width="24" height="46" rx="7" fill="${k.b}" stroke="${k.d}" stroke-width="3"/><rect x="38" y="150" width="28" height="12" rx="4" fill="${k.d}"/>${legA(40)}</g>
- <g id="${p}LR"><rect x="76" y="114" width="24" height="46" rx="7" fill="${k.b}" stroke="${k.d}" stroke-width="3"/><rect x="74" y="150" width="28" height="12" rx="4" fill="${k.d}"/>${legA(76)}</g>
- <rect x="15" y="62" width="24" height="56" rx="10" fill="${k.b}" stroke="${k.d}" stroke-width="3"/><circle cx="27" cy="120" r="11" fill="${k.d}"/>
- <rect x="30" y="56" width="80" height="66" rx="20" fill="${k.b}" stroke="${k.d}" stroke-width="3"/>
+ return `<defs><linearGradient id="${p}gb" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="${k.l}"/><stop offset=".45" stop-color="${k.b}"/><stop offset="1" stop-color="${k.d}"/></linearGradient><radialGradient id="${p}cg"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="${k.core}"/><stop offset="1" stop-color="${k.core}" stop-opacity="0"/></radialGradient></defs>${lv>=5?`<ellipse cx="70" cy="96" rx="74" ry="86" fill="${k.core}" opacity=".16" class="core"/>`:''}<ellipse cx="70" cy="164" rx="50" ry="7" fill="#0006"/>
+ <g id="${p}LL"><rect x="40" y="114" width="24" height="46" rx="7" fill="url(#${p}gb)" stroke="${k.d}" stroke-width="3"/><rect x="38" y="150" width="28" height="12" rx="4" fill="${k.d}"/>${legA(40)}</g>
+ <g id="${p}LR"><rect x="76" y="114" width="24" height="46" rx="7" fill="url(#${p}gb)" stroke="${k.d}" stroke-width="3"/><rect x="74" y="150" width="28" height="12" rx="4" fill="${k.d}"/>${legA(76)}</g>
+ <rect x="15" y="62" width="24" height="56" rx="10" fill="url(#${p}gb)" stroke="${k.d}" stroke-width="3"/><circle cx="27" cy="120" r="11" fill="${k.d}"/>
+ <rect x="30" y="56" width="80" height="66" rx="20" fill="url(#${p}gb)" stroke="${k.d}" stroke-width="3"/>
  <path d="M38 64 Q70 54 102 64" stroke="${k.l}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
  <path d="M44 72 L52 84 L48 96M96 76 L88 88 L94 104M60 108 L70 100 L80 110" stroke="${crack}" stroke-width="2.5" fill="none" opacity="${k.crack?.95:.6}"/>
  ${k.moss?`<path d="M32 70 Q40 58 56 60 Q48 66 40 74Z M92 112 Q104 104 108 92 Q108 108 96 118Z M46 152 Q52 144 60 150Z" fill="${k.moss}"/>`:''}
  ${A?`<g transform="translate(34 50) scale(1.2)">${drawItem(A)}</g>`:''}
- ${lv>=10?`<path d="M40 70 l6 6 l-4 8 M100 70 l-6 6 l4 8 M56 112 h28" stroke="${k.core}" stroke-width="3" fill="none" class="core" stroke-linecap="round"/>`:''}<circle cx="70" cy="86" r="13" fill="${k.d}"/><circle cx="70" cy="86" r="9" fill="${k.core}" class="core"/><circle cx="70" cy="86" r="15" fill="${k.core}" opacity=".18" class="core"/>
+ ${lv>=10?`<path d="M40 70 l6 6 l-4 8 M100 70 l-6 6 l4 8 M56 112 h28" stroke="${k.core}" stroke-width="3" fill="none" class="core" stroke-linecap="round"/>`:''}<circle cx="70" cy="86" r="13" fill="${k.d}"/><circle cx="70" cy="86" r="9" fill="${k.core}" class="core"/><circle cx="70" cy="86" r="24" fill="url(#${p}cg)" opacity=".55" class="core"/>
  ${Am?`<path d="M52 56 Q70 74 88 56" stroke="${ao.l}" stroke-width="2.5" fill="none"/><circle cx="70" cy="68" r="7" fill="${ao.c}" stroke="${ao.d}" stroke-width="2"/><circle cx="70" cy="68" r="3.5" fill="${RAR[Am.rar].c}" class="core"/>`:''}
- <rect x="46" y="16" width="48" height="42" rx="11" fill="${k.b}" stroke="${k.d}" stroke-width="3"/>
+ <rect x="46" y="16" width="48" height="42" rx="11" fill="url(#${p}gb)" stroke="${k.d}" stroke-width="3"/>
  <path d="M50 22 Q70 16 90 22" stroke="${k.l}" stroke-width="4" fill="none" opacity=".8"/>
  ${Hm?`<g transform="translate(41 1) scale(.97)">${drawItem(Hm)}</g>`:''}
  <rect x="53" y="32" width="13" height="9" rx="3" fill="${k.core}" opacity=".3"/><rect x="74" y="32" width="13" height="9" rx="3" fill="${k.core}" opacity=".3"/>
@@ -212,7 +212,7 @@ function golemG(skinId,eq,p='pl',arm=0,block=false,lv=0){
  <g id="${p}Sh" transform="${block?'translate(56 52) scale(.85)':'translate(1 74) scale(.78)'}">${Sh?drawItem(Sh):''}</g>
  <ellipse id="${p}Bar" cx="128" cy="96" rx="14" ry="54" fill="#6fd0ff" opacity="${block?.45:0}"/>
  <g id="${p}Arm" transform="rotate(${arm} 113 66)">
-  <rect x="101" y="62" width="24" height="56" rx="10" fill="${k.b}" stroke="${k.d}" stroke-width="3"/>
+  <rect x="101" y="62" width="24" height="56" rx="10" fill="url(#${p}gb)" stroke="${k.d}" stroke-width="3"/>
   ${W&&W.el?`<g transform="translate(113 120) rotate(24) scale(1.05) translate(-20 -86)"><ellipse cx="20" cy="34" rx="20" ry="56" fill="${EL[W.el.k].c}" opacity=".45" class="elg"/></g>`:''}${W?`<g transform="translate(113 120) rotate(24) scale(1.05) translate(-20 -86)">${drawItem(W)}</g>`:''}
   <circle cx="113" cy="120" r="10" fill="${k.d}"/><path d="M106 116 h14" stroke="${k.b}" stroke-width="2"/>
  </g>`}
@@ -244,7 +244,7 @@ MON.shadow=(c,d,l)=>`${SH}<path d="M24 120 L-10 36 L4 32 L36 112Z" fill="#d8ccff
  <path d="M44 66 Q46 20 70 12 Q94 20 96 66 Q70 82 44 66Z" fill="#0a0712"/><path d="M50 30 L30 2 L60 22Z M90 30 L110 2 L80 22Z" fill="#2a2040" stroke="#7a5cff" stroke-width="1.5"/>
  <ellipse cx="60" cy="48" rx="6" ry="4" fill="#c8a8ff"/><ellipse cx="80" cy="48" rx="6" ry="4" fill="#c8a8ff"/><ellipse cx="70" cy="48" rx="22" ry="10" fill="#b48cff" opacity=".18"/>
  <path d="M34 110 q-14 10 -6 24M106 110 q14 10 6 24" stroke="#0a0712" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M50 160 l6 -30 M90 160 l-6 -30 M70 160 V120" stroke="#7a5cff" stroke-width="2" opacity=".6"/>`;
-function monG(type,c){return MON[type](c,shade(c,-.42),shade(c,.45))}
+let MGN=0;function monG(type,c){const id='mg'+(MGN++);return `<defs><linearGradient id="${id}" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="${shade(c,.32)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.35)}"/></linearGradient></defs>`+MON[type](`url(#${id})`,shade(c,-.42),shade(c,.45))}
 function monSVG(f){return `<svg viewBox="0 -10 140 180" overflow="visible" aria-hidden="true">${monG(f.type,f.c)}</svg>`}
 
 /* ================= Werte ================= */
@@ -355,14 +355,16 @@ function go(t){if(t==='forge'&&tutOn()&&!S.items.length&&S.bar.kupfer+qBars('kup
 function mineScene(){const n=Math.min(S.miners,8);
  const veins=ORES.slice(0,S.depth).map((o,i)=>[[(40+i*97)%380,48+(i%3)*4],[(80+i*83)%380,74],[(20+i*71)%380,92-(i%2)*6]].map(([x,y])=>`<path d="M${x} ${y} l8 -6 l9 4 l-3 9 l-10 2Z" fill="${o.c}" stroke="${o.d}"/>`).join('')).join('');
  const miners=Array.from({length:n},(_,i)=>{const x=minerX(i);return `<g transform="translate(${x} 130)"><ellipse cx="18" cy="38" rx="14" ry="3" fill="#0006"/><rect x="10" y="22" width="6" height="16" rx="2" fill="#3b3b52"/><rect x="19" y="22" width="6" height="16" rx="2" fill="#3b3b52"/><rect x="8" y="6" width="20" height="20" rx="6" fill="#4b6fa8"/><circle cx="18" cy="2" r="9" fill="#f0c9a0"/><path d="M8 0 Q18 -12 28 0Z" fill="#ffcc33"/><circle cx="18" cy="-5" r="2.5" fill="#fff8b0"/><circle cx="21" cy="3" r="1.4" fill="#222"/><g class="pk" style="animation-delay:${-i*.27}s"><path d="M24 12 L36 -4" stroke="#7a5230" stroke-width="3.5" stroke-linecap="round"/><path d="M28 -10 Q37 -9 43 0" stroke="${['#8a5a2a','#9a9a9a','#cfd8e6','#f2c230','#6fe3ff'][S.pick]}" stroke-width="4" fill="none" stroke-linecap="round"/></g></g>`}).join('');
- return `<svg viewBox="0 0 400 200"><defs><linearGradient id="cvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a201b"/><stop offset="1" stop-color="#4a372a"/></linearGradient></defs>
+ return `<svg viewBox="0 0 400 200"><defs><linearGradient id="cvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1410"/><stop offset="1" stop-color="#4a372a"/></linearGradient><linearGradient id="mfl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3727"/><stop offset="1" stop-color="#1e1611"/></linearGradient><linearGradient id="mry" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd8a0" stop-opacity=".22"/><stop offset="1" stop-color="#ffd8a0" stop-opacity="0"/></linearGradient><radialGradient id="mlg"><stop offset="0" stop-color="#ffc26a" stop-opacity=".6"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient><radialGradient id="mvg" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient></defs>
  <rect width="400" height="200" fill="url(#cvg)"/><path d="M0 0 H400 V30 L380 46 L360 28 L330 50 L300 26 L260 44 L230 22 L190 40 L150 24 L120 48 L80 26 L40 42 L0 24Z" fill="#1a1310"/>
- <path d="M0 110 Q100 96 200 108 T400 104 V200 H0Z" fill="#33261d"/>${veins}
+ <path d="M0 96 L30 60 L60 80 L100 40 L140 70 L180 50 L220 76 L260 44 L300 70 L340 50 L400 74 V110 H0Z" fill="#1f1712" opacity=".8"/>${[70,200,320].map((x,i)=>`<path class="ray" style="animation-delay:-${i*2}s" d="M${x} 0 L${x+22} 0 L${x+60} 170 L${x+6} 170Z" fill="url(#mry)"/>`).join('')}
+ <path d="M0 110 Q100 96 200 108 T400 104 V200 H0Z" fill="url(#mfl)"/>${veins}
+ ${[[16,70],[384,70]].map(([x,y])=>`<g transform="translate(${x} ${y})"><circle r="34" fill="url(#mlg)" class="tglow"/><path d="M0 -14 V-30" stroke="#3a2a1a" stroke-width="2"/><rect x="-7" y="-14" width="14" height="18" rx="3" fill="#3a2a1a"/><rect x="-5" y="-11" width="10" height="12" rx="2" fill="#ffd27a" class="flame"/></g>`).join('')}
  <path d="M0 178 H400" stroke="#6b5440" stroke-width="4"/><path d="M0 186 H400" stroke="#6b5440" stroke-width="3"/>${Array.from({length:20},(_,i)=>`<rect x="${i*20+4}" y="174" width="8" height="16" fill="#4a3826"/>`).join('')}
  <g transform="translate(360 150)"><g class="cart"><rect x="-26" y="0" width="52" height="26" rx="4" fill="#5a4636" stroke="#2a1f17" stroke-width="2"/>${ORES.slice(Math.max(0,S.depth-5),S.depth).map((o,i)=>`<rect x="${-20+i*9}" y="-6" width="10" height="10" fill="${o.c}" transform="rotate(45 ${-15+i*9} -1)"/>`).join('')}<circle cx="-14" cy="28" r="6" fill="#222"/><circle cx="14" cy="28" r="6" fill="#222"/></g></g>
  ${miners}${S.miners>8?`<text x="352" y="134" text-anchor="end" fill="#fff" font-size="16" font-weight="800">+${S.miners-8}</text>`:''}
  ${S.miners?'':`<text x="180" y="150" text-anchor="middle" fill="#ffffffaa" font-size="15">Noch keine Miner. Kauf deinen ersten!</text>`}
- <g id="pops"></g></svg>`}
+ <g id="pops"></g><rect width="400" height="200" fill="url(#mvg)" pointer-events="none"/></svg>`}
 function vMine(){const pk=PICKS[S.pick],np=PICKS[S.pick+1];
  return `<div class="mine">${mineScene()}</div>
  <div class="row" style="justify-content:space-between;margin-bottom:12px"><span><b>${S.miners}</b> Miner · Spitzhacke <b>${pk[0]}</b></span><span class="mut">${(minerRate()*60).toFixed(0)} Erz/Min, ganz von allein</span></div>
@@ -462,7 +464,7 @@ function vGolem(){const s=stats(),k=SK(S.skin);
  const inv=S.items.filter(i=>invF==='all'||i.slot===invF).sort((a,b)=>b.rar-a.rar||power(b)-power(a));
  const eqIds=Object.values(S.eq);
  return `<div class="card gcard"><div class="eqgrid"><div class="eqcol">${['helm','ruestung','beine'].map(slotBtn).join('')}</div>
- <div class="gmid"><div class="gstage">${golemSVG()}${S.pet?`<div class="gpet">${petSVG(S.pet)}</div>`:''}</div></div>
+ <div class="gmid"><div class="gstage"><div id="g3d" class="g3d" ${G3fail?'':'data-keep'}>${golemSVG()}<span class="g3hint">Ziehen zum Drehen · Tippen</span></div>${S.pet?`<div class="gpet">${petSVG(S.pet)}</div>`:''}</div></div>
  <div class="eqcol">${['waffe','schild','amulett'].map(slotBtn).join('')}</div></div>
  <div class="gname"><h2>${GN()}</h2><button id="rename" aria-label="Namen ändern">✏️</button><span class="mut">Golem-Lv ${S.lvl} · ${k.n}</span></div>
  <div class="stats st5"><div><span>${ic('heart')}</span><b>${fmt(s.hp)}</b><small>Leben</small></div><div><span>${ic('sword')}</span><b>${fmt(s.dmg)}</b><small>Schaden</small></div><div><span>${ic('bolt')}</span><b>${(1000/s.cd).toFixed(1)}</b><small>Tempo/s</small></div><div><span>${ic('target')}</span><b>${Math.round(s.crit*100)}%</b><small>Krit</small></div><div><span>${ic('shield')}</span><b>${Math.round(s.block*100)}%</b><small>Blocken</small></div></div>
@@ -559,7 +561,23 @@ function bgScene(w){const W=WORLDS[w];const deco=[
  `<path d="M0 126 Q70 96 150 122 L150 176 L0 176Z M270 118 Q350 92 420 120 L420 176 L270 176Z" fill="#000" opacity=".5"/><circle cx="330" cy="60" r="24" fill="#d8ccff" opacity=".25"/><circle cx="330" cy="60" r="16" fill="#efe8ff" opacity=".35"/><path d="M20 176 l6 -60 l6 60Z M370 176 l5 -50 l5 50Z" fill="#2a2040"/>`][w%6];
  return `<defs><linearGradient id="sk${w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${W.bg[0]}"/><stop offset="1" stop-color="${W.bg[1]}"/></linearGradient><radialGradient id="lt${w}" cx=".5" cy=".9" r=".7"><stop offset="0" stop-color="${W.acc}" stop-opacity=".35"/><stop offset="1" stop-color="${W.acc}" stop-opacity="0"/></radialGradient></defs>
  <rect x="-20" y="-20" width="440" height="280" fill="url(#sk${w})"/><rect x="-20" y="-20" width="440" height="280" fill="url(#lt${w})"/><path d="M-20 0 H420 V22 L370 40 L345 18 L300 44 L270 16 L230 36 L200 14 L160 40 L120 18 L80 38 L40 16 L-20 30Z" fill="${W.fl}"/>
- ${deco}<rect x="-20" y="176" width="440" height="80" fill="${W.fl}"/>${ambient(w)}<path d="M-20 176 H420" stroke="${W.acc}" stroke-width="3" opacity=".6"/>`}
+ ${arenaBack(w)}${deco}${arenaFloor(w)}${ambient(w)}${arenaFront(w)}`}
+function arenaBack(w){const W=WORLDS[w],a=W.acc;
+ const far=`<path d="M-20 150 L20 96 L48 120 L90 70 L130 112 L170 84 L210 120 L250 78 L292 116 L330 66 L372 104 L420 80 V176 H-20Z" fill="${shade(W.bg[0],-.35)}" opacity=".85"/>`;
+ const mid=[[22,50,26],[378,40,30]].map(([x,y,wd])=>`<g opacity=".9"><path d="M${x-wd/2} 176 L${x-wd/2+4} ${y} L${x+wd/2-4} ${y} L${x+wd/2} 176Z" fill="url(#pl${w})"/><rect x="${x-wd/2-5}" y="${y-8}" width="${wd+10}" height="10" rx="2" fill="${shade(W.fl,.15)}"/><rect x="${x-wd/2-4}" y="166" width="${wd+8}" height="10" rx="2" fill="${shade(W.fl,.1)}"/></g>`).join('');
+ const rays=[90,170,250,320].map((x,i)=>`<path class="ray" style="animation-delay:-${i*1.3}s" d="M${x} -20 L${x+26} -20 L${x+70} 180 L${x+10} 180Z" fill="url(#ry${w})"/>`).join('');
+ const torch=x=>`<g transform="translate(${x} 92)"><circle r="40" fill="url(#tg${w})" class="tglow"/><rect x="-3" y="0" width="6" height="22" rx="2" fill="#3a2616"/><path d="M-6 0 h12 l-2 4 h-8Z" fill="#5a3a1e"/><g class="flame"><path d="M0 -22 Q8 -8 5 -1 Q0 3 -5 -1 Q-8 -8 0 -22Z" fill="#ff8a1a"/><path d="M0 -14 Q4 -6 2.5 -1 Q0 1 -2.5 -1 Q-4 -6 0 -14Z" fill="#ffe08a"/></g></g>`;
+ return `<defs><linearGradient id="pl${w}" x1="0" x2="1"><stop offset="0" stop-color="${shade(W.fl,.25)}"/><stop offset=".45" stop-color="${shade(W.fl,.05)}"/><stop offset="1" stop-color="${shade(W.fl,-.45)}"/></linearGradient>
+ <linearGradient id="ry${w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(a,.5)}" stop-opacity=".28"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></linearGradient>
+ <radialGradient id="tg${w}"><stop offset="0" stop-color="#ffb35a" stop-opacity=".55"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="fl${w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(W.fl,.18)}"/><stop offset="1" stop-color="${shade(W.fl,-.55)}"/></linearGradient>
+ <radialGradient id="vg${w}" cx=".5" cy=".55" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient></defs>
+ ${far}${rays}${mid}${torch(22)}${torch(378)}`}
+function arenaFloor(w){const W=WORLDS[w];let g='';for(let i=-6;i<=6;i++)g+=`<path d="M${200+i*20} 176 L${200+i*70} 256" stroke="${shade(W.fl,.3)}" stroke-width="1.2" opacity=".35"/>`;
+ for(const y of [186,200,220,246])g+=`<path d="M-20 ${y} H420" stroke="${shade(W.fl,.3)}" stroke-width="1" opacity="${(.15+(y-176)/300).toFixed(2)}"/>`;
+ const st=[[60,204,9],[330,212,12],[140,236,7],[270,240,10],[18,232,14]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.45}" fill="${shade(W.fl,-.4)}"/><ellipse cx="${x-r*.2}" cy="${y-r*.15}" rx="${r*.6}" ry="${r*.22}" fill="${shade(W.fl,.3)}" opacity=".5"/>`).join('');
+ return `<rect x="-20" y="176" width="440" height="80" fill="url(#fl${w})"/>${g}${st}<path d="M-20 176 H420" stroke="${W.acc}" stroke-width="3" opacity=".55"/><ellipse cx="200" cy="200" rx="230" ry="26" fill="${W.acc}" opacity=".08"/>`}
+function arenaFront(w){const W=WORLDS[w];return `<g class="fog" opacity=".5"><ellipse cx="60" cy="210" rx="120" ry="14" fill="${shade(W.bg[1],.25)}" opacity=".35"/><ellipse cx="320" cy="214" rx="140" ry="16" fill="${shade(W.bg[1],.25)}" opacity=".3"/></g><path d="M-20 256 L-20 200 Q10 190 26 210 Q40 196 52 214 L60 256Z M420 256 L420 196 Q392 188 378 206 Q364 194 352 214 L346 256Z" fill="${shade(W.fl,-.6)}"/><rect x="-20" y="-20" width="440" height="280" fill="url(#vg${w})" pointer-events="none"/>`}
 /* ================= Shop (TESTMODUS – kein echtes Geld) ================= */
 const today=()=>new Date().toDateString();
 const adsLeft=()=>{if(S.ads.d!==today())S.ads={d:today(),n:0};return 3-S.ads.n};
@@ -1247,7 +1265,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><div class="sl" st
  <div><span>Musik-Lautstärke</span><input type="range" id="vM" min="0" max="100" value="${Math.round(SND.mvol*100)}" aria-label="Musik-Lautstärke"></div>
  <div><span>📳 Vibration</span><button id="tVib">${S.vib?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
- <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v1.3</p>`);
+ <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v1.4</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -1306,6 +1324,7 @@ function veinTick(){if(S.tab!=='mine'||F||tutOn()||$('.modal'))return;const m=$(
 
 /* ================= Render ================= */
 function morph(a,b){
+ if(a.nodeType===1&&b.nodeType===1&&a.hasAttribute('data-keep')&&b.hasAttribute('data-keep')&&a.id===b.id)return;
  if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.replaceWith(b);return}
  if(a.nodeType!==1){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
  for(const at of [...a.attributes])if(!b.hasAttribute(at.name))a.removeAttribute(at.name);
@@ -1315,10 +1334,20 @@ function morph(a,b){
 function morphKids(a,b){const ak=[...a.childNodes],bk=[...b.childNodes];
  for(let i=0;i<bk.length;i++){if(i<ak.length)morph(ak[i],bk[i]);else a.appendChild(bk[i])}
  for(let i=bk.length;i<ak.length;i++)ak[i].remove()}
+/* ================= 3D-Golem ================= */
+let G3=null,G3fail=false,G3p=null;
+function loadG3(){if(G3p)return G3p;G3p=import('./golem3d.js').then(m=>{if(!m.supported())throw new Error('webgl');G3=m}).catch(e=>{G3fail=true;console.warn('3D aus',e&&e.message)});return G3p}
+function g3cfg(skin=S.skin,eq=S.eq,lv=S.lvl){const k=SK(skin),E={};
+ for(const [sl] of SLOTS){const it=eq[sl]?(typeof eq[sl]==='object'?eq[sl]:item(eq[sl])):null;if(!it)continue;const o=ORE(it.mat);E[sl]={bp:it.bp,c:o.c,d:o.d,l:o.l,gem:RAR[it.rar].c,el:it.el?{k:it.el.k,c:EL[it.el.k].c}:null}}
+ return{skinId:skin,skin:{b:k.b,d:k.d,l:k.l,core:k.core,crack:k.crack||null,moss:k.moss||null},lv,eq:E}}
+function g3el(id,cfg,opts){const el=document.getElementById(id);if(!el||G3fail)return;
+ if(!G3){loadG3().then(()=>{if(G3)g3el(id,cfg,opts);else{const e=document.getElementById(id);if(e)e.removeAttribute('data-keep')}});return}
+ const c=cfg();
+ if(!el._g3||!el._g3.el.isConnected){try{el._g3=G3.mount(el,c,opts||{});el.classList.add('on')}catch(e){G3fail=true;el.removeAttribute('data-keep');console.warn(e)}}else el._g3.update(c)}
 function render(){if(F)return;
  const v={mine:vMine,forge:vForge,golem:vGolem,fight:vFight,shop:vShop}[S.tab]();
  const tp=document.createElement('template');tp.innerHTML=v+'';morphKids($('#view'),tp.content);
- header()}
+ header();if(S.tab==='golem')g3el('g3d',()=>g3cfg(),{camZ:8.6,camY:2.4,lookY:1.7,onTap:a=>{a==='roar'?(sfx.boss(),buzz(80)):sfx.swing()}})}
 
 /* ================= Eingaben ================= */
 document.addEventListener('pointerdown',()=>ac(),{once:true});
@@ -1407,8 +1436,9 @@ function nameModal(first){
  if(!first)setTimeout(()=>inp.focus(),50)}
 document.addEventListener('click',e=>{if(e.target.closest('#rename'))nameModal(false)});
 function splash(){const sp=document.createElement('button');sp.id='splash';sp.className='splashbtn';sp.setAttribute('aria-label','Spiel starten');
- sp.innerHTML=`<div><div class="logo">GOLEM<b>MASTER</b></div><div class="sgolem">${golemSVG('lava',{})}</div><div class="tap">Tippe zum Starten</div><div class="sub">Schmiede. Kämpfe. Werde zur Legende.</div></div>`;
+ sp.innerHTML=`<div><div class="logo">GOLEM<b>MASTER</b></div><div class="sgolem"><div id="g3s" class="g3d">${golemSVG('lava',{})}</div></div><div class="tap">Tippe zum Starten</div><div class="sub">Schmiede. Kämpfe. Werde zur Legende.</div></div>`;
  const sv=loadSave();if(sv)sp.querySelector('.tap').textContent='Tippe zum Weiterspielen';
+ setTimeout(()=>g3el('g3s',()=>({skinId:'lava',skin:{b:'#3c2b26',d:'#1d1311',l:'#5c4239',core:'#ff5a1a',crack:'#ff7a2a',moss:null},lv:15,eq:{waffe:{bp:'runenklinge',c:'#f2c230',d:'#8e630a',l:'#fff3a8',gem:'#ff4d6d',el:{k:'feuer',c:'#ff6a1a'}},schild:{bp:'drachenschild',c:'#9aa7b4',d:'#4c5763',l:'#e1e8ef',gem:'#ffb020',el:null},helm:{bp:'hoerner',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null},ruestung:{bp:'platte',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null}}}),{spin:true,rotY:-.35,camZ:9.4}),30);
  sp.onclick=e=>{e.stopPropagation();ac();sfx.lvl();sp.classList.add('out');sp.disabled=true;setTimeout(()=>{sp.remove();
   if(sv){const t=applySave(sv);nav();render();const g=offlineGain(t);if(g)welcomeBack(g);else tutHL()}else nameModal(true)},450)};document.body.append(sp)}
 function embers(){const b=$('#bgfx');if(!b)return;b.innerHTML=Array.from({length:14},()=>`<i style="left:${R(0,100).toFixed(1)}%;--x:${R(-60,60)|0}px;animation-duration:${R(9,18).toFixed(1)}s;animation-delay:-${R(0,18).toFixed(1)}s;transform:scale(${R(.5,1.3).toFixed(2)})"></i>`).join('')}
