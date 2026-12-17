@@ -475,7 +475,7 @@ function vGolem(){const s=stats(),k=SK(S.skin);
  ${inv.length?`<div class="inv">${inv.map(i=>`<button class="r${i.rar} ${eqIds.includes(i.id)?'eq':''} ${enC(i)}" data-item="${i.id}" aria-label="${esc(i.name)}">${itemSVG(i)}${fuS(i)}</button>`).join('')}</div>`:`<p class="mut">${invF==='all'?'Noch nichts geschmiedet.':'Davon hast du noch nichts. Schmiede es in der Schmiede!'}</p>`}</div>
  ${talCard()}
  ${petCard()}
- <div class="card"><h3>Golem-Skins</h3><div class="skins" style="margin-top:8px">${SKINS.map(x=>{const has=S.skins.has(x.id);return `<button class="${S.skin===x.id?'on':''}" data-skin="${x.id}" ${!has&&x.un.c?`data-cost="${x.un.c}"`:''} ${!has&&x.un.b!==undefined?'disabled':''}>${golemSVG(x.id,{})}<b>${x.n}</b><small class="mut">${has?(S.skin===x.id?'aktiv':'wählen'):'🔒 '+(x.un.c?fmt(x.un.c)+'<i class="co"></i>':'Boss: '+WORLDS[x.un.b].boss[0])}</small></button>`}).join('')}</div></div>`}
+ <div class="card"><h3>Golem-Skins</h3><div class="skins" style="margin-top:8px">${SKINS.map(x=>{const has=S.skins.has(x.id);return `<button class="${S.skin===x.id?'on':''}" data-skin="${x.id}" ${!has&&x.un.c?`data-cost="${x.un.c}"`:''} ${!has&&x.un.b!==undefined?'disabled':''}>${snapImg('skin:'+x.id,()=>golemSVG(x.id,{}))}<b>${x.n}</b><small class="mut">${has?(S.skin===x.id?'aktiv':'wählen'):'🔒 '+(x.un.c?fmt(x.un.c)+'<i class="co"></i>':'Boss: '+WORLDS[x.un.b].boss[0])}</small></button>`}).join('')}</div></div>`}
 
 /* ================= Ansicht: Kampf (Karte) ================= */
 const MOVES={pilz:{n:4,h:2,f:1},geist:{n:3,f:3,c:2},mycel:{n:3,h:2,c:2,g:1},shadow:{n:2,c:3,f:2,h:2},schleim:{n:5,h:1},goblin:{n:4,c:2,f:1},bat:{n:4,c:3},skel:{n:3,g:3,h:1},troll:{n:3,h:3,g:1,c:1},spider:{c:4,n:2,h:2,f:1},colossus:{h:3,g:3,n:2},dragon:{n:2,c:3,h:3,g:1,f:1},arena:{n:3,c:2,g:2,h:1,f:1}};
@@ -633,8 +633,8 @@ function shopClick(t,ds){
   render();return true}
  return false}
 function petCard(){return `<div class="card"><h3>${ic('star')} Begleiter</h3><div class="mut" style="font-size:13px;margin:2px 0 8px">Ein Begleiter kämpft an der Seite von ${GN()}. Neue Begleiter gibt es von Bossen und manchmal als Ei in Kisten.</div><div class="pets">${PETS.map(p=>{const lv=petLv(p.id),on=S.pet===p.id;
- return lv?`<div class="pt ${on?'on':''}"><div class="pic">${petSVG(p.id)}</div><div><b>${p.n} <span class="mut">Lv ${lv}</span></b><div class="mut" style="font-size:12px">${p.k}</div><div style="font-size:13px;margin-top:2px">${p.d(lv)}</div><div class="row" style="margin-top:6px;gap:6px"><button data-pet="${p.id}" style="min-height:36px;padding:4px 12px" ${on?'disabled':''}>${on?'Dabei':'Mitnehmen'}</button>${lv<10?`<button class="go" data-petup="${p.id}" data-cost="${petCost(p.id)}" style="min-height:36px;padding:4px 12px">Lv ${lv+1}: ${fmt(petCost(p.id))}<i class="co"></i></button>`:'<span class="mut">Max!</span>'}</div></div></div>`
- :`<div class="pt lock"><div class="pic">${petSVG(p.id)}</div><div><b>${p.n}</b><div class="mut" style="font-size:12px">${p.k}</div><div class="mut" style="font-size:13px;margin-top:2px">🔒 Boss: ${WORLDS[p.un.b].boss[0]} oder Ei aus einer Kiste</div></div></div>`}).join('')}</div></div>`}
+ return lv?`<div class="pt ${on?'on':''}"><div class="pic">${snapImg('pet:'+p.id,()=>petSVG(p.id))}</div><div><b>${p.n} <span class="mut">Lv ${lv}</span></b><div class="mut" style="font-size:12px">${p.k}</div><div style="font-size:13px;margin-top:2px">${p.d(lv)}</div><div class="row" style="margin-top:6px;gap:6px"><button data-pet="${p.id}" style="min-height:36px;padding:4px 12px" ${on?'disabled':''}>${on?'Dabei':'Mitnehmen'}</button>${lv<10?`<button class="go" data-petup="${p.id}" data-cost="${petCost(p.id)}" style="min-height:36px;padding:4px 12px">Lv ${lv+1}: ${fmt(petCost(p.id))}<i class="co"></i></button>`:'<span class="mut">Max!</span>'}</div></div></div>`
+ :`<div class="pt lock"><div class="pic">${snapImg('pet:'+p.id,()=>petSVG(p.id))}</div><div><b>${p.n}</b><div class="mut" style="font-size:12px">${p.k}</div><div class="mut" style="font-size:13px;margin-top:2px">🔒 Boss: ${WORLDS[p.un.b].boss[0]} oder Ei aus einer Kiste</div></div></div>`}).join('')}</div></div>`}
 function givePet(id){if(S.pets[id])return false;S.pets[id]=1;if(!S.pet)S.pet=id;return true}
 function startFight(arena,farm,tower){
  const ps=stats();let en;
@@ -878,7 +878,7 @@ function draw(){const T=F.t,P=F.P,E=F.E,en=F.en;
   const eo=+($('#enG').getAttribute('opacity')??1);
   try{F.f3.sync({px:P.x+P.kb-44*dg+fx_+56,pfeet:98-16*dg-Math.abs(wv)*3-jump-fj+131,dg,walk,wv,arm:a,block:bl,won,hurt:T-(P.hurtT||-1e9)<110,frozen:frozen(),charge:ht>=0&&ht<480&&!(ft>=0&&ft<700)?ht/480:0,dead:F.phase==='end'&&!F.win,deadK:(T-F.endT)/600,
    ex:en.arena?ex+56:ex+70*sc,efeet:en.arena?ey+131:ey+164*sc,erot:rot,esy:sy,sq,eop:isNaN(eo)?1:eo,wind:E.st==='wind',wk:E.st==='wind'?Math.min(1,(T-E.wS)/E.cur.w):0,strike:E.st==='strike',breath:E.st==='breath',guard:E.st==='guard',
-   eflash:T-(E.flashT||-1e9)<90,glowC:red?'#ff2b2b':'#ffc24a',glowO:E.st==='wind'?Math.max(0,(red?.3:.12)+.1*Math.sin(T/50)):0,petx,pety,zoom:F.zoom,zx:F.zx,shx,shy})}catch(e){console.warn(e);F.f3=null;$('.swrap').classList.remove('f3d')}}}
+   eflash:T-(E.flashT||-1e9)<90,glowC:red?'#ff2b2b':'#ffc24a',elC:F.ps.el?EL[F.ps.el.k].c:null,glowO:E.st==='wind'?Math.max(0,(red?.3:.12)+.1*Math.sin(T/50)):0,petx,pety,zoom:F.zoom,zx:F.zx,shx,shy})}catch(e){console.warn(e);F.f3=null;$('.swrap').classList.remove('f3d')}}}
 function fin(win){F.phase='end';F.win=win;F.endT=F.t;F.P.web=null;if(win){ring(ecx(),130,'#ffd23a',70,9);ring(ecx(),130,'#ffffff',50,5);debris(ecx(),150,F.en.c||'#8a6a4a',12);slowmo(650,1.15,ecx());F.flash=.8;sparks(ecx(),110,F.en.c||'#ff8a3a',22);sparks(ecx(),120,'#ffd23a',26);sparks(ecx(),140,'#ffffff',14);coinFly()}big(win?(F.stat.fin?'FINISHER K.O.!':F.en.boss?'BOSS K.O.!':'K.O.!'):'BESIEGT',win?'#ffc24a':'#ff5d5d');musicStop();setTimeout(win?sfx.win:sfx.lose,150);if(win)setTimeout(()=>confetti(60),400)}
 function towerResult(f,stars){const fl=S.tw.floor;
  if(!f.win){S.tw.best=Math.max(S.tw.best,fl-1);S.tw.floor=1;S.tw.hp=null;note('Absturz! 💥',`<p>Du bist auf <b>Etage ${fl}</b> gescheitert.</p><p>Rekord: <b class="num" style="color:var(--glow)">${S.tw.best}</b></p><p class="mut">Der nächste Aufstieg beginnt wieder bei Etage 1, mit vollen Leben.</p>`,'Okay');return}
@@ -1126,7 +1126,8 @@ function tutHL(){const b=$('#tut'),ar=$('#arrow');
   const t0=down?r.top-70:r.top,b0=down?r.bottom:r.bottom+70;
   if(cy+bh/2+12>t0&&cy-bh/2-12<b0){
    const above=(t0-12)/2+40, below=(b0+12+vh-70)/2;
-   cy=(t0-bh-20>90)?Math.max(bh/2+90,Math.min(above,t0-bh/2-16)):Math.min(vh-bh/2-80,Math.max(below,b0+bh/2+16))}}
+   cy=(t0-bh-20>90)?Math.max(bh/2+90,Math.min(above,t0-bh/2-16)):Math.min(vh-bh/2-80,Math.max(below,b0+bh/2+16))}
+  if($('.modal'))cy=bh/2+6}
  else ar.style.display='none';
  b.style.top=cy+'px';tutLast=S.tut}
 $('#view').addEventListener('scroll',()=>tutHL(),{passive:true});addEventListener('resize',()=>{setHud();tutHL()});
@@ -1271,7 +1272,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><div class="sl" st
  <div><span>Musik-Lautstärke</span><input type="range" id="vM" min="0" max="100" value="${Math.round(SND.mvol*100)}" aria-label="Musik-Lautstärke"></div>
  <div><span>📳 Vibration</span><button id="tVib">${S.vib?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
- <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v1.5</p>`);
+ <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v1.6</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -1345,7 +1346,10 @@ let G3=null,G3fail=false,G3p=null,F3m=null;
 function loadG3(){if(G3p)return G3p;G3p=import('./golem3d.js').then(m=>{if(!m.supported())throw new Error('webgl');G3=m;return import('./fight3d.js').then(f=>{F3m=f})}).catch(e=>{G3fail=true;console.warn('3D aus',e&&e.message)});return G3p}
 function g3cfg(skin=S.skin,eq=S.eq,lv=S.lvl){const k=SK(skin),E={};
  for(const [sl] of SLOTS){const it=eq[sl]?(typeof eq[sl]==='object'?eq[sl]:item(eq[sl])):null;if(!it)continue;const o=ORE(it.mat);E[sl]={bp:it.bp,c:o.c,d:o.d,l:o.l,gem:RAR[it.rar].c,el:it.el?{k:it.el.k,c:EL[it.el.k].c}:null}}
- return{skinId:skin,skin:{b:k.b,d:k.d,l:k.l,core:k.core,crack:k.crack||null,moss:k.moss||null},lv,eq:E}}
+ return{skinId:skin,skin:{b:k.b,d:k.d,l:k.l,core:k.core,crack:k.crack||null,moss:k.moss||null},lv,eq:E,pet:eq===S.eq?S.pet:null}}
+const SNP={};let snpQ=[],snpT=null;
+function snapImg(key,fb){if(SNP[key])return `<img class="snap" src="${SNP[key]}" alt="">`;if(!G3fail&&!(window.__TEST&&!window.__TEST.f3)&&!snpQ.includes(key)){snpQ.push(key);if(!snpT)snpT=setTimeout(runSnaps,60)}return fb()}
+function runSnaps(){loadG3().then(()=>{snpT=null;if(!G3||!G3.snapshot){snpQ=[];return}const q=snpQ;snpQ=[];let i=0;const step=()=>{const t0=performance.now();while(i<q.length&&performance.now()-t0<40){const k=q[i++],[kind,id]=k.split(':');try{SNP[k]=kind==='pet'?G3.snapshot('pet',id):G3.snapshot('golem',{...g3cfg(id,{},0),pet:null})}catch(e){console.warn(e)}}if(i<q.length)setTimeout(step,16);else if(!F)render()};step()})}
 function g3el(id,cfg,opts){const el=document.getElementById(id);if(!el||G3fail)return;
  if(!G3){loadG3().then(()=>{if(G3)g3el(id,cfg,opts);else{const e=document.getElementById(id);if(e)e.removeAttribute('data-keep')}});return}
  const c=cfg();
@@ -1358,7 +1362,7 @@ function item3d(box,it){if(!box||G3fail||(window.__TEST&&!window.__TEST.f3))retu
 function render(){if(F)return;
  const v={mine:vMine,forge:vForge,golem:vGolem,fight:vFight,shop:vShop}[S.tab]();
  const tp=document.createElement('template');tp.innerHTML=v+'';morphKids($('#view'),tp.content);
- header();if(S.tab==='golem')g3el('g3d',()=>g3cfg(),{camZ:8.6,camY:2.4,lookY:1.7,onTap:a=>{a==='roar'?(sfx.boss(),buzz(80)):sfx.swing()}})}
+ header();if(S.tab==='golem')g3el('g3d',()=>g3cfg(),{camY:2.3,lookY:1.85,onTap:a=>{a==='roar'?(sfx.boss(),buzz(80)):sfx.swing()}})}
 
 /* ================= Eingaben ================= */
 document.addEventListener('pointerdown',()=>ac(),{once:true});

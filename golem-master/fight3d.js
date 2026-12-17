@@ -1,5 +1,5 @@
 // Golem Master – 3D-Kampfszene. Die Kampflogik bleibt in game.js, hier wird nur gezeichnet.
-import { THREE, buildGolem, rockGeo, M, mesh, glow, envMap, glowTex } from './golem3d.js';
+import { THREE, buildGolem, buildPet, fitTo, fxRing, fxBurst, fxTick, Trail, weaponEnds, rockGeo, M, mesh, glow, envMap, glowTex } from './golem3d.js';
 
 const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a);
 // Abbildung SVG (400×240) -> Welt (Ebene z=0)
@@ -173,16 +173,6 @@ const MON3 = {
   },
 };
 
-/* ---------------- Begleiter ---------------- */
-function buildPet(id) {
-  const g = new THREE.Group();
-  if (id === 'funki') { const m = M.stone('#ff7a3a'); mesh(new THREE.SphereGeometry(.5, 12, 10), m, 0, .45, 0, g).scale.set(1.5, .8, .9); mesh(new THREE.SphereGeometry(.38, 12, 10), m, .75, .7, 0, g); mesh(new THREE.ConeGeometry(.18, .9, 8), m, -.9, .4, 0, g).rotation.z = Math.PI / 2; const fl = mesh(new THREE.SphereGeometry(.16, 8, 6), M.emis('#ffb03a', 3), -1.4, .45, 0, g); eyesPair(g, .95, .82, .2, .07); }
-  else if (id === 'glitzer') { mesh(new THREE.SphereGeometry(.3, 12, 10), M.stone('#ffe0c8'), 0, 1.3, 0, g); mesh(new THREE.ConeGeometry(.3, .6, 10), M.stone('#ff9ad5'), 0, .85, 0, g); for (const s of [-1, 1]) { const w = mesh(new THREE.CircleGeometry(.45, 12), new THREE.MeshStandardMaterial({ color: '#bfe8ff', transparent: true, opacity: .6, side: THREE.DoubleSide }), s * .4, 1.1, -.1, g); w.scale.y = .6; w.rotation.y = s * .6; } const gl = glow('#fff6a0', 1.6, .6); gl.position.y = 1.1; g.add(gl); }
-  else if (id === 'kiesel') { const r = buildGolem({ skinId: 'granit', skin: { b: '#8a8478', d: '#3a362e', l: '#9a948a', core: '#6fd0ff', crack: null, moss: null }, lv: 0, eq: {} }); g.add(r.root); }
-  else { const m = M.stone('#6a5a6a'); mesh(new THREE.SphereGeometry(.6, 14, 10), m, 0, .55, 0, g).scale.set(1.2, .9, 1); mesh(new THREE.SphereGeometry(.14, 8, 6), M.stone('#ff8aa8'), .7, .6, 0, g); mesh(new THREE.BoxGeometry(.4, .1, .4), M.stone('#ffc24a'), 0, 1.05, 0, g); mesh(new THREE.SphereGeometry(.08, 6, 6), M.emis('#fff6a0', 3), .15, 1.12, 0, g); eyesPair(g, .55, .78, .25, .06); }
-  return g;
-}
-
 /* ---------------- Arena ---------------- */
 const WTH = [
   { fog: '#2b2420', fl: '#3a2f24', wall: '#2e251e', light: '#ffb35a', amb: '#d8c8a8', prop: 'rocks' },
@@ -252,14 +242,17 @@ export function mountFight(el, cfg) {
   const plMats = []; gol.root.traverse(o => { if (o.isMesh && o.material && 'emissive' in o.material && !o.material.emissiveIntensity) { o.material = o.material.clone(); plMats.push(o.material); } });
   // Gegner
   const en = new THREE.Group(); scene.add(en); let enRig = null, enAnim = () => { }, fly = false;
-  const tgtH = cfg.enemy.sc * 164 / PX * (cfg.enemy.arena ? .8 : 1);
+  const HF = { schleim: .55, goblin: .78, bat: .55, skel: .95, troll: .92, spider: .62, colossus: .95, dragon: .8, pilz: .78, geist: .85, mycel: 1, shadow: 1 };
+  const tgtH = cfg.enemy.sc * 164 / PX * (cfg.enemy.arena ? .8 : (HF[cfg.enemy.type] || .85));
   if (cfg.enemy.arena) { const r = buildGolem(cfg.enemy.golem); r.root.scale.setScalar(tgtH / 3.6); en.add(r.root); enRig = r.R; }
-  else { const b = (MON3[cfg.enemy.type] || MON3.schleim)(cfg.enemy.c); if (cfg.enemy.type === 'spider') b.g.rotation.y = -Math.PI / 2; if (cfg.enemy.type === 'dragon') b.g.rotation.y = Math.PI / 2; normalize(b.g, tgtH); en.add(b.g); enAnim = b.anim || enAnim; fly = !!b.fly; if (b.rig) enRig = null; }
+  else { const b = (MON3[cfg.enemy.type] || MON3.schleim)(cfg.enemy.c); if (cfg.enemy.type === 'spider') b.g.rotation.y = -Math.PI / 2; if (cfg.enemy.type === 'dragon') b.g.rotation.y = Math.PI / 2; normalize(b.g, tgtH); { const bx = new THREE.Box3().setFromObject(b.g), wd = Math.max(bx.max.x - bx.min.x, bx.max.z - bx.min.z), lim = cfg.enemy.sc * 150 / PX; if (wd > lim) b.g.scale.multiplyScalar(lim / wd); } en.add(b.g); enAnim = b.anim || enAnim; fly = !!b.fly; if (b.rig) enRig = null; }
   const enMats = []; en.traverse(o => { if (o.isMesh && o.material && 'emissive' in o.material && !o.material.emissiveIntensity) { o.material = o.material.clone(); enMats.push(o.material); } });
   const enGlow = glow('#ffc24a', tgtH * 1.6, 0); enGlow.position.y = tgtH * .55; en.add(enGlow);
   const enLight = new THREE.PointLight('#ffc24a', 0, 8, 2); enLight.position.set(0, tgtH * .6, 1.5); en.add(enLight);
   // Begleiter
-  let pet = null; if (cfg.pet) { pet = buildPet(cfg.pet); normalize(pet, cfg.pet === 'kiesel' ? 1.5 : 1.0); scene.add(pet); }
+  let pet = null, petAnim = null; if (cfg.pet) { const pp = buildPet(cfg.pet); pet = new THREE.Group(); pet.add(pp.g); fitTo(pet, cfg.pet === 'kiesel' ? 1.7 : 1.35); scene.add(pet); petAnim = pp.anim; }
+  const trail = gol.R.weapon ? new Trail(scene, cfg.golem.eq.waffe && cfg.golem.eq.waffe.el ? cfg.golem.eq.waffe.el.c : '#fff2c0', 12) : null;
+  const hitL = new THREE.PointLight('#ffd27a', 0, 7, 2); scene.add(hitL); let lastFlash = false, lastT = performance.now(), lastWalk = 0, prevArm = 0;
   // Schatten-Kontakt (weiche Kreise)
   const shadowC = (r) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .35, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = .03; scene.add(m); return m; };
   const plSh = shadowC(1.3), enSh = shadowC(tgtH * .35);
@@ -273,21 +266,29 @@ export function mountFight(el, cfg) {
     for (const a of arena.anim) a(t);
     // Golem
     const R = gol.R, [L, Ar] = R.arms;
-    pl.position.set(wx(s.px), wy(s.pfeet), 0); pl.rotation.set(0, .95 - s.dg * .3, s.dead ? -Math.min(1.4, s.deadK * 1.6) : s.dg * .25);
+    const now = performance.now(), dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+    const a = s.arm, k = a > 0 ? Math.min(1, a / 95) : 0, wu = a < 0 ? Math.min(1, -a / 110) : 0;
+    const walkB = s.walk ? Math.abs(Math.sin(s.wv * Math.PI / 2)) : 0;
+    pl.position.set(wx(s.px), wy(s.pfeet) + walkB * .12, 0);
+    pl.rotation.set(0, .95 + k * .22 - wu * .12 - s.dg * .35 - (s.hurt ? .12 : 0), s.dead ? -Math.min(1.4, s.deadK * 1.6) : s.dg * .25 + (s.hurt ? .08 : 0) + Math.sin(t * 1.1) * .015);
     plSh.position.x = pl.position.x; plSh.scale.setScalar(Math.max(.4, 1 - (pl.position.y) * .15));
-    for (const [i, leg] of R.legs.entries()) leg.rotation.x = s.walk ? Math.sin(s.wv * Math.PI / 2 + i * Math.PI) * .5 : 0;
-    const a = s.arm, rx = a < 0 ? -.35 + a / 110 * 2.4 : -.35 - a / 95 * .9;
-    Ar.sh.rotation.set(s.won ? -2.8 : rx, 0, -.15); Ar.fore.rotation.x = a > 40 ? -.2 : -.5;
-    L.sh.rotation.set(s.block ? -1.35 : s.won ? -2.6 : -.2, 0, s.block ? .5 : .15); L.fore.rotation.x = s.block ? -1.2 : -.4;
-    R.torso.rotation.y = s.block ? -.4 : a > 40 ? .25 : 0; R.head.rotation.y = .1;
-    const br = Math.sin(t * 2.1); R.torso.position.y = 1.32 + br * .02;
+    for (const [i, leg] of R.legs.entries()) leg.rotation.x = s.walk ? Math.sin(s.wv * Math.PI / 2 + i * Math.PI) * .55 : (i ? -1 : 1) * k * .25;
+    const rx = a < 0 ? -.35 + a / 110 * 2.4 : -.35 - a / 95 * .9;
+    Ar.sh.rotation.set(s.won ? -2.8 : rx, 0, -.15 - k * .2); Ar.fore.rotation.x = a > 40 ? -.2 : -.5 - wu * .4;
+    L.sh.rotation.set(s.block ? -1.35 : s.won ? -2.6 : s.walk ? Math.sin(s.wv * Math.PI / 2) * .5 - .2 : -.2 - k * .3, 0, s.block ? .5 : .15); L.fore.rotation.x = s.block ? -1.2 : -.4;
+    R.torso.rotation.set(k * .2 - wu * .14 + (s.hurt ? -.12 : 0), (s.block ? -.45 : 0) + k * .5 - wu * .4, Math.sin(t * 1.3) * .02);
+    R.head.rotation.set(s.won ? -.35 : (s.hurt ? -.2 : 0), .2 - k * .3 + wu * .2, 0);
+    const br = Math.sin(t * 2.1); R.torso.position.y = 1.32 + br * .02 - wu * .06 + walkB * .05;
+    if (s.walk && walkB > .95 && t - lastWalk > .25) { lastWalk = t; fxBurst(scene, pl.position.x, .1, .2, '#b8a890', 6, 1, .5, .18); }
     const pk = s.hurt ? 1 : 0, fz = s.frozen ? .55 : 0;
     for (const m of plMats) { m.emissive.copy(pk ? red : fz ? ice : blk); m.emissiveIntensity = pk ? .9 : fz ? .35 : 0; }
+    if (trail && R.weapon) { const [wa, wb] = weaponEnds(R.weapon); trail.push(wa, wb, Math.min(1, Math.abs(a - prevArm) / 12)); } prevArm = a;
     R.core.material.emissiveIntensity = 2.4 + Math.sin(t * 3) * .4 + s.charge * 4;
     if (wl && R.weapon) { R.weapon.getWorldPosition(wl.position); wl.intensity = 8 + Math.sin(t * 9) * 3 + s.charge * 20; }
     // Gegner
     const ey = wy(s.efeet) + (fly ? 0 : 0);
-    en.position.set(wx(s.ex), Math.max(0, ey), 0); en.rotation.set(0, -.95, s.erot * Math.PI / 180 * (cfg.enemy.arena ? 1 : -1));
+    const fl0 = s.eflash; if (fl0 && !lastFlash) { const hx = wx(s.ex) - .4, hy = tgtH * .55; hitL.position.set(hx, hy, 1.5); hitL.intensity = 60; fxBurst(scene, hx, hy, .8, s.elC || '#ffd27a', 26, 4.5, .5, .13); } lastFlash = fl0; hitL.intensity *= .85;
+    en.position.set(wx(s.ex), Math.max(0, ey), 0); en.rotation.set(0, -.95 - (fl0 ? .22 : 0) + (s.wind ? .15 * s.wk : 0), s.erot * Math.PI / 180 * (cfg.enemy.arena ? 1 : -1) + (fl0 ? .06 : 0) + (s.strike ? -.12 : 0));
     en.scale.set(1 + s.sq * .12, (1 - s.sq * .12) * s.esy, 1 + s.sq * .12);
     if (s.edead) { en.rotation.z = -s.edeadK * 1.3; en.position.y -= s.edeadK * 1.5; }
     en.visible = s.eop > .05;
@@ -298,7 +299,8 @@ export function mountFight(el, cfg) {
     for (const m of enMats) { m.emissive.copy(fl ? white : blk); m.emissiveIntensity = fl ? 1.2 : 0; m.transparent = s.eop < 1 || m.transparent; if (s.eop < 1) m.opacity = s.eop; }
     enGlow.material.color.set(s.glowC); enGlow.material.opacity = s.glowO * 1.2; enLight.color.set(s.glowC); enLight.intensity = s.glowO * 40;
     // Begleiter
-    if (pet) { pet.position.set(wx(s.petx), Math.max(0, wy(s.pety)), .8); pet.rotation.y = cfg.pet === 'funki' || cfg.pet === 'schnuffel' ? -.5 : .9; }
+    if (pet) { pet.position.set(wx(s.petx) + .55, Math.max(0, wy(s.pety)), 1.5); pet.rotation.y = .9; petAnim(t); }
+    fxTick(dt);
     // Kamera: Zoom + Wackeln passend zur SVG-Ebene
     const z = s.zoom, zxS = s.zx, zyS = 150;
     const cx = (wx(zxS)) * (1 - 1 / z) - s.shx / PX / z, cy = YC + (wy(zyS) - YC) * (1 - 1 / z) + s.shy / PX / z;
