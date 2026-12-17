@@ -378,3 +378,24 @@ button.sm{min-height:32px;padding:4px 10px;font-size:12px}
 .vs.boss .vsx{color:#ff4b3b}
 @keyframes vsL{from{transform:translateX(-150%)}}@keyframes vsR{from{transform:translateX(150%)}}@keyframes vsX{from{transform:scale(4) rotate(-20deg);opacity:0}}@keyframes vsO{0%,75%{opacity:1}100%{opacity:0}}
 .swrap{position:relative}
+/* ===== Kampf-FX v4 ===== */
+.rng{transform-box:fill-box;transform-origin:center;animation:rng .5s ease-out forwards}@keyframes rng{from{transform:scale(.15);opacity:1}to{transform:scale(1.4);opacity:0}}
+.deb{transform-box:fill-box;transform-origin:center;animation:deb .8s cubic-bezier(.3,.6,.6,1) forwards}@keyframes deb{50%{transform:translate(calc(var(--dx)*.6),var(--dy)) rotate(calc(var(--r)*.5))}100%{transform:translate(var(--dx),60px) rotate(var(--r));opacity:0}}
+.dst{transform-box:fill-box;transform-origin:center;opacity:.7;animation:dst .7s ease-out forwards}@keyframes dst{to{transform:translate(var(--dx),-14px) scale(2.2);opacity:0}}
+.flm{transform-box:fill-box;transform-origin:center;animation:flm .7s ease-out forwards}@keyframes flm{to{transform:translateY(var(--dy)) scale(.2);opacity:0}}
+.swl{animation:swl .6s ease-out forwards;transform-box:fill-box;transform-origin:center}@keyframes swl{from{transform:rotate(-40deg) scale(.6);opacity:1}to{transform:rotate(200deg) scale(1.5);opacity:0}}
+.smkp{transform-box:fill-box;transform-origin:center;opacity:.75;animation:smkp .8s ease-out forwards}@keyframes smkp{to{transform:scale(2.6);opacity:0}}
+.bolt{animation:bolt .38s steps(3) forwards}@keyframes bolt{0%,60%{opacity:1}30%{opacity:.3}100%{opacity:0}}
+.crk{stroke-dasharray:140;stroke-dashoffset:140;animation:crk .9s ease-out forwards}@keyframes crk{30%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.ept{transform-box:fill-box;animation:ept .7s ease-out forwards}@keyframes ept{to{transform:translateY(-26px);opacity:0}}
+.ghst{animation:ghs .42s ease-out forwards}@keyframes ghs{to{opacity:0}}
+.chgc{filter:blur(2px)}
+.slash{animation:sl .32s ease-out forwards}
+.elg{animation:elg 1.2s ease-in-out infinite alternate}@keyframes elg{from{opacity:.25}to{opacity:.6}}
+.elb{position:absolute;bottom:2px;right:3px;font-size:13px;line-height:1;filter:drop-shadow(0 0 4px var(--ec))}
+.reveal .elb{font-size:24px;bottom:8px;right:10px}
+.elsec{margin-top:10px;background:#0006;border-radius:14px;padding:8px 10px}.elsec .sec{margin-bottom:6px}
+.eloff{display:grid;grid-template-columns:44px 1fr auto;grid-template-rows:auto auto auto;column-gap:8px;width:100%;text-align:left;padding:8px 10px;min-height:0;background:radial-gradient(circle at 10% 50%,color-mix(in srgb,var(--ec) 45%,transparent),#1a1410 70%);border:2px solid var(--ec);box-shadow:0 0 16px color-mix(in srgb,var(--ec) 50%,transparent),0 3px 0 #000;color:#fff}
+.eloff .eli{grid-row:1/4;align-self:center;font-size:30px;filter:drop-shadow(0 0 8px var(--ec))}.eloff b{font-family:var(--disp);font-weight:400;font-size:17px}.eloff span:not(.eli){font-size:12px}.eloff small{font-size:11px;color:#9be37a}.eloff em{grid-column:3;grid-row:1/4;align-self:center;font-style:normal;font-family:var(--disp);color:#ffd23a}
+.elall{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;justify-content:center}.elall span{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid color-mix(in srgb,var(--ec) 60%,transparent);color:#ddd;opacity:.7}.elall span.on{opacity:1;background:color-mix(in srgb,var(--ec) 30%,transparent)}
+.box.elfx{animation:elfx 1.2s ease-out}@keyframes elfx{30%{box-shadow:0 0 70px var(--ec),inset 0 0 50px var(--ec);filter:brightness(1.35)}}
