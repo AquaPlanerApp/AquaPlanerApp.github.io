@@ -964,7 +964,7 @@ function result(){const f=F,e=f.en;F=null;document.body.classList.remove('infigh
  if(f.tower){towerResult(f,stars);return}
  if(f.dung){dgResult(f);return}
  if(f.daily){if(!f.win){note('Tages-Boss zu stark 💥','<p>Kein Problem: Du kannst es heute noch so oft versuchen, wie du willst.</p>','Okay');return}
-  S.dch=dStr();S.gems+=15;S.wheel.extra++;S.dg.keys++;const c=Math.round(6*Math.pow(1.14,e.idx)*4);S.coins+=c;gainXp(60);
+  S.dch=dStr();S.gems+=15;bonusSpin('Tages-Boss');S.dg.keys++;const c=Math.round(6*Math.pow(1.14,e.idx)*4);S.coins+=c;gainXp(60);
   note('Tages-Boss besiegt! 🏆',`${summary(f,stars)}<p>+${fmt(c)}<i class="co"></i> · +15 ${ic('gem')} · +1 Glücksrad-Dreh</p><p class="mut">Morgen wartet ein neuer Tages-Boss.</p>`,isWE()?'Kristallkiste öffnen':'Goldkiste öffnen',()=>chest('Tages-Boss',isWE()?'kristall':'gold'));return}
  if(!f.win){if(f.arena)S.trophies=Math.max(0,S.trophies-10);
   note('Besiegt 💥',`<p>${esc(e.n)} war zu stark.</p><p class="mut">Blocke gelbe Angriffe, weiche roten aus und nutze Schwer gegen Deckung. Bessere Ausrüstung und Level helfen auch.</p>`,'Okay');return}
@@ -976,7 +976,7 @@ function result(){const f=F,e=f.en;F=null;document.body.classList.remove('infigh
  if(e.boss){const nb=BPS.filter(b=>b.un.b===S.w&&!S.bps.has(b.id)),ns=SKINS.filter(s=>s.un.b===S.w&&!S.skins.has(s.id));
   nb.forEach(b=>S.bps.add(b.id));ns.forEach(s=>S.skins.add(s.id));const np=PETS.filter(p=>p.un.b===S.w&&givePet(p.id));
   extra=(nb.length?`<p><b>Neue Baupläne:</b> ${nb.map(b=>b.n).join(', ')}</p>`:'')+(ns.length?`<p><b>Neuer Golem-Skin:</b> ${ns.map(s=>s.n).join(', ')}</p>`:'')+(np.length?`<div class="bpic" style="width:90px;margin:6px auto 0">${petSVG(np[0].id)}</div><p><b>Neuer Begleiter:</b> ${np[0].n} (${np[0].k})! Schau im Golem-Tab.</p>`:'');
-  S.wheel.extra++;giveRune(.3);if(S.w<WORLDS.length-1){S.w++;S.st=1}else S.cleared=true;
+  bonusSpin('Boss besiegt');giveRune(.3);if(S.w<WORLDS.length-1){S.w++;S.st=1}else S.cleared=true;
   note(`${e.n} besiegt! 👑`,`${summary(f,stars)}<p>+${fmt(c)}<i class="co"></i></p>${extra}${S.cleared?'':`<p>Neue Welt: <b>${WORLDS[S.w].n}</b></p>`}`,'Boss-Kiste öffnen',()=>chest('Boss-Kiste'));return}
  if(e.elite){S.coins+=c;S.st++;note('Elite besiegt! ⭐',`${summary(f,stars)}<p>+${fmt(c*2)}<i class="co"></i> (doppelt)${extra}</p>`,'Kiste öffnen',()=>chest('Elite-Kiste','holz'));return}
  S.st++;note('Sieg! ⚔',`${summary(f,stars)}<p>+${fmt(c)}<i class="co"></i>${extra}</p><p class="mut" style="font-size:13px">Mehr Leben übrig = mehr Sterne = mehr Münzen.</p>`,'Weiter',()=>{render();tutCheck()})}
@@ -1133,11 +1133,13 @@ function freeClaim(){freeTick();if(S.free.n<1)return;S.free.n--;if(!S.free.t)S.f
 // Glücksrad
 const WHEEL=[['coins',1,'Münzen','#ffb23a',24],['gems',5,'5 💎','#3ad6ff',16],['bars',5,'Barren','#c8a06a',16],['pots',2,'2 Tränke','#ff5ab0',14],['coins',3,'Viele Münzen','#ffd23a',12],['chest','eisen','Eisenkiste','#9fb8d0',10],['gems',25,'25 💎','#6af0ff',5],['chest','gold','GOLDKISTE','#ffe14a',3]];
 const spins=()=>S.wheel.free+S.wheel.extra;
+const spinTxt=()=>S.wheel.free&&S.wheel.extra?`${S.wheel.free} gratis + ${S.wheel.extra} Bonus`:S.wheel.free?`${S.wheel.free} gratis`:`${S.wheel.extra} Bonus`;
+function bonusSpin(why){S.wheel.extra=Math.min(9,S.wheel.extra+1);setTimeout(()=>toast(`🎡 +1 Bonus-Dreh am Glücksrad (${why})`),600)}
 function wheelModal(){dailyRoll();const n=WHEEL.length,seg=360/n;
  const conic=WHEEL.map((w,i)=>`${w[3]} ${i*seg}deg ${(i+1)*seg}deg`).join(',');
  const d=modal(`<h2>Glücksrad</h2><p class="mut" style="margin-top:-4px">Jeden Tag 1 Gratis-Dreh. Extra-Drehs gibt es für Bosse und erledigte Aufträge.</p>
  <div class="wheel"><div class="wptr"></div><div class="wdisk" id="wd" style="background:conic-gradient(${conic})">${WHEEL.map((w,i)=>`<span style="transform:rotate(${i*seg+seg/2}deg)"><b>${w[2]}</b></span>`).join('')}</div><div class="whub">★</div></div>
- <button class="go big-btn" id="wGo" ${spins()?'':'disabled'}>${spins()?`Drehen! (${spins()} übrig)`:'Morgen wieder!'}</button><button id="wX" style="width:100%;margin-top:8px">Schließen</button>`);
+ <button class="go big-btn" id="wGo" ${spins()?'':'disabled'}>${spins()?`Drehen! (${spinTxt()})`:'Morgen wieder!'}</button><p class="mut" style="font-size:12px;margin:8px 0 0;text-align:center">1 Gratis-Dreh pro Tag (freitags 2). Bonus-Drehs gibt es für Bosse, den Tages-Boss und je 3 Aufträge.</p><button id="wX" style="width:100%;margin-top:8px">Schließen</button>`);
  d.querySelector('#wX').onclick=()=>{d.remove();render()};
  const go=d.querySelector('#wGo');go.onclick=e=>{e.stopPropagation();if(!spins()||go.dataset.busy)return;go.dataset.busy=1;go.disabled=true;
   if(S.wheel.free)S.wheel.free--;else S.wheel.extra--;
@@ -1151,7 +1153,7 @@ function wheelModal(){dailyRoll();const n=WHEEL.length,seg=360/n;
    else if(w[0]==='bars'){const o=ORES[Math.max(0,Math.min(ORES.length-1,S.depth-1))];const q=w[1]+S.w*2;S.bar[o.id]+=q;txt=`+${q}× ${barI(o.c)} ${o.n}-Barren`}
    else if(w[0]==='pots'){S.potions+=w[1];txt=`+${w[1]} ${ic('potion')} Heiltränke`}
    else{d.remove();chest('Glücksrad',w[1]);return}
-   const p=document.createElement('div');p.className='wwin';p.innerHTML=`Gewonnen: <b>${txt}</b>`;d.querySelector('.box').insertBefore(p,go);go.textContent=spins()?`Nochmal! (${spins()} übrig)`:'Morgen wieder!';go.disabled=!spins();delete go.dataset.busy;header()},4300)}}
+   const p=document.createElement('div');p.className='wwin';p.innerHTML=`Gewonnen: <b>${txt}</b>`;d.querySelector('.box').insertBefore(p,go);go.textContent=spins()?`Nochmal! (${spinTxt()})`:'Morgen wieder!';go.disabled=!spins();delete go.dataset.busy;header()},4300)}}
 // Tages-Boss
 const dchOpen=()=>S.dch!==dStr()&&!tutOn()&&(S.w>0||S.st>3);
 function dailyFoe(){const st=Math.max(1,Math.min(9,S.st===10?9:S.st)),e=foe(S.w,st);e.n='Tages-Boss: '+e.n;e.hp=Math.round(e.hp*3.2);e.dmg=Math.round(e.dmg*1.35);e.elite=true;e.daily=true;return e}
@@ -1173,7 +1175,7 @@ function todayCard(){dailyRoll();freeTick();const fc=S.free.n,g=giftOpen(),w=spi
  return `${isWE()?'<div class="evbanner">🎉 <b>Wochenend-Rausch!</b> Doppelt Erz und der Tages-Boss gibt eine Kristallkiste.</div>':isFri()?'<div class="evbanner">🍀 <b>Glücksfreitag!</b> Heute 2 Gratis-Drehs am Glücksrad.</div>':''}<div class="card today"><div class="sec"><h3>☀️ Heute</h3><span class="mut">🔥 ${S.daily.streak} Tage Serie</span></div><div class="tgrid">
  ${tile('tGift',ICO.gift,'Tagesbonus',g?'Abholen!':'Morgen',g)}
  ${tile('tFree',ICO.chest,'Gratis-Kiste',fc?`${fc}× bereit`:`<span data-l="freeT">${tLeft(S.free.t-Date.now())}</span>`,fc>0)}
- ${tile('tWheel','🎡','Glücksrad',w?`${w}× drehen`:'Morgen',w>0)}
+ ${tile('tWheel','🎡','Glücksrad',w?(S.wheel.extra?`${w}× (${S.wheel.extra} Bonus)`:`${w}× drehen`):'Morgen',w>0)}
  ${tile('tBoss',ICO.swords,'Tages-Boss',dc?'Kämpfen!':(S.dch===dStr()?'Geschafft ✓':'ab Kampf 4'),dc)}
  ${tile('tCol','📖','Sammelbuch',cc?`${cc} Belohnung${cc>1?'en':''}!`:`${colN()}/${BPS.length}`,cc>0)}</div></div>`}
 function giftModalLegacy(){giftModal()}
@@ -1406,7 +1408,7 @@ function questModal(){const d=modal(`<h2>Aufträge</h2><div class="tabs" style="
   if(t.dataset.qt){qTab=t.dataset.qt;draw();return}
   if(t.dataset.ach){const a=ACH.find(x=>x.k===t.dataset.ach);if(!a||S.ach[a.k]||!a.c())return;S.ach[a.k]=1;const r=a.r;sfx.quest();confetti(40);S.gems+=10;toast(`${ic('gem')} +10 Kristalle`);
    if(r[0]==='coins')S.coins+=r[1];else if(r[0]==='pot')S.potions+=r[1];else{d.remove();chest('Erfolg: '+a.n,r[1]);return}live();draw();return}
-  if(t.dataset.claim){const i=+t.dataset.claim,q=S.quests[i];S.quests[i]=newQuest();S.gems+=3;S.cnt.qdone=(S.cnt.qdone||0)+1;if(S.cnt.qdone%3===0){S.wheel.extra++;setTimeout(()=>toast('🎡 +1 Glücksrad-Dreh für 3 Aufträge!'),400)}toast(`${ic('gem')} +3 Kristalle`);
+  if(t.dataset.claim){const i=+t.dataset.claim,q=S.quests[i];S.quests[i]=newQuest();S.gems+=3;S.cnt.qdone=(S.cnt.qdone||0)+1;if(S.cnt.qdone%3===0){S.wheel.extra=Math.min(9,S.wheel.extra+1);setTimeout(()=>toast('🎡 +1 Glücksrad-Dreh für 3 Aufträge!'),400)}toast(`${ic('gem')} +3 Kristalle`);
    if(q.rw==='coins'){S.coins+=q.amt;sfx.coin()}else if(q.rw==='ore'){const o=bestOre();S.ore[o.id]+=q.amt;sfx.buy()}
    live();if(q.rw==='chest'){d.remove();chest('Auftrags-Kiste');return}draw()}})}
 
@@ -1428,7 +1430,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><div class="sl" st
  <div><span>Musik-Lautstärke</span><input type="range" id="vM" min="0" max="100" value="${Math.round(SND.mvol*100)}" aria-label="Musik-Lautstärke"></div>
  <div><span>📳 Vibration</span><button id="tVib">${S.vib?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
- <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v2.1</p>`);
+ <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v2.1.1</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
