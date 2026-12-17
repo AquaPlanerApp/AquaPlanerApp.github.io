@@ -531,3 +531,10 @@ img.snap{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 8px #000a
 .m3d:not(.on):not(.fail)::before{display:none}
 .sgolem{width:100%;display:flex;justify-content:center}.sgolem .g3d{flex:0 0 auto}
 .sgolem .g3d{-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 46%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 46%,#000 70%,transparent 100%)}
+.logo b{font-size:.86em}
+/* Golem Crawler: Dungeon-Hub */
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.tchip{min-height:38px;padding:6px 12px;border-radius:999px;font-size:14px;border:2px solid color-mix(in srgb,var(--tc) 55%,transparent);background:#0006;color:var(--tc);font-weight:700}
+.tchip.on{background:var(--tc);color:#1a0f08;box-shadow:0 0 14px color-mix(in srgb,var(--tc) 70%,transparent)}
+.tchip.lk{opacity:.45;color:#bbb;border-color:#555}
+.tinfo{border-left:4px solid var(--tc);background:#0005;border-radius:10px;padding:10px 12px}.tinfo>b{color:var(--tc);font-size:18px}

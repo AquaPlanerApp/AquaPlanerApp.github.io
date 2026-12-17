@@ -71,7 +71,7 @@ function buildWeapon(w) {
   } else if (id === 'dolche' || id === 'schattendolch') {
     blade(g, 0.6, 0.12, mat, gem, id === 'schattendolch' ? 0.18 : 0);
   } else if (id === 'axt' || id === 'doppelaxt') {
-    pole(1.5); axeHead(g, 0.95, 0.72, mat); if (id === 'doppelaxt') axeHead(g, 0.95, 0.72, mat, -1);
+    pole(1.55); axeHead(g, 0.98, 0.9, mat); if (id === 'doppelaxt') axeHead(g, 0.98, 0.9, mat, -1);
     mesh(new THREE.SphereGeometry(0.08, 8, 6), gem, 0, 0.95, 0.07, g);
   } else if (['hammer', 'kolben', 'morgenstern'].includes(id)) {
     pole(1.45);
@@ -87,7 +87,7 @@ function buildWeapon(w) {
     pole(2.3);
     if (id === 'dreizack') { for (const x of [-0.18, 0, 0.18]) { const c = mesh(new THREE.ConeGeometry(0.06, 0.45, 4), mat, x, 2.15 + (x ? -0.05 : 0.08), 0, g); } mesh(new THREE.BoxGeometry(0.46, 0.08, 0.08), mat, 0, 1.9, 0, g); }
     else { const c = mesh(new THREE.ConeGeometry(0.1, 0.5, 4), mat, 0, 2.15, 0, g); c.scale.z = 0.35; }
-    if (id === 'hellebarde') axeHead(g, 1.75, 0.6, mat);
+    if (id === 'hellebarde') axeHead(g, 1.75, 0.72, mat);
     mesh(new THREE.SphereGeometry(0.08, 8, 6), gem, 0, 1.85, 0.07, g);
   } else if (id === 'sense') {
     pole(2.1);
@@ -206,8 +206,8 @@ function buildGolem(cfg) {
   if (eq.schild) { const sh = buildShield(eq.schild); sh.position.set(-0.36, -0.3, 0.05); L.fore.add(sh); R.shield = sh; }
   R.weapon = null; R.elem = null;
   if (eq.waffe) {
-    const w = buildWeapon(eq.waffe); w.rotation.set(1.05, 0, -0.35); w.position.set(0.05, -0.05, 0.1); Rr.fist.add(w); R.weapon = w;
-    if (eq.waffe.bp === 'dolche') { const w2 = buildWeapon(eq.waffe); w2.rotation.set(1.05, 0, 0.35); w2.position.set(-0.05, -0.05, 0.1); L.fist.add(w2); }
+    const w = buildWeapon(eq.waffe); w.scale.setScalar(cfg.wS || 1.3); w.rotation.set(1.05, 0, -0.35); w.position.set(0.05, -0.05, 0.1); Rr.fist.add(w); R.weapon = w;
+    if (eq.waffe.bp === 'dolche') { const w2 = buildWeapon(eq.waffe); w2.scale.setScalar(cfg.wS || 1.3); w2.rotation.set(1.05, 0, 0.35); w2.position.set(-0.05, -0.05, 0.1); L.fist.add(w2); }
     if (eq.waffe.el) {
       const ec = eq.waffe.el.c, wl = new THREE.PointLight(ec, 4, 3.5, 2); wl.position.set(0, 1.0, 0); w.add(wl);
       const n = 60, geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), seed = new Float32Array(n);
@@ -409,7 +409,7 @@ export function mount(el, cfg, opts = {}) {
   const pivot = new THREE.Group(); scene.add(pivot);
   let G = null, key_ = '', t0 = performance.now(), last = t0, rotY = opts.rotY ?? -0.45, vel = 0, drag = null, act = null, actT = 0, hop = 0, shake = 0;
   let look = 0, lookT = 0, lookTo = 0, blinkT = 2, flourishT = 6 + Math.random() * 4, alive = true, visible = true;
-  let PET = null, trail = null;
+  let PET = null, trail = null, fitR = 2, fitTop = 4, fitN = 0, fitZ = 11, czS = 0;
   function build(c) {
     if (G) { pivot.remove(G.root); G.root.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
     if (PET) { pivot.remove(PET.g); PET = null; }
@@ -418,6 +418,8 @@ export function mount(el, cfg, opts = {}) {
     const b = new THREE.Box3().setFromObject(G.root); G.root.position.x = -(b.min.x + b.max.x) / 2 * .6; G.root.position.z = -(b.min.z + b.max.z) / 2 * .5;
     if (c.pet) { const p = buildPet(c.pet, c.petEvo || 0); const holder = new THREE.Group(); holder.add(p.g); fitTo(holder, (c.pet === 'kiesel' ? 1.2 : .9) * (1 + (c.petEvo || 0) * .15)); holder.position.set(.75, 0, 2.0); holder.rotation.y = .1; pivot.add(holder); PET = { g: holder, anim: p.anim }; }
     if (G.R.weapon) trail = new Trail(scene, c.eq.waffe && c.eq.waffe.el ? c.eq.waffe.el.c : '#fff2c0');
+    const ry = pivot.rotation.y; pivot.rotation.y = 0; pivot.updateMatrixWorld(true); const fb = new THREE.Box3().setFromObject(pivot); pivot.rotation.y = ry;
+    fitR = 0; for (const x of [fb.min.x, fb.max.x]) for (const z of [fb.min.z, fb.max.z]) fitR = Math.max(fitR, Math.hypot(x, z)); fitTop = fb.max.y;
   }
   function update(c) { const k = JSON.stringify(c); if (k === key_) return; const first = !key_; key_ = k; build(c); if (!first) { hop = 1; play('flex'); fxBurst(scene, 0, 1.8, 0, c.skin.core, 40, 3.5); } }
   function play(a) { act = a; actT = 0; if (a === 'roar') { shake = 1; fxRing(scene, 0, .06, 0, G ? '#' + G.R.core.material.color.getHexString() : '#ffb347', 2.6, .8); fxBurst(scene, 0, 2.2, .6, '#ffd27a', 40, 4); } if (a === 'flex') fxBurst(scene, 0, 2.4, .5, '#ffffff', 24, 2.5, .7, .08); }
@@ -484,7 +486,11 @@ export function mount(el, cfg, opts = {}) {
     rimL.material.emissiveIntensity = 1.6 + Math.sin(t * 2) * 0.5;
     // Kamera
     shake = Math.max(0, shake - dt * 1.5);
-    const asp = cam.aspect || 1, cz = opts.camZ || Math.max(11, 2.75 / (Math.tan(cam.fov / 2 * Math.PI / 180) * asp)), cy = opts.camY || 2.6;
+    const asp = cam.aspect || 1, tn = Math.tan(cam.fov / 2 * Math.PI / 180), ff = typeof opts.fitFrac === 'function' ? opts.fitFrac() : (opts.fitFrac || .92);
+    if (!(fitN++ % 6)) { const bx = new THREE.Box3().setFromObject(pivot), ly = opts.lookY || 1.85, kx = tn * asp * Math.max(.3, ff) * .94, ky = tn * .92; let need = 0;
+      for (const x of [bx.min.x, bx.max.x]) for (const y of [bx.min.y, bx.max.y]) for (const z of [bx.min.z, bx.max.z]) need = Math.max(need, Math.abs(x) / kx + z, Math.abs(y - ly) / ky + z);
+      fitZ = Math.max(opts.camZ ? opts.camZ * .8 : 7, need); if (!czS) czS = fitZ; }
+    czS += (fitZ - czS) * Math.min(1, dt * 3); const cz = czS, cy = opts.camY || 2.6;
     cam.position.set((Math.random() - 0.5) * shake * 0.08, cy + (Math.random() - 0.5) * shake * 0.08, cz); cam.lookAt(0, opts.lookY || 1.85, 0);
     renderer.render(scene, cam);
   }

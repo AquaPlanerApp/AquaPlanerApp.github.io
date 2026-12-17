@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Golem Master",
-  "short_name": "Golem Master",
+  "name": "Golem Crawler",
+  "short_name": "Golem Crawler",
   "description": "Baue Erz ab, schmiede Waffen und Rüstungen und kämpfe dich mit deinem Golem durch 6 Welten voller Bosse.",
   "lang": "de",
   "start_url": "./",

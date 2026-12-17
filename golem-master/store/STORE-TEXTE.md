@@ -1,13 +1,13 @@
-# Golem Master – Play-Store-Texte und Anleitung
+# Golem Crawler – Play-Store-Texte und Anleitung
 
 ## App-Name (max. 30 Zeichen)
-Golem Master: Schmiede & Kampf
+Golem Crawler: Schmiede & Kampf
 
 ## Kurzbeschreibung (max. 80 Zeichen)
 Baue Erz ab, schmiede epische Waffen und kämpfe mit deinem Golem gegen Bosse!
 
 ## Vollständige Beschreibung
-Werde zum Golem Master!
+Werde zum Golem Crawler!
 
 Dein Golem ist noch klein und schwach – aber das ändert sich schnell. Lass Miner ganz von allein Erz abbauen, schmiede daraus Waffen und Rüstungen und schick deinen Golem in spannende Kämpfe.
 
