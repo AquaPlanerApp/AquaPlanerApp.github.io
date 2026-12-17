@@ -22,6 +22,16 @@ function eyesPair(g, x, y, z, r, iris = '#111', white = '#ffffff', glowC) {
 
 /* ---------------- Monster ---------------- */
 const MON3 = {
+  kraken(c) {
+    const g = new THREE.Group(), mat = M.stone(c), dk = M.stone(col(c, -.35));
+    const hd = mesh(new THREE.SphereGeometry(1.1, 18, 14), mat, 0, 2.2, 0, g); hd.scale.set(1, 1.2, .95);
+    for (const s of [-1, 1]) { mesh(new THREE.SphereGeometry(.24, 12, 10), M.emis('#ffe14a', 1.6), s * .42, 2.0, .9, g); mesh(new THREE.SphereGeometry(.11, 8, 6), M.stone('#111'), s * .42, 2.0, 1.1, g); }
+    const crown = new THREE.Group(); crown.position.y = 3.45; g.add(crown); const gold = M.metal('#ffd23a', .2);
+    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; mesh(new THREE.ConeGeometry(.1, .45, 4), gold, Math.cos(a) * .5, 0, Math.sin(a) * .5, crown); }
+    const tens = [];
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, tg = new THREE.Group(); tg.position.set(Math.cos(a) * .7, 1.2, Math.sin(a) * .7); g.add(tg); for (let k = 0; k < 6; k++) mesh(new THREE.SphereGeometry(.24 - k * .03, 10, 8), k % 2 ? dk : mat, Math.cos(a) * k * .22, -k * .17, Math.sin(a) * k * .22, tg); tens.push(tg); }
+    return { g, anim: (t, s) => { tens.forEach((tg, i) => { tg.rotation.z = Math.sin(t * 2.4 + i) * .25 + (s.wind ? -.4 * s.wk : 0); tg.rotation.x = Math.cos(t * 2 + i) * .2; }); crown.rotation.y = t * .4; } };
+  },
   schleim(c) {
     const g = new THREE.Group(), mat = new THREE.MeshPhysicalMaterial({ color: c, roughness: .12, metalness: 0, clearcoat: 1, transparent: true, opacity: .9 });
     const b = mesh(new THREE.SphereGeometry(1, 24, 18), mat, 0, 1, 0, g); b.scale.set(1.25, 1, 1.1);
@@ -180,9 +190,13 @@ const WTH = [
   { fog: '#16304a', fl: '#2a4a62', wall: '#1d3b50', light: '#9fe3ff', amb: '#ffffff', prop: 'ice' },
   { fog: '#1e0f38', fl: '#24143e', wall: '#1a0e30', light: '#c77dff', amb: '#e6c2ff', prop: 'crystal' },
   { fog: '#0f2412', fl: '#1a3018', wall: '#102010', light: '#9be36a', amb: '#c8ff8a', prop: 'shroom' },
-  { fog: '#0c0914', fl: '#141020', wall: '#0c0814', light: '#8a6aff', amb: '#b48cff', prop: 'shadow' }];
+  { fog: '#0c0914', fl: '#141020', wall: '#0c0814', light: '#8a6aff', amb: '#b48cff', prop: 'shadow' },
+  { fog: '#7aa8d8', fl: '#c8d4e2', wall: '#b8c8dc', light: '#ffffff', amb: '#ffffff', prop: 'sky' },
+  { fog: '#04202c', fl: '#0e3440', wall: '#08242e', light: '#3affd8', amb: '#9ffff0', prop: 'sea' },
+  { fog: '#2a0600', fl: '#2a0a04', wall: '#1a0502', light: '#ffb020', amb: '#ffb04a', prop: 'lava' },
+  { fog: '#000006', fl: '#0a0614', wall: '#05030c', light: '#c8d8ff', amb: '#ffffff', prop: 'void' }];
 function buildArena(scene, w) {
-  const T = WTH[w % 6], g = new THREE.Group(); scene.add(g); const anim = [];
+  const T = WTH[w % WTH.length], g = new THREE.Group(); scene.add(g); const anim = [];
   scene.fog = new THREE.Fog(T.fog, 14, 34); scene.background = new THREE.Color(T.fog);
   // Boden mit Farbrauschen
   const fg = new THREE.PlaneGeometry(60, 30, 60, 30), c = [], base = new THREE.Color(T.fl), p = fg.attributes.position;
@@ -211,6 +225,9 @@ function buildArena(scene, w) {
   if (T.prop === 'crystal') for (let i = 0; i < 12; i++) { const x = (i % 2 ? 1 : -1) * rnd(5, 13), z = rnd(-7, 1), cl = new THREE.Group(); cl.position.set(x, 0, z); g.add(cl); for (let k = 0; k < 4; k++) { const h = rnd(.8, 2.6), cr = mesh(new THREE.OctahedronGeometry(.4, 0), em('#c77dff', .9), rnd(-.4, .4), h / 2, rnd(-.4, .4), cl); cr.scale.y = h; cr.rotation.z = rnd(-.4, .4); } const L = new THREE.PointLight('#c77dff', 5, 5, 2); L.position.set(x, 1.2, z); g.add(L); }
   if (T.prop === 'shroom') for (let i = 0; i < 12; i++) { const x = (i % 2 ? 1 : -1) * rnd(5, 13), z = rnd(-7, 1), s = rnd(.5, 1.4); mesh(new THREE.CylinderGeometry(.12 * s, .16 * s, 1.2 * s, 8), M.stone('#e8dcc0'), x, .6 * s, z, g); const cp = mesh(new THREE.SphereGeometry(.6 * s, 12, 8, 0, TAU, 0, Math.PI / 2), em(i % 3 ? '#9be36a' : '#e05a5a', .7), x, 1.15 * s, z, g); }
   if (T.prop === 'shadow') { const moon = glow('#d8ccff', 6, .5); moon.position.set(6, 9, -12); g.add(moon); for (let i = 0; i < 8; i++) { const x = (i % 2 ? 1 : -1) * rnd(6, 14); mesh(rockGeo(.5, rnd(3, 7), .5, .1, 2, i), M.stone('#1a1428'), x, 2, rnd(-8, -2), g); } }
+  if (T.prop === 'sky') { for (let i = 0; i < 14; i++) { const cl = new THREE.Group(), x = (i % 2 ? 1 : -1) * rnd(4, 15); cl.position.set(x, rnd(.2, 1.5), rnd(-9, 1)); g.add(cl); for (let k = 0; k < 4; k++) mesh(new THREE.SphereGeometry(rnd(.5, 1.1), 10, 8), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, emissive: '#bcd8ff', emissiveIntensity: .2 }), rnd(-1, 1), rnd(0, .5), rnd(-.5, .5), cl); anim.push(tt => { cl.position.x = x + Math.sin(tt * .2 + i) * .5; }); } for (const x of [-7, 7]) mesh(new THREE.CylinderGeometry(.6, .7, 10, 10), M.stone('#e8eef8'), x, 5, -7, g); }
+  if (T.prop === 'sea') { for (let i = 0; i < 16; i++) { const x = (i % 2 ? 1 : -1) * rnd(4, 14), h = rnd(2, 6); const k = mesh(new THREE.CylinderGeometry(.06, .1, h, 6), M.stone('#2a8a5a'), x, h / 2, rnd(-8, 1), g); k.castShadow = false; anim.push(tt => { k.rotation.z = Math.sin(tt * 1.2 + i) * .15; }); } for (let i = 0; i < 6; i++) { const cr = mesh(new THREE.DodecahedronGeometry(rnd(.3, .7), 0), M.emis(['#ff6a9a', '#3affd8', '#ffb020'][i % 3], .5), (i % 2 ? 1 : -1) * rnd(5, 12), .3, rnd(-6, 2), g); } scene.fog.near = 8; scene.fog.far = 26; }
+  if (T.prop === 'void') { for (let i = 0; i < 200; i++) { const st = mesh(new THREE.SphereGeometry(rnd(.02, .07), 4, 4), new THREE.MeshBasicMaterial({ color: '#ffffff' }), rnd(-30, 30), rnd(2, 20), rnd(-25, -12), g); st.castShadow = false; } const pl = glow('#8a6aff', 9, .5); pl.position.set(-8, 10, -18); g.add(pl); const rg = new THREE.Mesh(new THREE.TorusGeometry(3, .2, 6, 40), M.emis('#c8a8ff', .8)); rg.position.set(-8, 10, -18.5); rg.rotation.x = 1.2; g.add(rg); anim.push(tt => { rg.rotation.z = tt * .2; }); }
   if (T.prop === 'rocks') for (let i = 0; i < 10; i++) { const x = (i % 2 ? 1 : -1) * rnd(5, 13), s = rnd(.4, 1.2); mesh(rockGeo(s * 1.4, s, s * 1.2, .3, 2, i), M.stone(col(T.fl, .15)), x, s / 2, rnd(-7, 2), g); }
   // Schwebende Partikel
   const n = 70, geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), sd = [];
@@ -250,7 +267,7 @@ export function mountFight(el, cfg) {
   const enGlow = glow('#ffc24a', tgtH * 1.6, 0); enGlow.position.y = tgtH * .55; en.add(enGlow);
   const enLight = new THREE.PointLight('#ffc24a', 0, 8, 2); enLight.position.set(0, tgtH * .6, 1.5); en.add(enLight);
   // Begleiter
-  let pet = null, petAnim = null; if (cfg.pet) { const pp = buildPet(cfg.pet); pet = new THREE.Group(); pet.add(pp.g); fitTo(pet, cfg.pet === 'kiesel' ? 1.7 : 1.35); scene.add(pet); petAnim = pp.anim; }
+  let pet = null, petAnim = null; if (cfg.pet) { const pp = buildPet(cfg.pet, cfg.petEvo || 0); pet = new THREE.Group(); pet.add(pp.g); fitTo(pet, cfg.pet === 'kiesel' ? 1.7 : 1.35); scene.add(pet); petAnim = pp.anim; }
   const trail = gol.R.weapon ? new Trail(scene, cfg.golem.eq.waffe && cfg.golem.eq.waffe.el ? cfg.golem.eq.waffe.el.c : '#fff2c0', 12) : null;
   const hitL = new THREE.PointLight('#ffd27a', 0, 7, 2); scene.add(hitL); let lastFlash = false, lastT = performance.now(), lastWalk = 0, prevArm = 0;
   // Schatten-Kontakt (weiche Kreise)
