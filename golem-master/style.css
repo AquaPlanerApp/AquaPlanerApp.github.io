@@ -594,3 +594,17 @@ button.mini{min-height:38px;padding:4px 10px;font-size:13px}
 .shaft.dig{border-style:dashed;opacity:.9}
 .lgh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .mine .m3d{aspect-ratio:2.6/1}.mine .m3d>svg{height:100%;width:100%;object-fit:cover}
+/* Talentbaum, Klassen, Fähigkeiten */
+.ttree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tbr{display:flex;flex-direction:column;align-items:stretch;gap:0}.tbh{text-align:center;color:var(--bc);font-size:13px;margin-bottom:4px}
+.tnode{min-height:76px;padding:6px 4px;border-radius:12px;border:2px solid color-mix(in srgb,var(--bc) 35%,transparent);background:#0006;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.tnode b{font-size:12px;line-height:1.1}.tnode small{font-size:9.5px;line-height:1.15;opacity:.75}.tnode .trk{font-size:11px;font-weight:800;color:var(--bc)}
+.tnode.has{background:color-mix(in srgb,var(--bc) 18%,#000);border-color:var(--bc)}.tnode.max{box-shadow:0 0 10px color-mix(in srgb,var(--bc) 60%,transparent)}
+.tnode.lk{opacity:.4}.tnode:disabled{cursor:default}.tnode.has:disabled,.tnode.max:disabled{opacity:1}
+.tln{display:block;width:3px;height:8px;margin:0 auto;background:color-mix(in srgb,var(--bc) 50%,transparent)}
+.clsg,.sklg{display:grid;gap:6px}.clsg{grid-template-columns:repeat(3,minmax(0,1fr))}
+.clsb{min-height:96px;padding:8px 4px;border-radius:14px;background:#0006;border:2px solid #4a3a2a;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.clsb span{font-size:26px}.clsb b{font-size:13px}.clsb small{font-size:10px;opacity:.75;line-height:1.2}.clsb.on{border-color:var(--glow);background:#3a2410;box-shadow:0 0 12px #ff8a2a66}
+.sklb{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 12px;min-height:50px;border-radius:12px;background:#0006;border:2px solid #4a3a2a}
+.sklb b{font-size:14px}.sklb small{font-size:11.5px;opacity:.75}.sklb.on{border-color:var(--glow);background:#3a2410}.sklb.lk{opacity:.45}
+#salv small{display:block;font-size:10px;opacity:.8}
