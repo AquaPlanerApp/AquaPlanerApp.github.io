@@ -348,7 +348,7 @@ function popOre(o){if(M3&&M3.alive&&$('#m3d.on')){M3.pop(o.c);return}const g=$('
 /* ================= Header / Live ================= */
 function header(){
  $('#ores').innerHTML=`<button id="plvB" class="plv" aria-label="Meister-Level">Lv <b>${S.plv}</b><i style="width:${S.xp/xpNeed(S.plv)*100}%"></i></button>`+ORES.filter((o,i)=>i<Math.max(2,S.depth)||S.bar[o.id]).map((o,i)=>`<span class="ore" title="${o.n}-Barren">${barI(o.c)}<span data-l="bar-${o.id}">${fmt(S.bar[o.id])}</span></span>`).join('');
- dailyRoll();$('#gift').disabled=tutOn();$('#gift').classList.toggle('glow',giftOpen());$('#quests').disabled=tutOn();live()}
+ dailyRoll();if(!tutOn())twWeek();$('#gift').disabled=tutOn();$('#gift').classList.toggle('glow',giftOpen());$('#quests').disabled=tutOn();live()}
 let lastC=null;
 function live(){
  if(!tutOn()&&!S.quests.length)initQuests();
@@ -544,7 +544,7 @@ function vFight(){
  <div style="text-align:right"><b class="num" style="font-size:22px;color:var(--glow)">Tiefe ${S.tw.floor}</b><div class="mut">Rekord: ${S.tw.best}</div></div></div>
  ${S.tw.hp!==null?`<div class="mut" style="margin-top:6px">Laufender Abstieg · ${ic('heart')} ${Math.round(S.tw.hp)} Leben übrig</div>`:''}
  <button id="tower" class="${towerOpen()?'go':''}" style="width:100%;margin-top:10px" ${towerOpen()?'':'disabled'}>${towerOpen()?(S.tw.hp!==null?'Weiter hinab':'Abstieg starten'):'Schaffe zuerst Dungeon 1 auf Leicht'}</button>
- <p class="mut" style="font-size:12px;margin:6px 0 0">Alle 5 Räume eine Kiste. Nach jedem Sieg +20 % Leben.</p></div>`}
+ <p class="mut" style="font-size:12px;margin:6px 0 0">Boss + Meilenstein-Kiste alle 10 Tiefen · +20 % Leben pro Sieg · Diese Woche: Tiefe ${(S.tw.wk&&S.tw.wk.id===wkId())?S.tw.wk.best:0} (Belohnung am Montag)</p></div>`}
 
 function dgStart(){const D=S.dg;if(D.act&&D.act.d===undefined)D.act=null;if(D.act)return dgModal();
  const d=Math.min(S.dgy.d,DGN-1),t=S.dgy.t[d]||0;if(!dgOpenT(d,t))return toast('Diese Stufe ist noch gesperrt.');
@@ -623,7 +623,7 @@ function dgFinish(A,picks){const d=A.d,t=A.t,k=dk(d,t),first=!dgClr(d,t),mx=stat
 function dgUnlock(d){S.w=Math.max(S.w,Math.min(WORLDS.length-1,d+1));if(d>=DGN-1)S.cleared=true;
  const nb=BPS.filter(b=>b.un.b===d&&!S.bps.has(b.id)),ns=SKINS.filter(s=>s.un.b===d&&!S.skins.has(s.id));nb.forEach(b=>S.bps.add(b.id));ns.forEach(s=>S.skins.add(s.id));const np=PETS.filter(p=>p.un.b===d&&givePet(p.id));
  return (nb.length?`<p><b>Neue Baupläne:</b> ${nb.map(b=>b.n).join(', ')}</p>`:'')+(ns.length?`<p><b>Neuer Golem-Skin:</b> ${ns.map(s=>s.n).join(', ')}</p>`:'')+(np.length?`<p><b>Neuer Begleiter:</b> ${np[0].n}!</p>`:'')}
-function towerFoe(f){const wi=Math.floor((f-1)/3)%WORLDS.length,W=WORLDS[wi],boss=f%5===0,ff=boss?W.boss:pick(W.foes),idx=Math.round(5+f*1.35);
+function towerFoe(f){const wi=Math.floor((f-1)/3)%WORLDS.length,W=WORLDS[wi],boss=f%10===0,ff=boss?W.boss:pick(W.foes),idx=Math.round(5+f*1.35);
  return{n:ff[0],type:ff[1],c:ff[2],boss,tower:wi,idx,hp:Math.round(eHP(idx)*(boss?2:1)*.8),dmg:Math.round(eDMG(idx)*(boss?1.25:1)*.85),sc:boss?1.05:.8}}
 
 /* ================= Kampf-Engine ================= */
@@ -820,7 +820,7 @@ function loop(now){if(!F||F.phase==='done'||!$('#plG'))return;
  if(F.hold>0)F.hold-=dt;else if(!F.paused&&!$('.modal')){F.t+=dt;step(dt)}
  document.body.classList.toggle('infight',F.phase!=='done');
  draw();
- if(F.phase==='end'&&F.t-F.endT>1200){F.phase='done';result();return}
+ if(F.phase==='end'&&F.t-F.endT>(F.tower?450:1200)){F.phase='done';result();return}
  requestAnimationFrame(loop)}
 function step(dt){const T=F.t,P=F.P,E=F.E,en=F.en;
  const due=F.ev.filter(v=>T>=v.t);F.ev=F.ev.filter(v=>T<v.t);due.forEach(v=>v.f());
@@ -828,7 +828,7 @@ function step(dt){const T=F.t,P=F.P,E=F.E,en=F.en;
  P.sta=Math.min(100,P.sta+dt*(T-P.spent>450?.03:.012)*(frozen()?.5:1)*F.ps.reg);
  P.kb*=.85;E.kb*=.85;F.shake*=.85;F.flash*=.9;
  const meet=en.arena?224:212;
- if(F.phase==='walk'){P.x=Math.min(88,P.x+dt*.17);E.x=Math.max(meet,E.x-dt*.17);if(P.x>=88&&E.x<=meet){F.phase='fight';E.st='idle';E.t=T+1000;
+ if(F.phase==='walk'){const ws=F.tower?.45:.17;P.x=Math.min(88,P.x+dt*ws);E.x=Math.max(meet,E.x-dt*ws);if(P.x>=88&&E.x<=meet){F.phase='fight';E.st='idle';E.t=T+1000;
    if(en.boss&&!F.farm){big(en.n.toUpperCase(),'#ff4b3b');F.shake=14;sfx.boss();buzz(120);E.t=T+1600}else if(en.elite){big('ELITE!','#ffd23a');sfx.boss();if(!S.tips.has('elite'))tip('elite')}}return}
  if(F.phase!=='fight')return;
  // Statuseffekte
@@ -1004,12 +1004,27 @@ function draw(){const T=F.t,P=F.P,E=F.E,en=F.en;
    ex:en.arena?ex+56:ex+70*sc,efeet:en.arena?ey+131:ey+164*sc,erot:rot,esy:sy,sq,eop:isNaN(eo)?1:eo,wind:E.st==='wind',wk:E.st==='wind'?Math.min(1,(T-E.wS)/E.cur.w):0,strike:E.st==='strike',breath:E.st==='breath',guard:E.st==='guard',
    eflash:T-(E.flashT||-1e9)<90,glowC:red?'#ff2b2b':'#ffc24a',elC:F.ps.el?EL[F.ps.el.k].c:null,glowO:E.st==='wind'?Math.max(0,(red?.3:.12)+.1*Math.sin(T/50)):0,petx,pety,zoom:F.zoom,zx:F.zx,shx,shy})}catch(e){console.warn(e);F.f3=null;$('.swrap').classList.remove('f3d')}}}
 function fin(win){F.phase='end';F.win=win;F.endT=F.t;F.P.web=null;buzz(win?[40,40,90]:[250]);if(win){ring(ecx(),130,'#ffd23a',70,9);ring(ecx(),130,'#ffffff',50,5);debris(ecx(),150,F.en.c||'#8a6a4a',12);slowmo(650,1.15,ecx());F.flash=.8;sparks(ecx(),110,F.en.c||'#ff8a3a',22);sparks(ecx(),120,'#ffd23a',26);sparks(ecx(),140,'#ffffff',14);coinFly()}big(win?(F.stat.fin?'FINISHER K.O.!':F.en.boss?'BOSS K.O.!':'K.O.!'):'BESIEGT',win?'#ffc24a':'#ff5d5d');musicStop();setTimeout(win?sfx.win:sfx.lose,150);if(win)setTimeout(()=>confetti(60),400)}
+const wkId=()=>Math.floor((Date.now()/864e5+3)/7);
+function twWeek(){const T_=S.tw,w=wkId();if(!T_.wk)T_.wk={id:w,best:0};if(T_.wk.id===w)return;const b=T_.wk.best;T_.wk={id:w,best:0};if(b<=0)return;
+ const g=Math.min(200,5+b*3),c=b>=30?'kristall':b>=20?'gold':b>=10?'eisen':'holz';S.gems+=g;note('Wochen-Rekord 🏆',`<p>Letzte Woche bist du bis <b>Tiefe ${b}</b> gekommen!</p><p>Belohnung: +${g} ${ic('gem')} und eine Kiste.</p>`,'Kiste öffnen',()=>chest('Wochen-Belohnung',c))}
+function twStat(fl){S.tw.best=Math.max(S.tw.best,fl);twWeek();S.tw.wk.best=Math.max(S.tw.wk.best,fl)}
 function towerResult(f,stars){const fl=S.tw.floor;
- if(!f.win){S.tw.best=Math.max(S.tw.best,fl-1);S.tw.floor=1;S.tw.hp=null;note('Gefallen! 💥',`<p>Du bist auf <b>Tiefe ${fl}</b> gescheitert.</p><p>Rekord: <b class="num" style="color:var(--glow)">${S.tw.best}</b></p><p class="mut">Der nächste Abstieg beginnt wieder bei Tiefe 1, mit vollen Leben.</p>`,'Okay');return}
- const c=Math.round(12*Math.pow(1.12,fl)*(1+.04*S.tal.luck));S.coins+=c;S.tw.best=Math.max(S.tw.best,fl);S.tw.floor=fl+1;S.tw.hp=Math.min(f.P.max,f.P.hp+f.P.max*.2);
- const ch=fl%5===0?(fl>=20?'kristall':fl>=15?'gold':fl>=10?'eisen':'holz'):null;
- const d=modal(`<h2>Tiefe ${fl} geschafft!</h2>${summary(f,stars)}<p>+${fmt(c)}<i class="co"></i> · ${ic('heart')} ${Math.round(S.tw.hp)}/${f.P.max} Leben (+20 %)</p>${ch?`<p><b>Tiefen-Kiste!</b></p>`:''}<div class="row" style="justify-content:center"><button id="twLater">Später</button><button class="go" id="twNext">Tiefe ${fl+1}</button></div>`);
- if(ch){d.querySelector('.row').style.display='none';d.insertAdjacentHTML('beforeend','');const b=document.createElement('button');b.className='go big-btn';b.textContent='Kiste öffnen';d.querySelector('.box').append(b);b.onclick=e=>{e.stopPropagation();d.remove();chest(`Gruft-Kiste Tiefe ${fl}`,ch)}}}
+ if(!f.win){twStat(fl-1);S.tw.floor=1;S.tw.hp=null;
+  const d=modal(`<h2>Gefallen auf Tiefe ${fl} 💥</h2><div class="twres"><div><span>Rekord</span><b>${S.tw.best}</b></div><div><span>Diese Woche</span><b>${S.tw.wk.best}</b></div></div>
+  <button class="go big-btn" id="twAgain" style="width:100%">Neuer Abstieg ▶</button><button id="twBack" style="width:100%;margin-top:8px">Zurück</button>`);
+  d.querySelector('#twAgain').onclick=()=>{d.remove();startFight(false,false,true)};d.querySelector('#twBack').onclick=()=>{d.remove();render()};return}
+ const c=Math.round(12*Math.pow(1.12,Math.min(fl,60))*(1+.04*S.tal.luck));S.coins+=c;twStat(fl);S.tw.floor=fl+1;S.tw.hp=Math.min(f.P.max,f.P.hp+f.P.max*.2);trk('tower',1);
+ const ms=fl%10===0;let extra='';
+ if(ms){const t=fl>=40?'kristall':fl>=20?'gold':'eisen',L=chestLoot(t),g=5+fl;S.gems+=g;L.unshift({ic:ICO.gem||ic('gem'),t:'+'+g,s:'Kristalle',r:2});
+  extra=`<p style="text-align:center;color:#ffd23a;margin:4px 0">🏆 Meilenstein Tiefe ${fl}!</p><div class="loot">${L.map(l=>`<div class="lcard r${l.r}"><div class="lic">${l.ic}</div><b>${l.t}</b><small class="mut">${l.s}</small></div>`).join('')}</div>`;sfx.lucky();confetti(40)}
+ else if(fl%5===0){S.gems+=3;extra=`<p class="mut" style="text-align:center;margin:2px 0">+3 ${ic('gem')} Zwischenbonus</p>`}
+ const d=modal(`<div class="twq"><div class="twh"><b>Tiefe ${fl} ✓</b><span>+${fmt(c)}<i class="co"></i></span></div>
+  <div class="xpb hpb"><i style="width:${S.tw.hp/f.P.max*100}%"></i><span>${ic('heart')} ${fmt(Math.round(S.tw.hp))} / ${fmt(f.P.max)} (+20 %)</span></div>${extra}
+  <button class="go big-btn twgo" id="twNext" style="width:100%">Weiter ▶ Tiefe ${fl+1}${(fl+1)%10===0?' 👑':''}</button>${ms?'':'<div class="twauto"><i></i></div>'}
+  <button id="twLater" style="width:100%;margin-top:6px;font-size:13px">Pause</button></div>`);
+ let gone=false;const go_=()=>{if(gone)return;gone=true;d.remove();startFight(false,false,true)};
+ d.querySelector('#twNext').onclick=go_;d.querySelector('#twLater').onclick=()=>{gone=true;d.remove();render()};
+ if(!ms){const bar=d.querySelector('.twauto i');requestAnimationFrame(()=>{bar.style.transition='width 2.2s linear';bar.style.width='0%'});setTimeout(()=>{if(d.isConnected)go_()},2200)}}
 function summary(f,stars){const st=f.stat,secs=Math.round(f.t/1000);
  return `<div class="stars">${[1,2,3].map(i=>`<i class="${i<=stars?'':'off'}" style="animation-delay:${i*.18}s">⭐</i>`).join('')}</div>
  <div class="sl" style="text-align:left"><div><span>Zeit</span><b>${secs} s</b></div><div><span>Perfekt geblockt</span><b>${st.perf}</b></div><div><span>Ausgewichen</span><b>${st.dodge}</b></div><div><span>Konter</span><b>${st.ko}</b></div><div><span>Beste Combo</span><b>x${st.maxC}</b></div><div><span>Schaden erlitten</span><b>${Math.round(st.taken)}</b></div></div>`}
@@ -1483,7 +1498,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><div class="sl" st
  <div><span>Musik-Lautstärke</span><input type="range" id="vM" min="0" max="100" value="${Math.round(SND.mvol*100)}" aria-label="Musik-Lautstärke"></div>
  <div><span>📳 Vibration</span><button id="tVib">${S.vib?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
- <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v3.1</p>`);
+ <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v3.2</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -1633,9 +1648,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(ds.skin){const k=SK(ds.skin);if(!S.skins.has(k.id)){if(k.un.c&&S.coins>=k.un.c){S.coins-=k.un.c;S.skins.add(k.id)}else return}S.skin=k.id;return render()}
  if(t.id==='startFight')return startFight(false);
  if(t.id==='arena')return startFight(true);
- if(t.id==='tower'||t.id==='twNext'){$$('.modal').forEach(m=>m.remove());return startFight(false,false,true)}
+ if(t.id==='tower'){$$('.modal').forEach(m=>m.remove());return startFight(false,false,true)}
  if(t.id==='twLater'){$$('.modal').forEach(m=>m.remove());return render()}
- if(t.id==='flee'){if(F&&F.tower){S.tw.best=Math.max(S.tw.best,S.tw.floor-1);S.tw.floor=1;S.tw.hp=null}F=null;musicStop();document.body.classList.remove('infight');return render()}
+ if(t.id==='flee'){if(F&&F.tower){twStat(S.tw.floor-1);S.tw.floor=1;S.tw.hp=null}F=null;musicStop();document.body.classList.remove('infight');return render()}
  if(t.id==='gift'||t.id==='tGift')return giftModal();
  if(t.id==='dgGo')return dgStart();
  if(t.id==='profB')return profModal();

@@ -569,3 +569,7 @@ img.snap{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 8px #000a
 .ln{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 8px #fff}
 .pins{display:flex;justify-content:center;gap:12px;margin-top:10px}.pins i{width:26px;height:26px;border-radius:50%;background:#2a1f18;border:2px solid #4a3a2a}.pins i.ok{background:#5ad36a;border-color:#9fffb0}.pins i.no{background:#a83a2a;border-color:#ff6a4a}
 @keyframes dgsh{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+/* Endlos-Gruft schnell */
+.twq .twh{display:flex;justify-content:space-between;align-items:center;font-size:22px;margin-bottom:8px}.twq .twh b{color:var(--glow)}.twq .twh span{font-size:16px}
+.twgo{margin-top:10px;font-size:20px}.twauto{height:5px;border-radius:5px;background:#0006;overflow:hidden;margin-top:6px}.twauto i{display:block;height:100%;width:100%;background:var(--glow)}
+.twres{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}.twres div{background:#0005;border-radius:12px;padding:10px;text-align:center}.twres span{display:block;font-size:12px;opacity:.7}.twres b{font-size:26px;color:var(--glow)}
