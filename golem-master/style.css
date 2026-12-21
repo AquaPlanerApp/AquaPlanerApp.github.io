@@ -214,7 +214,7 @@ svg.g3{filter:drop-shadow(0 0 4px #c77dff)}svg.g4{filter:drop-shadow(0 0 6px #ff
 .frow2{display:grid;grid-template-columns:1fr 92px;gap:8px;margin-top:10px}
 .act.sp{min-height:54px;background:linear-gradient(#3a2a1c,#22180f);border:2px solid #6a4a2a;font-size:19px;box-shadow:0 4px 0 #120d0a}
 .act.sp .m{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ff6a2b,#ffc24a);opacity:.85;transform:none}
-.act.sp.ready{color:#2a1203;animation:tpulse .5s infinite alternate}
+.act.sp.ready{color:#2a1203;animation:pulse .5s infinite alternate}
 .act.pot{min-height:54px;background:linear-gradient(#b0306a,#6a1240);box-shadow:0 4px 0 #3a0820,inset 0 2px 0 #ff9ac4;font-size:17px}
 .slash{animation:sl .28s ease-out forwards}@keyframes sl{to{opacity:0}}
 .fn{font-family:var(--disp);font-size:24px;paint-order:stroke;stroke:#000;stroke-width:5px;animation:fl .9s ease-out forwards}
