@@ -540,7 +540,7 @@ const SPD={kraken:.9,pilz:1.05,geist:.85,mycel:1,shadow:.8,schleim:1.15,goblin:.
 const MV={x:['Spezial','#ff6ad8'],n:['Normal','#ffc24a'],c:['Kombo','#ffa04a'],h:['Schwer','#ff4b3b'],g:['Deckung','#55a8ff'],f:['Finte','#c77dff']};
 function foe(wi=S.w,st=S.st){const w=WORLDS[wi],idx=wi*10+st-1,boss=st===10,f=boss?w.boss:w.foes[(st-1)%3];
  return{n:f[0],type:f[1],c:f[2],boss,idx,hp:idx?Math.round(eHP(idx)*(boss?2.4:1)):55,dmg:idx?Math.round(eDMG(idx)*(boss?1.3:1)):9,sc:boss?1.05:.8}}
-function moveSet(type,idx){const m={...MOVES[type]};if(idx<3)delete m.h;if(idx<4)delete m.c;if(idx<7)delete m.f;if(idx<9)delete m.g;if(!m.n)m.n=2;return m}
+function moveSet(type,idx){const m={...MOVES[type]};if(idx>=5)m.m=1;if(idx>=12)m.d=1;if(idx<3)delete m.h;if(idx<4)delete m.c;if(idx<7)delete m.f;if(idx<9)delete m.g;if(!m.n)m.n=2;return m}
 const rank=t=>t<100?['Bronze','#cd8a4a']:t<300?['Silber','#cfd8e6']:t<700?['Gold','#f2c230']:['Diamant','#6fe3ff'];
 const eHP=i=>205*Math.pow(1.17,Math.min(i,30))*Math.pow(1.07,Math.max(0,i-30)),eDMG=i=>15*Math.pow(1.13,Math.min(i,30))*Math.pow(1.045,Math.max(0,i-30));
 const prevStage=()=>S.st>1?[S.w,S.st-1]:S.w>0?[S.w-1,9]:null;
@@ -586,7 +586,9 @@ function dgModal(msg){const D=S.dg,A=D.act;if(!A)return;const mx=stats().hp,hp=A
  <div class="xpb hpb"><i style="width:${hp/mx*100}%"></i><span>${ic('heart')} ${fmt(Math.round(hp))} / ${fmt(mx)}</span></div>
  <div class="dgfoe">${monSVG(e)}<div><div class="mut">Raum ${A.f}/${DGF}${kind==='boss'?' · Endboss':kind==='elite'?' · Elite':''}</div><b style="font-size:18px">${e.n}</b><div class="mut">❤️ ${fmt(e.hp)} · ⚔ ${fmt(e.dmg)}</div></div></div>
  <button id="dgFight" class="go big-btn" style="width:100%;margin-top:10px">⚔ Kämpfen</button>
- <div class="row" style="gap:8px;margin-top:8px"><span class="mut" style="font-size:12px;flex:1">🧪 ${S.potions} Tränke · Die Beute gibt es erst nach dem Endboss.</span><button id="dgOut" style="font-size:13px">Aufgeben</button></div>`);
+ <div class="row" style="gap:8px;margin-top:8px"><span class="mut" style="font-size:12px;flex:1">🧪 ${S.potions} Tränke · Die Beute gibt es erst nach dem Endboss.</span>${dgClr(A.d,A.t)?`<button id="dgAuto" class="${A.auto?'on':''}" style="font-size:13px">⚡ Auto ${A.auto?'AN':'AUS'}</button>`:''}<button id="dgOut" style="font-size:13px">Aufgeben</button></div>`);
+ const au=d.querySelector('#dgAuto');if(au)au.onclick=()=>{A.auto=!A.auto;d.remove();dgModal(A.auto?'⚡ Auto-Kampf an: dein Golem kämpft allein (Minigames werden übersprungen).':'Auto-Kampf aus.')};
+ if(A.auto)setTimeout(()=>{if(d.isConnected&&S.dg.act===A&&A.auto)d.querySelector('#dgFight').click()},1100);
  d.querySelector('#dgFight').onclick=()=>{d.remove();sfx.tap();A.kind=kind;startFight(false,false,false,false,true)};
  d.querySelector('#dgOut').onclick=()=>{d.querySelector('#dgOut').outerHTML='<button id="dgOut2" class="danger" style="font-size:13px">Wirklich? Beute weg</button>';d.querySelector('#dgOut2').onclick=()=>{D.act=null;d.remove();toast('Dungeon verlassen.');render()}}}
 function dungeonFoe(kind){const A=S.dg.act,d=A.d,t=A.t,W=WORLDS[d],boss=kind==='boss',ff=boss?W.boss:W.foes[A.f%3],idx=Math.max(1,d*7+TIERI[t]+(boss?6:Math.round(A.f*.6)));
@@ -594,10 +596,10 @@ function dungeonFoe(kind){const A=S.dg.act,d=A.d,t=A.t,W=WORLDS[d],boss=kind==='
  if(kind==='elite'){e.hp=Math.round(e.hp*1.45);e.dmg=Math.round(e.dmg*1.15);e.elite=true}return e}
 function dgResult(f){const A=S.dg.act;if(!A)return;A.hp=Math.max(0,f.P.hp);S.dg.lastF=A.f;
  if(!f.win){S.dg.act=null;trk('dgfail',1);note('Im Dungeon gefallen 💥',`<p>${WORLDS[A.d].n} (${tierN(A.t)}) war zu stark. Die Beute ist verloren.</p><p class="mut">Tipp: bessere Ausrüstung schmieden, Golem leveln oder eine leichtere Stufe farmen.</p>`,'Okay',()=>render());return}
- if(A.kind==='boss')return lockPick(A);
+ if(A.kind==='boss')return A.auto?dgFinish(A,1):lockPick(A);
  A.f++;
- if(A.f===A.trap)return trapGame(A);
- if(A.f===A.rune)return runeGame(A);
+ if(!A.auto&&A.f===A.trap)return trapGame(A);
+ if(!A.auto&&A.f===A.rune)return runeGame(A);
  dgModal(A.kind==='elite'?'💀 Elite besiegt!':'⚔ Sieg! Weiter geht’s.')}
 /* ---- Minigame: Fallen-Gang ---- */
 function trapGame(A){const mx=stats().hp;let r=0,hits=0,lane=1,busy=false;const R_=5;
@@ -670,7 +672,7 @@ const BOSSX={troll:'rock',spider:'web',colossus:'slam',dragon:'breath',mycel:'sp
 const XN={rock:'Felsbrocken',web:'Netz',slam:'Frost-Stampfer',breath:'Feueratem',spore:'Sporenwolke',blink:'Schattensprung'};
 const TGI={n:['!','#ffc24a'],f:['!','#ffc24a'],h:['!!','#ff4b3b'],rock:['🪨','#ff4b3b'],web:['🕸','#ff4b3b'],slam:['❄','#ff4b3b'],breath:['🔥','#ff9a2a'],spore:['☁','#ff4b3b'],blink:['⚡','#ff4b3b']};
 const DODGE=k=>k==='h'||k==='rock'||k==='web'||k==='slam'||k==='spore'||k==='blink';
-const TIPS={
+const TIPS={m:['Mix-Kombo','Erst ein normaler Schlag (<b>Blocken</b>), dann sofort ein schwerer (<b>Ausweichen</b>)! Schau genau auf das Zeichen.'],d:['Doppelschlag','Zwei schwere Schläge hintereinander: <b>zweimal ausweichen</b>!'],r:['Raserei','Der Boss dreht durch: viele schnelle Schläge. <b>Blocke</b> im Takt und weiche am Ende aus!'],
  fin:['Finisher!','Der Gegner ist fast besiegt. Drück jetzt <b>Schwer</b> für einen <b>Finisher</b>: ein Sprung-Angriff, der ihn sofort erledigt!'],
  chain:['Ketten-Angriff','Wenn <b>Leicht</b> golden leuchtet, tipp genau dann wieder. 3 Treffer im Takt = <b>KETTE x3</b> mit viel mehr Schaden!'],
  start:['So kämpfst du','<b>Leicht</b> ist ein schneller Schlag, <b>Schwer</b> ist langsam, aber stark und unterbricht den Gegner.<br><br>Jede Aktion kostet <b>Ausdauer</b> (gelber Balken unter deinem Leben). Ist sie leer, musst du kurz durchatmen.'],
@@ -801,6 +803,7 @@ function startFight(arena,farm,tower,daily,dung){
   P:{x:-80,hp:ps.hp,max:ps.hp,sta:100,spent:-1e9,busy:0,stag:0,cdL:0,cdH:0,cdB:0,cdD:0,blockT:-1e9,dodgeT:-1e9,swingT:-1e9,heavyT:-1e9,spinT:-1e9,kb:0,meter:0,combo:0,ko:0,burn:0,frost:0,poison:0,web:null,tick:0,potT:-1e9},
   E:{x:440,st:'walk',t:0,q:[],cur:null,wS:0,kb:0,ph:1,bleed:0,btick:0,bite:0}};
  if(tower&&S.tw.hp!==null)F.P.hp=Math.min(F.P.max,Math.max(1,S.tw.hp));
+ if(dung&&S.dg.act&&S.dg.act.auto)F.auto=true;
  if(dung&&S.dg.act&&S.dg.act.hp!==null)F.P.hp=Math.min(F.P.max,Math.max(1,S.dg.act.hp));
  S.tab='fight';nav();$('#view').innerHTML=fightView();tutHL();$('#view').scrollTop=0;
  if(tower&&!S.tips.has('tower'))tip('tower');else if(!S.tips.has('start'))tip('start');else if(S.potions>0&&!S.tips.has('pot'))tip('pot');
@@ -864,9 +867,11 @@ function step(dt){const T=F.t,P=F.P,E=F.E,en=F.en;
   if(T<P.poison){const d=Math.max(1,Math.round(P.max*.03));P.hp-=d;fxT(124,140,'-'+d,'#9be36a',15);F.stat.taken+=d}
   if(T<E.bleed){const d=Math.max(1,Math.round(F.ps.dmg*.35));en.hp-=d;fxT(ecx()+10,150,'-'+d,'#ff4a5a',15)}}
  if(F.pet&&T>=F.pet.next)petAct();
+ if(F.auto&&!F.paused)autoAI();
  if(P.web){if(T>=E.bite){E.bite=T+700;const d=Math.max(1,Math.round(en.dmg*.25));P.hp-=d;F.stat.taken+=d;fxT(140,110,'-'+d,'#ff5d5d',17);F.hurt=.6}
   if(T>=P.web.until){P.web=null}}
- if(en.boss&&E.ph===1&&en.hp<=en.max/2){E.ph=2;en.spd*=.72;en.dmg=Math.round(en.dmg*1.25);big('WÜTEND!','#ff4b3b');sfx.boss();F.shake=10;if(!S.tips.has('rage')){tip('rage');return}}
+ if(en.boss&&E.ph===2&&en.hp<=en.max*.2){E.ph=3;en.spd*=.85;en.moves.r=(en.moves.r||0)+3;big('LETZTE KRAFT!','#ff2a1a');sfx.boss();F.shake=14;F.flash=.5}
+ if(en.boss&&E.ph===1&&en.hp<=en.max/2){E.ph=2;en.spd*=.72;en.dmg=Math.round(en.dmg*1.25);en.moves.r=1;big('WÜTEND!','#ff4b3b');sfx.boss();F.shake=10;if(!S.tips.has('rage')){tip('rage');return}}
  if(P.meter>=100&&!S.tips.has('sp')){tip('sp');return}
  if(E.st==='idle'&&T>=E.t)pickMove();
  else if(E.st==='wind'){if(E.cur.k==='f'&&T>=E.wS+E.cur.w*.7){E.st='idle';E.t=T+R(500,900);E.q=[];fxT(ecx(),70,'Finte!','#c77dff',20);if(!S.tips.has('f'))tip('f')}else if(T>=E.t){E.cur.k==='breath'?startBreath():eStrike()}}
@@ -875,14 +880,21 @@ function step(dt){const T=F.t,P=F.P,E=F.E,en=F.en;
  else if(E.st==='recover'&&T>=E.t){E.st='idle';E.t=T+(tutOn()?R(630,1800):R(250,800))*en.spd}
  else if((E.st==='guard'||E.st==='stun')&&T>=E.t){E.st='idle';E.t=T+400}
  if(en.hp<=0)fin(true);else if(P.hp<=0){if(F.ps.last&&!P.lastU){P.lastU=1;P.hp=P.max*.2;big('LETZTER HALT!','#4ab8ff');F.flash=.6;sfx.lvl();sparks(110,120,'#9fd8ff',20)}else fin(false)}}
+function autoAI(){const T=F.t,P=F.P,E=F.E,a=k=>act(k);if(F.aiT&&T<F.aiT)return;F.aiT=T+40;
+ if(P.web){a('b');return}if(T<P.ko){a('l');return}if(P.hp<P.max*.33&&S.potions>0&&T>(F.aiP||0)){F.aiP=T+4000;a('p');return}
+ if(E.st==='wind'&&E.cur){const left=E.t-T,k=E.cur.k;if(k==='f')return;if(F.aiMiss===undefined)F.aiMiss=Math.random()<.12;
+  if(!F.aiMiss&&left<(DODGE(k)?190:140)&&left>0){a(DODGE(k)?'d':'b');F.aiMiss=undefined}return}
+ F.aiMiss=undefined;if(E.st==='breath'){a('b');return}
+ if(E.st==='guard'){if(P.sta>32)a('h');return}
+ if(P.meter>=100){a('s');return}if(P.sta>30)a('l')}
 function pickMove(){const T=F.t,E=F.E,en=F.en,m=en.moves;let tot=0;for(const k in m)tot+=m[k];let r=Math.random()*tot,k;for(k in m){if((r-=m[k])<0)break}
  if(k==='g'){E.st='guard';E.t=T+R(1600,2600);sfx.guard();if(!S.tips.has('g'))tip('g');return}
  const w=(tutOn()?950*1.5:840)*en.spd,mk=(kk,ww)=>({k:kk,w:ww});
  if(k==='x')k=BOSSX[en.type]||'h';
- const q=k==='c'?[mk('n',w),mk('n',w*.5),mk('n',w*.5)]:k==='h'?[mk('h',w*1.2)]:k==='f'?[mk('f',w)]:XN[k]?[mk(k,w*(k==='rock'?1.5:k==='blink'?.62:1.3))]:[mk('n',w)];
+ const q=k==='m'?[mk('n',w),mk('h',w*.85)]:k==='d'?[mk('h',w*1.1),mk('h',w*.75)]:k==='r'?[mk('n',w*.9),mk('n',w*.42),mk('n',w*.42),mk('n',w*.42),mk('h',w*.7)]:k==='c'?[mk('n',w),mk('n',w*.5),mk('n',w*.5)]:k==='h'?[mk('h',w*1.2)]:k==='f'?[mk('f',w)]:XN[k]?[mk(k,w*(k==='rock'?1.5:k==='blink'?.62:1.3))]:[mk('n',w)];
  E.cur=q.shift();E.q=q;E.st='wind';E.wS=T;if(T<E.slowU)E.cur={...E.cur,w:E.cur.w*1.3};E.t=T+E.cur.w;DODGE(E.cur.k)?sfx.warnH():sfx.warn();
- if(XN[k])fxT(ecx(),20,XN[k]+'!','#ff8a7a',18);
- const tk=k==='f'?'n':k;if(!S.tips.has(tk))tip(tk)}
+ if(XN[k])fxT(ecx(),20,XN[k]+'!','#ff8a7a',18);else if(k==='r')fxT(ecx(),20,'RASEREI!','#ff4b3b',20);else if(k==='d')fxT(ecx(),20,'Doppelschlag!','#ff8a7a',17);
+ const tk=k==='f'?'n':k;if(TIPS[tk]&&!S.tips.has(tk))tip(tk)}
 function startBreath(){const T=F.t,E=F.E;E.st='breath';E.t=T+1350;E.nb=T;E.nt=5;sfx.special()}
 function breathTick(){const T=F.t,P=F.P,en=F.en;
  if(T<P.dodgeT+460){fxT(150,80,'Ausgewichen!','#9be37a',16);return}
@@ -905,7 +917,7 @@ function eStrike(){const T=F.t,E=F.E,P=F.P,en=F.en,k=E.cur.k,hv=DODGE(k);E.st='s
  if(!bl&&!P.web){if(F.wi===8&&Math.random()<.32)setBurn();if(F.wi===7&&Math.random()<.2)setPoison();if(F.wi===9&&Math.random()<.35){P.sta=Math.max(0,P.sta-25);fxT(120,80,'-25 Ausdauer','#b48cff',15)}if(F.wi===1&&Math.random()<.3)setBurn();if(F.wi===2&&Math.random()<.22&&!frozen())setFrost();if(F.wi===4&&Math.random()<.25)setPoison();if(F.wi===5&&Math.random()<.35){P.sta=Math.max(0,P.sta-25);fxT(120,80,'-25 Ausdauer','#b48cff',15);if(!S.tips.has('drain'))at(F.t+50,()=>tip('drain'))}}
  if(F.pet&&F.pet.id==='kiesel')d*=1-(.06+.015*F.pet.lv);
  if(P.shield){P.shield--;fxT(120,80,P.shield>=0&&P.crys?'💎 Abgefangen!':'☁ Abgefangen!','#e8f4ff',19);sparks(120,120,'#ffffff',12);return}
- d=Math.max(1,Math.round(d));P.hp-=d;P.combo=0;buzz(d>P.max*.15?[40,20,40]:20);if(F.ps.thorns){const td=Math.max(1,Math.round(d*F.ps.thorns));en.hp-=td;E.flashT=T;fxT(ecx(),120,'🌵 '+td,'#9be37a',15)}P.kb=-16;P.hurtT=T;F.shake=Math.max(F.shake,hv?13:6);F.hurt=1;F.stat.taken+=d;sfx.hurt();buzz(hv?90:45);fxT(150,112,'-'+d,'#ff5d5d',23)}
+ d=Math.max(1,Math.round(d));P.hp-=d;P.combo=0;if(F.rc>=3)fxT(100,46,'Rhythmus weg','#aaa',13);F.rc=0;buzz(d>P.max*.15?[40,20,40]:20);if(F.ps.thorns){const td=Math.max(1,Math.round(d*F.ps.thorns));en.hp-=td;E.flashT=T;fxT(ecx(),120,'🌵 '+td,'#9be37a',15)}P.kb=-16;P.hurtT=T;F.shake=Math.max(F.shake,hv?13:6);F.hurt=1;F.stat.taken+=d;sfx.hurt();buzz(hv?90:45);fxT(150,112,'-'+d,'#ff5d5d',23)}
 function petAct(){const T=F.t,P=F.P,E=F.E,en=F.en,pt=F.pet,lv=pt.lv;pt.act=T;
  if(pt.id==='funki'){pt.next=T+4500;at(T+250,()=>{if(!F||F.phase!=='fight')return;const d=Math.max(1,Math.round(F.ps.dmg*(.6+.1*lv)));en.hp-=d;E.flashT=F.t;sparks(ecx()-20,140,'#ff8a2a',12);fxT(ecx(),128,'🔥 '+d,'#ff9a3a',19);tone(220,.18,{type:'sawtooth',vol:.05,slide:.5});if(Math.random()<.3){E.bleed=F.t+3000;fxT(ecx(),56,'Brennt!','#ff9a3a',16)}})}
  else if(pt.id==='glitzer'){pt.next=T+6000;const h=Math.round(P.max*(.04+.006*lv));if(P.hp<P.max){P.hp=Math.min(P.max,P.hp+h);fxT(100,110,'✨ +'+h,'#9be37a',18);sparks(100,130,'#fff6a0',10);tone(900,.15,{type:'sine',vol:.04,slide:1.5})}}
@@ -931,7 +943,7 @@ function act(k){if(!F||F.phase!=='fight'||F.paused)return;const T=F.t,P=F.P;
  const cd={l:'cdL',h:'cdH',b:'cdB',d:'cdD'}[k];
  if(T<P.busy||T<P.stag||P.sta<COST[k]||T<P[cd])return;
  P.sta-=COST[k];P.spent=T;const fz=frozen()?1.35:1;
- if(k==='l'){const ko=T<P.ko,rdy=P[cd];F.chain=(T<=rdy+600&&F.chain<2&&T-P.spentL<rdy-P.spentL+600)?F.chain+1:0;P.spentL=T;const ch=F.chain;P[cd]=T+F.ps.cd*fz;P.busy=T+200;if(ch===2)P.heavyT=T-300;else P.swingT=T;sfx.swing();if(ch)tone(520+ch*160,.08,{type:'triangle',vol:.05});
+ if(k==='l'){const ko=T<P.ko,rdy=P[cd];if(rdy>0&&T>=rdy-30&&T<=rdy+320){F.rc=Math.min(10,(F.rc||0)+1);if(F.rc>=2)fxT(100,46,'♪ Rhythmus x'+F.rc,'#ffd23a',15+Math.min(6,F.rc))}else F.rc=0;F.chain=(T<=rdy+600&&F.chain<2&&T-P.spentL<rdy-P.spentL+600)?F.chain+1:0;P.spentL=T;const ch=F.chain;P[cd]=T+F.ps.cd*fz;P.busy=T+200;if(ch===2)P.heavyT=T-300;else P.swingT=T;sfx.swing();if(ch)tone(520+ch*160,.08,{type:'triangle',vol:.05});
   if(ko){P.ko=0;F.stat.ko++;at(T+140,()=>pHit(2,false,false,{ko:1}))}else at(T+140,()=>{pHit(ch===2?1.7:ch===1?1.2:1,false,false,{ch});if(ch===2&&F){fxT(ecx(),46,'KETTE x3!','#ffd23a',22);F.E.kb=26;F.shake=Math.max(F.shake,8);F.chain=0}})}
  if(k==='h'){if(canFin()){P[cd]=T+1200;P.busy=T+1100;P.finT=T;F.finT=T;big('FINISHER!','#ff4b3b');slowmo(900,1.25,(P.x+ecx())/2);sfx.special();buzz(80);at(T+520,()=>{if(!F||F.phase!=='fight')return;const d=Math.ceil(F.en.hp);F.en.hp=0;F.flash=1;F.shake=26;ring(ecx(),150,'#ffffff',80,12);ring(ecx(),150,'#ffd23a',60,8);debris(ecx(),180,'#6a5a48',14);dust(ecx(),196,8);if(F.ps.el)elFx(F.ps.el.k,ecx()-10,125);sfx.heavy();sfx.crit();sparks(ecx(),110,'#ffd23a',30);sparks(ecx(),130,F.en.c||'#ff6a3a',24);fxT(ecx(),96,'💥 '+fmt(d),'#ffd23a',32);F.stat.fin=1;trk('special')});return}
   P[cd]=T+(F.ps.cd*1.6+400)*fz;P.busy=T+650;P.heavyT=T;at(T+400,sfx.swing);at(T+480,()=>pHit(2.2,true))}
@@ -942,7 +954,7 @@ function pHit(mult,hv,sp,o={}){if(!F||F.phase!=='fight')return;const T=F.t,P=F.P
  if(E.st==='guard'&&!hv&&!o.ko&&!sp&&!(s.el&&s.el.k==='erde'&&s.el.l>=3)){fxT(ecx(),92,'Abgeprallt!','#55a8ff',19);P.stag=T+420;P.combo=0;P.kb=-10;F.shake=3;sfx.bounce();sparks(E.x+4,150,'#9fd8ff',7);return}
  let brk=false;if(E.st==='guard'){E.st='stun';E.t=T+1300;brk=true;fxT(ecx(),62,'Deckung gebrochen!','#ffc24a',18)}
  const crit=o.ko||o.cls==='stich'||Math.random()<s.crit+(o.crit||0),stn=E.st==='stun'&&!brk&&!o.ko&&!sp;
- const d=Math.round(s.dmg*mult*R(.9,1.1)*(crit?(s.critM||1.8)+(s.el&&s.el.k==='schatten'?.15*s.el.l:0):1)*(s.exe&&en.hp<en.max*.3?1+s.exe:1)*(sp?(s.spx||1):1)*(1+Math.min(P.combo,10)*.05)*(stn?1.3:1));
+ const d=Math.round(s.dmg*mult*R(.9,1.1)*(crit?(s.critM||1.8)+(s.el&&s.el.k==='schatten'?.15*s.el.l:0):1)*(s.exe&&en.hp<en.max*.3?1+s.exe:1)*(sp?(s.spx||1):1)*(1+Math.min(P.combo,10)*.05)*(1+.05*(F.rc||0))*(stn?1.3:1));
  en.hp-=d;P.combo++;F.stat.maxC=Math.max(F.stat.maxC,P.combo);E.sqT=T;if(crit){F.zoom=Math.min(1.3,F.zoom+.06)}if(hv||sp||o.ko){ring(ecx()-10,130,crit?'#ffd23a':'#ffffff',46,hv?8:5);debris(ecx()-10,170,'#6a5a48',hv?7:4);dust(ecx(),196,4)}
  const el=s.el;if(el&&!o.extra){const ex=ecx()-10,ey=125;elFx(el.k,ex,ey);
   if(el.k==='feuer'&&Math.random()<.12*el.l){E.bleed=T+3000;fxT(ecx(),56,'🔥 Brennt!','#ff9a3a',16)}
@@ -1027,7 +1039,7 @@ function draw(){const T=F.t,P=F.P,E=F.E,en=F.en;
  $('#bl').classList.toggle('ko',T<P.ko);
  {const bl_=$('#bl'),win=F.phase==='fight'&&T>=P.cdL&&T<=P.cdL+600&&F.chain<2&&T-P.spentL<3000;bl_.classList.toggle('chn',win);const cd_=bl_.querySelector('.chd');if(cd_)cd_.dataset.n=T-P.spentL<P.cdL-P.spentL+600?F.chain+1:0;
   const fin_=canFin();$('#bh').classList.toggle('fin',fin_);if(fin_&&!S.tips.has('fin')&&!$('.modal'))at(F.t+1,()=>tip('fin'));if(win&&F.t>6000&&!S.tips.has('chain')&&!tutOn())at(F.t+1,()=>tip('chain'));const hs=$('#bh span');if(hs){const tx=fin_?'FINISHER!':'Schwer';const lb=hs.childNodes[1];if(lb&&lb.nodeValue!==tx)lb.nodeValue=tx}}
- $('#mB').style.width=P.meter+'%';$('#bs').classList.toggle('ready',P.meter>=100);
+ $('#mB').style.width=P.meter+'%';{const bl=$('#bl');if(bl)bl.classList.toggle('beat',(F.rc||0)>0&&F.t>=P.cdL-30&&F.t<=P.cdL+320)}$('#bs').classList.toggle('ready',P.meter>=100);
  const pb=$('#bp');pb.classList.toggle('low',S.potions<1);$('#potN').textContent=S.potions;pb.querySelector('.cd').style.setProperty('--p',Math.max(0,Math.min(1,(P.potT+900-T)/900)).toFixed(3));
  if(F.f3){let petx=0,pety=0;if(F.pet){const pa=T-F.pet.act,hop=pa>=0&&pa<400?Math.sin(Math.PI*pa/400)*14:0,lu=(F.pet.id==='funki'||F.pet.id==='schnuffel')&&pa>=0&&pa<400?Math.sin(Math.PI*pa/400)*18:0;petx=P.x-40+lu+25;pety=190-hop-Math.abs(wv)*4-jump*.6+45}
   const eo=+($('#enG').getAttribute('opacity')??1);
@@ -1535,7 +1547,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><div class="sl" st
  <div><span>Musik-Lautstärke</span><input type="range" id="vM" min="0" max="100" value="${Math.round(SND.mvol*100)}" aria-label="Musik-Lautstärke"></div>
  <div><span>📳 Vibration</span><button id="tVib">${S.vib?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
- <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v3.4</p>`);
+ <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v3.5</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
