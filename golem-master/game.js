@@ -568,6 +568,7 @@ function vFight(){
  <div class="htiles">${(()=>{const kn=BEAST.filter(b=>(S.kills||{})[b.n]).length,c=S.starC||0,need=(c+1)*10,have=dgTotStars(),ok=have>=need;
   return `<button id="trainB" class="htile"><span class="hti">🎯</span><b>Übungsraum</b><small>ohne Risiko üben</small></button>
   <button id="beastB" class="htile"><span class="hti">📜</span><b>Bestiarium</b><small>${kn}/${BEAST.length} entdeckt</small><span class="hbar"><i style="width:${kn/BEAST.length*100}%"></i></span></button>
+  <button id="troB" class="htile"><span class="hti">🏆</span><b>Trophäen</b><small>${Object.keys(S.troph||{}).length}/${DGN} Bosse</small><span class="hbar"><i style="width:${Object.keys(S.troph||{}).length/DGN*100}%"></i></span></button>
   <button id="starB" class="htile${ok?' ok':''}"><span class="hti">⭐</span><b>Sternen-Truhe</b><small>${Math.min(have,need)}/${need} Sterne</small><span class="hbar"><i style="width:${Math.min(100,(have-c*10)/10*100)}%"></i></span></button>`})()}</div>
  <div class="card dghero" style="background:linear-gradient(160deg,${W.bg[1]},${W.bg[0]})"><div class="mut">Dungeon ${d+1}</div><h2 style="font-size:26px">${W.n}</h2>
  <div class="mut" style="margin:-2px 0 8px">8 Räume, jeder ein Kampf. Dein Leben füllt sich nicht auf, nur Tränke heilen. Am Ende wartet ${W.boss[0]}.</div>
@@ -597,7 +598,8 @@ function wkStart(){if(S.dg.act)return;const c=wkCh();if(c.r==='golem'&&S.golem!=
 function dgStart(){const D=S.dg;if(D.act&&D.act.d===undefined)D.act=null;if(D.act)return dgModal();
  const d=Math.min(S.dgy.d,DGN-1),t=S.dgy.t[d]||0;if(!dgOpenT(d,t))return toast('Diese Stufe ist noch gesperrt.');
  const trap=2+Math.floor(Math.random()*3),rune=4+Math.floor(Math.random()*3);
- cnt('dgrun');D.act={d,t,f:1,hp:null,trap,rune,bonus:0,elite:[4,t>=3?7:0],mut:t>=3||t===2&&Math.random()<.4?pick(Object.keys(MUTS)):null,dotd:d===dotd()};sfx.boss();trk('dgrun',1);dgModal()}
+ const fr=[2,3,4,5,6].filter(x=>x!==trap&&x!==rune),shop=fr.includes(5)?5:pick(fr),sec=Math.random()<.25?pick(fr.filter(x=>x!==shop)):0,arm=d||t?[1,2,3,4,5,6,7].filter(x=>Math.random()<(t>=3?.5:t>=1?.3:.15)||(x===4&&t>=2)):[];if(t>=3)arm.push(DGF);
+ cnt('dgrun');D.act={d,t,f:1,hp:null,trap,rune,shop,sec,arm,buf:0,bonus:0,elite:[4,t>=3?7:0],mut:t>=3||t===2&&Math.random()<.4?pick(Object.keys(MUTS)):null,dotd:d===dotd()};sfx.boss();trk('dgrun',1);dgModal()}
 function dgItem(d,t,kind){const own=[...S.bps];if(!own.length)return null;const bp=BP(pick(own)),oi=Math.max(0,dgOre(d,t,kind)-(Math.random()<.4?1:0)),span=bp.max-bp.min;
  return makeItem(bp.id,{[ORES[oi].id]:bp.min+Math.round(span*Math.min(1,.2+t*.1+d*.04)*R(.5,1))},kind==='boss'?R(.6,.95):R(.35,.8))}
 const MUTS={feuer:{n:'Feuerboden',ic:'🔥',c:'#ff6a1a',d:'Gegner +25 % Schaden · +1 Beute-Teil'},glas:{n:'Glaskanone',ic:'💥',c:'#ff4bd8',d:'Alle machen +50 % Schaden · +60 % Münzen'},
@@ -625,7 +627,7 @@ function dgModal(msg){const D=S.dg,A=D.act;if(!A)return;$$('.modal.dgfull').forE
  const kind=A.f>=DGF?'boss':A.elite.includes(A.f)?'elite':'kampf',e=dungeonFoe(kind),pf=Math.max(1,A.pf||A.f),M=A.mut?MUTS[A.mut]:null;
  const node=(i)=>{const n=i+1,[x,y]=PATHP[i],done=n<A.f,cur=n===A.f,ic=n===DGF?'👑':A.elite.includes(n)?'💀':'⚔';
   return `<g class="pn${done?' done':''}${cur?' cur':''}${n===DGF?' boss':''}" transform="translate(${x},${y})"><circle r="${n===DGF?30:22}"/><text y="${n===DGF?9:7}" font-size="${n===DGF?26:19}" text-anchor="middle">${done?'✓':ic}</text></g>`};
- const evs=[[A.trap,'⚠'],[A.rune,'❓']].filter(([f])=>f&&f>1&&f<=DGF).map(([f,ic])=>{const[a,b]=PATHP[f-2],[c,d_]=PATHP[f-1];return `<text class="pev${f<=A.f?' done':''}" x="${(a+c)/2+18}" y="${(b+d_)/2+6}" font-size="18">${ic}</text>`}).join('');
+ const evs=[[A.trap,'⚠'],[A.rune,'❓'],[A.shop,'🛒']].filter(([f])=>f&&f>1&&f<=DGF).map(([f,ic])=>{const[a,b]=PATHP[f-2],[c,d_]=PATHP[f-1];return `<text class="pev${f<=A.f?' done':''}" x="${(a+c)/2+18}" y="${(b+d_)/2+6}" font-size="18">${ic}</text>`}).join('');
  const line=PATHP.map(([x,y],i)=>(i?'L':'M')+x+' '+y).join(' '),[tx,ty]=PATHP[A.f-1],[px,py]=PATHP[pf-1];
  const d=modal(`<div class="dgtop"><div><small>Dungeon ${A.d+1} · <b style="color:${tierC(A.t)}">${tierN(A.t)}</b></small><h2>${W.n}</h2></div><button id="dgOut" class="mini">Aufgeben</button></div>
  ${M?`<div class="mutb" style="--mc:${M.c}">${M.ic} <b>${M.n}</b> · ${M.d}</div>`:''}${A.wk?`<div class="mutb" style="--mc:#ffd23a">🏆 <b>Wochen-Herausforderung</b>${A.nopot?' · 🚫🧪 Ohne Tränke':''}${(()=>{const c=wkCh();return c.r==='golem'?` · ${GOLS[c.g].ic} Nur ${GOLS[c.g].n}`:''})()}</div>`:''}
@@ -636,7 +638,7 @@ function dgModal(msg){const D=S.dg,A=D.act;if(!A)return;$$('.modal.dgfull').forE
   <g class="ptok" style="--fx:${px-tx}px;--fy:${py-ty}px" transform="translate(${tx},${ty})"><g class="ptoki"><circle r="17" fill="${(SK(S.skin)||{}).c||'#8a7a6a'}" stroke="#fff" stroke-width="3"/><rect x="-9" y="-5" width="6" height="4" rx="1" fill="#ffd23a"/><rect x="3" y="-5" width="6" height="4" rx="1" fill="#ffd23a"/><rect x="-7" y="5" width="14" height="3" rx="1" fill="#1a120c"/></g></g>
  </svg>${msg?`<div class="dgmsg">${msg}</div>`:''}</div>
  <div class="dgbot"><div class="xpb hpb"><i style="width:${hp/mx*100}%"></i><span>${ic('heart')} ${fmt(Math.round(hp))} / ${fmt(mx)}</span></div>
- <div class="dgfoe${kind!=='kampf'?' '+kind:''}">${monSVG(e)}<div style="flex:1;min-width:0"><div class="mut">Raum ${A.f}/${DGF}${kind==='boss'?' · Endboss':kind==='elite'?' · Elite':''}</div><b style="font-size:18px">${e.n}</b><div class="mut">❤️ ${fmt(e.hp)} · ⚔ ${fmt(e.dmg)}</div></div></div>
+ <div class="dgfoe${kind!=='kampf'?' '+kind:''}">${monSVG(e)}<div style="flex:1;min-width:0"><div class="mut">Raum ${A.f}/${DGF}${kind==='boss'?' · Endboss':kind==='elite'?' · Elite':''}</div><b style="font-size:18px">${e.n}</b><div class="mut">❤️ ${fmt(e.hp)} · ⚔ ${fmt(e.dmg)}${e.arm?` · <b style="color:#9fd8ff">🛡 Rüstung ${e.arm}</b>`:''}</div>${e.arm?'<div class="mut" style="font-size:12px;color:#9fd8ff">Knacke die Rüstung mit schweren Schlägen!</div>':''}${A.buf?`<div class="mut" style="font-size:12px;color:#ff9a5a">💪 Kraft-Elixier: +${Math.round(A.buf*100)} % Schaden</div>`:''}</div></div>
  <button id="dgFight" class="go big-btn" style="width:100%;margin-top:8px">⚔ ${kind==='boss'?'Zum Boss':'Kämpfen'}</button>
  <div class="row" style="gap:8px;margin-top:6px;align-items:center"><span class="mut" style="font-size:12px;flex:1">${A.nopot?'🚫 Keine Tränke erlaubt':'🧪 '+S.potions+' Tränke'} · Beute nach dem Endboss</span></div></div>`,'dgfull');
  d.style.setProperty('--b0',W.bg[0]);d.style.setProperty('--b1',W.bg[1]);A.pf=A.f;
@@ -647,13 +649,15 @@ function dgModal(msg){const D=S.dg,A=D.act;if(!A)return;$$('.modal.dgfull').forE
 function dungeonFoe(kind){const A=S.dg.act,d=A.d,t=A.t,W=WORLDS[d],boss=kind==='boss',ff=boss?W.boss:W.foes[A.f%3],idx=Math.max(1,d*7+TIERI[t]+(boss?6:Math.round(A.f*.6)));
  const e={n:(boss?'Wächter: ':kind==='elite'?'Elite-':'')+ff[0],bn:ff[0],type:ff[1],c:ff[2],boss,idx,hp:Math.round(eHP(idx)*(boss?(d||t?2.1:1.6):1)*(d||t?1:.72)),dmg:Math.round(eDMG(idx)*(boss?1.2:1)*(d||t?1:.75)),sc:boss?1.05:.8,dung:true,tw:d};
  if(kind==='elite'){e.hp=Math.round(e.hp*1.45);e.dmg=Math.round(e.dmg*1.15);e.elite=true}
- const mu=A.mut;if(mu==='feuer')e.dmg=Math.round(e.dmg*1.25);if(mu==='glas')e.dmg=Math.round(e.dmg*1.5);if(mu==='stein')e.hp=Math.round(e.hp*1.4);if(mu==='blut')e.hp=Math.round(e.hp*1.15);if(mu==='eile')e.spdM=.82;return e}
+ const mu=A.mut;if(mu==='feuer')e.dmg=Math.round(e.dmg*1.25);if(mu==='glas')e.dmg=Math.round(e.dmg*1.5);if(mu==='stein')e.hp=Math.round(e.hp*1.4);if(mu==='blut')e.hp=Math.round(e.hp*1.15);if(mu==='eile')e.spdM=.82;if((A.arm||[]).includes(boss?DGF:A.f)){e.arm=e.armMax=boss?4:kind==='elite'?3:2}return e}
 function dgResult(f){const A=S.dg.act;if(!A)return;A.hp=Math.max(0,f.P.hp);S.dg.lastF=A.f;
  if(!f.win){S.dg.act=null;trk('dgfail',1);const tp=Math.round((A.f-1)*25*(1+A.d*.9)*(1+A.t*.5));S.coins+=tp;note('Im Dungeon gefallen 💥',`<p>${WORLDS[A.d].n} (${tierN(A.t)}) war zu stark. Die Beute ist verloren.</p>${tp?`<p>Trostpreis für ${A.f-1} geschaffte Räume: +${fmt(tp)}<i class="co"></i></p>`:''}<p class="mut">Tipp: bessere Ausrüstung schmieden, Golem leveln oder eine leichtere Stufe farmen.</p>`,'Okay',()=>render());return}
  if(A.kind==='boss')return A.auto?dgFinish(A,1):lockPick(A);
  A.f++;
  if(!A.auto&&A.f===A.trap)return trapGame(A);
  if(!A.auto&&A.f===A.rune)return runeGame(A);
+ if(!A.auto&&A.f===A.sec&&!A.secD){A.secD=1;return secretRoom(A)}
+ if(!A.auto&&A.f===A.shop&&!A.shopD){A.shopD=1;return dgShop(A)}
  dgModal(A.kind==='elite'?'💀 Elite besiegt!':'⚔ Sieg! Weiter geht’s.')}
 /* ---- Minigame: Fallen-Gang ---- */
 function trapGame(A){const mx=stats().hp;let r=0,hits=0,lane=1,busy=false;const R_=5;
@@ -689,6 +693,27 @@ function lockPick(A){let pin=0,ok=0,x=0,dir=1,raf=0,last=performance.now();const
  const sp=1.1+A.t*.18;function tick(now){if(!d.isConnected)return;const dt=Math.min(.05,(now-last)/1000);last=now;x+=dir*sp*dt;if(x>1){x=1;dir=-1}if(x<0){x=0;dir=1}nd.style.left=x*100+'%';raf=requestAnimationFrame(tick)}raf=requestAnimationFrame(tick);
  d.querySelector('#lTap').onclick=()=>{if(pin>=P)return;const hit=x>=zs&&x<=zs+zw;pins[pin].classList.add(hit?'ok':'no');if(hit){ok++;sfx.coin()}else{sfx.bounce();buzz(40)}pin++;zs=R(.1,.9-zw);place();
   if(pin>=P){cancelAnimationFrame(raf);setTimeout(()=>{d.remove();dgFinish(A,ok)},500)}}}
+const dgPrice=A=>Math.round(60*(1+A.d*.9)*(1+A.t*.4));
+function dgShop(A,disc){const mx=stats().hp,hp=A.hp===null?mx:A.hp,c=Math.round(dgPrice(A)*(disc?.5:1)),W=WORLDS[A.d];A.bought=A.bought||{};
+ const offs=[['heal','🍖','Heilmahlzeit','Heilt 50 % deines Lebens',c,hp>=mx],['pot','🧪','Heiltrank','+1 Trank für Kämpfe',Math.round(c*1.5),A.nopot],['buf','💪','Kraft-Elixier','+20 % Schaden bis zum Endboss',c*2,A.buf>0],['arm','🔨','Rüstungsbrecher','Nächste Gegner-Rüstungen −1',Math.round(c*1.2),A.armB]];
+ const d=modal(`<div class="shoph"><div class="shopk">${monSVG({type:'goblin',c:'#c8a050'})}</div><div><h2>${disc?'Geheimer Händler':'Wandernder Händler'}</h2><p class="mut" style="margin:0">${disc?'Psst… alles zum halben Preis!':'Frische Ware für tapfere Golems!'}</p></div></div>
+ <div class="xpb hpb" style="margin:8px 0"><i style="width:${hp/mx*100}%"></i><span>${ic('heart')} ${fmt(Math.round(hp))} / ${fmt(mx)}</span></div>
+ <div class="shopl">${offs.map(([k,i,n,dd,pr,dis])=>`<button data-sh="${k}" data-pr="${pr}" ${dis||A.bought[k]||S.coins<pr?'disabled':''}><span class="shi">${i}</span><span><b>${n}</b><small>${dd}</small></span><em>${A.bought[k]?'✓':fmt(pr)+'<i class="co"></i>'}</em></button>`).join('')}</div>
+ <p class="mut" style="text-align:center;margin:6px 0">Du hast ${fmt(S.coins)}<i class="co"></i></p><button class="go big-btn" id="shGo" style="width:100%">Weiter ➜</button>`,'dgshop');
+ d.style.setProperty('--b0',W.bg[0]);
+ d.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const k=b.dataset.sh,pr=+b.dataset.pr;if(S.coins<pr)return;S.coins-=pr;A.bought[k]=1;sfx.buy();buzz(30);
+  if(k==='heal')A.hp=Math.min(mx,hp+mx*.5);if(k==='pot')S.potions++;if(k==='buf')A.buf=.2;if(k==='arm'){A.armB=1;A.arm=(A.arm||[]).filter(x=>x<A.f)}cnt('shop');d.remove();dgShop(A,disc)});
+ d.querySelector('#shGo').onclick=()=>{d.remove();dgModal('🛒 Gut ausgerüstet weiter!')}}
+function secretRoom(A){cnt('secret');sfx.reveal(5);const W=WORLDS[A.d];
+ const d=modal(`<div class="secw"><div class="secwall"><i></i><i></i><i></i><i></i><i></i><i></i></div><h2>🕳 Ein Geheimraum!</h2><p>Eine Wand bröckelt… dahinter ist ein versteckter Gang.</p></div>
+ <div class="row" style="gap:8px"><button id="seNo" style="flex:1">Weitergehen</button><button id="seGo" class="go" style="flex:2">Hineinschleichen</button></div>`,'dgshop');
+ d.style.setProperty('--b0',W.bg[0]);
+ d.querySelector('#seNo').onclick=()=>{d.remove();dgModal()};
+ d.querySelector('#seGo').onclick=()=>{d.remove();if(Math.random()<.4)return dgShop(A,true);const g=5+A.t*3+A.d,co=dgPrice(A)*3;S.gems+=g;S.coins+=co;A.bonus=1;confetti(50);sfx.win&&sfx.win();
+  note('💎 Schatzkammer!',`<div class="sectre">${chestSVG('gold')}</div><p style="text-align:center">+${fmt(co)}<i class="co"></i> · +${g} ${ic('gem')}<br><b style="color:#ffd23a">+1 Extra-Teil</b> nach dem Endboss!</p>`,'Weiter',()=>dgModal('💎 Schatz eingesteckt!'))}}
+function trophyModal(){const tr=S.troph||{},n=Object.keys(tr).length;
+ const d=modal(`<h2>🏆 Trophäenregal</h2><p class="mut" style="text-align:center;margin:0 0 8px">${n}/${DGN} Endbosse besiegt</p><div class="trshelf">${WORLDS.slice(0,DGN).map((W,i)=>`<div class="trs${tr[i]?' on':''}"><div class="trped">${tr[i]?monSVG({type:W.boss[1],c:W.boss[2]}):'<span>?</span>'}</div><b>${tr[i]?W.boss[0]:'???'}</b><small>${W.n}</small></div>`).join('')}</div><button class="big-btn" id="trC" style="width:100%;margin-top:10px">Schließen</button>`);
+ d.querySelector('#trC').onclick=()=>d.remove()}
 function dgFinish(A,picks){const d=A.d,t=A.t,k=dk(d,t),first=!dgClr(d,t),mx=stats().hp,hp=A.hp===null?mx:A.hp,r=hp/mx,stars=r>.6?3:r>.3?2:1;
  S.dg.wins++;S.dgy.clr[k]=(S.dgy.clr[k]||0)+1;if(!A.sweep){S.golW=S.golW||{};const gi=S.golem||'granit';S.golW[gi]=Math.max(S.golW[gi]||0,t+1)}const newStar=stars>(S.dgy.st[k]||0);S.dgy.st[k]=Math.max(S.dgy.st[k]||0,stars);gainXp(100+d*40+t*30);
  const m=(1+d*.9)*(1+t*.5),its=[];const mu=A.mut,ni=A.sweep?1:1+(first?1:0)+(A.bonus?1:0)+(picks>=3?1:0)+(mu==='feuer'||mu==='stein'?1:0)+(A.dotd?1:0);for(let i=0;i<ni;i++){const it=dgItem(d,t,i===0||picks>=3&&i===ni-1?'boss':'kampf');if(it)its.push(it)}
@@ -697,12 +722,13 @@ function dgFinish(A,picks){const d=A.d,t=A.t,k=dk(d,t),first=!dgClr(d,t),mx=stat
  const o=ORES[dgOre(d,t,'kampf')];const bars=Math.round(R(2,4)*(1+t*.5));S.bar[o.id]+=bars;
  its.forEach(it=>{it.nw=1;S.items.push(it);S.cnt.bestR=Math.max(S.cnt.bestR||0,it.rar);S.col[it.bp]=Math.max(S.col[it.bp]??-1,it.rar)});
  let un='';if(first&&t===0)un=dgUnlock(d);let wkb='';if(A.wk&&S.wkc!==A.wk){S.wkc=A.wk;S.gems+=40;S.wkw=(S.wkw||0)+1;wkb=`<p style="text-align:center;color:#ffd23a;margin:4px 0">🏆 Wochen-Herausforderung geschafft! +40 ${ic('gem')} + Kristall-Truhe</p>`}const nextD=first&&t===2&&d+1<DGN,nextT=first&&t<4;
+ S.troph=S.troph||{};const nTro=!A.sweep&&!S.troph[d];if(nTro)S.troph[d]=Date.now();
  S.dg.act=null;S.dg.lastItems=its;trk('dgwin',1);if(t>=2)trk('dghard',1);
  dgWin(d,t,`${WORLDS[d].n} · ${tierN(t)} geschafft!`,`<div class="stars3">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.25}s">★</span>`).join('')}</div>
  ${first?`<p style="color:#ffd23a;text-align:center;margin:4px 0">🏅 Erstabschluss-Bonus: doppelte Münzen & Kristalle!</p>`:''}${wkb}${A.dotd?`<p style="text-align:center;margin:4px 0;color:#ffb34a">🔥 Dungeon des Tages: ×1,5 Beute + 1 Extra-Teil!</p>`:''}${mu?`<p style="text-align:center;margin:4px 0;color:${MUTS[mu].c}">${MUTS[mu].ic} Fluch „${MUTS[mu].n}“ überstanden: Bonus kassiert!</p>`:''}
  <div class="loot stg">${its.slice(0,6).map((it,i)=>`<div class="lcard r${it.rar}" style="--i:${i}"><div class="lic">${itemSVG(it)}</div><b class="rt${it.rar}">${RAR[it.rar].n}</b><small class="mut">${it.name}</small></div>`).join('')}</div>
  <p class="mut" style="text-align:center">+${fmt(coins)}<i class="co"></i> · +${gems} ${ic('gem')} · +${bars} ${o.n}-Barren · ${rn} Rune${rn>1?'n':''} · Schloss: ${picks}/3</p>${un}
- ${nextT?`<p style="text-align:center">Neue Stufe frei: <b style="color:${tierC(t+1)}">${tierN(t+1)}</b></p>`:''}${nextD?`<p style="text-align:center">Neuer Dungeon frei: <b>${WORLDS[d+1].n}</b>! 🗝</p>`:''}`,'Super!',()=>{if(nextT)S.dgy.t[d]=t+1;render();if(wkb)chest('Wochen-Truhe','kristall')});sfx.win&&sfx.win();confetti(40);saveGame()}
+ ${nTro?`<div class="trnew"><div class="trped">${monSVG({type:WORLDS[d].boss[1],c:WORLDS[d].boss[2]})}</div><b>🏆 Neue Trophäe: ${WORLDS[d].boss[0]}!</b><small class="mut">steht jetzt in deinem Trophäenregal</small></div>`:''}${nextT?`<p style="text-align:center">Neue Stufe frei: <b style="color:${tierC(t+1)}">${tierN(t+1)}</b></p>`:''}${nextD?`<p style="text-align:center">Neuer Dungeon frei: <b>${WORLDS[d+1].n}</b>! 🗝</p>`:''}`,'Super!',()=>{if(nextT)S.dgy.t[d]=t+1;render();if(wkb)chest('Wochen-Truhe','kristall')});sfx.win&&sfx.win();confetti(40);saveGame()}
 function dgWin(d,t,title,html,btn,cb){const W=WORLDS[d];
  const m=modal(`<div class="wrays"></div><div class="wglow"></div><div class="wsieg">SIEG!</div><div class="wgol">${snapImg('gt:'+(S.golem||'granit')+'|'+S.skin,()=>golemSVG())}</div><h2>${title}</h2><div class="wbody">${html}</div><button class="go big-btn" id="wOk" style="width:100%;margin-top:10px">${btn}</button>`,'dgwin');
  m.style.setProperty('--b0',W.bg[0]);m.style.setProperty('--b1',W.bg[1]);m.style.setProperty('--tc',tierC(t));buzz([40,60,40,60,120]);
@@ -849,7 +875,7 @@ function trainResult(f){const s=f.stat||{};render();const good=(s.perf||0)+(s.do
  if(good>=3){S.trainBest=Math.max(S.trainBest||0,good)}
  note('🎯 Training beendet',`<div class="trgrade g${gr}">${gr}</div><p class="mut" style="text-align:center;margin:0 0 6px">${gr==='–'?'Zu kurz für eine Note':'Deine Note'} · ca. ${mins} Min.</p><div class="twres"><div><span>Perfekt geblockt</span><b>${s.perf||0}</b></div><div><span>Ausgewichen</span><b>${s.dok||0}</b></div><div><span>Falsche Richtung</span><b>${s.wrong||0}</b></div><div><span>Beste Combo</span><b>x${s.maxC||0}</b></div></div><p class="mut">Tipp: Beim ⬅ zurückweichen, beim ⬆ springen. Perfekt blocken = ganz kurz bevor der Ring leer ist.</p>`,'Super')}
 function startFight(arena,farm,tower,daily,dung){
- const ps=stats();let en;
+ const ps=stats();let en;if(dung&&S.dg.act&&S.dg.act.buf)ps.dmg=Math.round(ps.dmg*(1+S.dg.act.buf));
  if(TRAIN){en={n:'Trainingsgolem',type:'troll',c:'#8a7a5a',boss:false,idx:6,hp:99999,dmg:1,sc:.85,train:true,tw:0}}
  else if(arena){const sk=pick(SKINS).id,lvl=Math.max(1,S.lvl+Math.round(R(-1,1)));
   const bpw=pick(BPS.filter(b=>b.slot==='waffe'&&(S.bps.has(b.id)||Math.random()<.3)));
@@ -892,7 +918,7 @@ function joyBind(){const j=$('#bd'),k=$('#jk');if(!j)return;let id=null,cx=0,cy=
  const up=e=>{if(e.pointerId!==id)return;if(!fired&&performance.now()-t0<350)act('d');reset()};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up)}
 function fightView(){const e=F.en,sp=S.skill&&S.skill!=='waffe'&&S.lvl>=SKL[S.skill].lv?[SKL[S.skill].n,SKL[S.skill].d]:SPEC[wclass()];
  return `<div class="fhud"><div><div class="fname"><b>${GN()}</b> <small class="ftitle fr-${S.prof.f}">${titleN()}</small></div><div class="hp"><i id="plB"></i><span class="hpt num" id="plT"></span></div><div class="sta"><i id="plS"></i></div><div class="fx-st" id="pst"></div></div>
- <div><div class="fname r"><b>${esc(e.n)}${e.boss?' <span style="color:var(--hot)">BOSS</span>':''}${e.arena?` <span class="mut">Lv ${e.lvl}</span>`:''}</b></div><div class="hp en"><i id="enB"></i><span class="hpt num" id="enT"></span></div><div class="fx-st" id="est" style="justify-content:flex-end"></div></div></div>
+ <div><div class="fname r"><b>${esc(e.n)}${e.boss?' <span style="color:var(--hot)">BOSS</span>':''}${e.arena?` <span class="mut">Lv ${e.lvl}</span>`:''}</b></div><div class="hp en"><i id="enB"></i><span class="hpt num" id="enT"></span></div><div class="earm" id="eArm"></div><div class="fx-st" id="est" style="justify-content:flex-end"></div></div></div>
  <div class="swrap"><svg class="scene" viewBox="0 0 400 240"><g id="world"><g id="bg2d">${bgScene(F.wi)}</g>
  <g id="plG" transform="translate(-80 98) scale(.8)">${golemG(S.skin,S.eq,'pl',0,false,S.lvl)}<ellipse id="frz" cx="70" cy="96" rx="62" ry="78" fill="#9fe3ff" opacity="0"/><g id="webO" opacity="0"><path d="M10 40 L130 150 M130 40 L10 150 M70 20 V170 M0 96 H140" stroke="#fff" stroke-width="3" opacity=".9"/><ellipse cx="70" cy="96" rx="40" ry="50" fill="none" stroke="#fff" stroke-width="2.5"/><ellipse cx="70" cy="96" rx="64" ry="78" fill="#ffffff22" stroke="#fff" stroke-width="2"/></g></g>
  ${S.pet?`<g id="petG" transform="translate(-140 190) scale(.62)">${petG(S.pet,'f')}</g>`:''}<ellipse id="gd" cx="0" cy="168" rx="13" ry="54" fill="#55a8ff" opacity="0"/>
@@ -1038,8 +1064,9 @@ const CDLEN=k=>({l:F.ps.cd,h:F.ps.cd*1.6+400,b:650,d:800,p:900})[k]*(frozen()&&k
 function pHit(mult,hv,sp,o={}){if(!F||F.phase!=='fight')return;const T=F.t,P=F.P,E=F.E,en=F.en,s=F.ps;
  if(E.st==='guard'&&!hv&&!o.ko&&!sp&&!(s.el&&s.el.k==='erde'&&s.el.l>=3)){fxT(ecx(),92,'Abgeprallt!','#55a8ff',19);P.stag=T+420;P.combo=0;P.kb=-10;F.shake=3;sfx.bounce();sparks(E.x+4,150,'#9fd8ff',7);return}
  let brk=false;if(E.st==='guard'){E.st='stun';E.t=T+1300;brk=true;fxT(ecx(),62,'Deckung gebrochen!','#ffc24a',18)}
+ let armM=1;if(en.arm>0){if(hv||sp||o.ko||o.fin){en.arm=Math.max(0,en.arm-(sp?2:1));sfx.bounce();sparks(E.x+4,140,'#cfe8ff',12);F.shake=Math.max(F.shake,7);if(en.arm<=0){fxT(ecx(),50,'🛡 Rüstung zerschmettert!','#9fd8ff',20);E.st='stun';E.t=T+1100;E.q=[];debris(ecx(),150,'#9aa8b8',12);trk('armor',1)}else fxT(ecx(),50,'🛡 Rüstung −1','#9fd8ff',17)}else{armM=.25;if(!F.armTip||T-F.armTip>2500){F.armTip=T;fxT(ecx(),50,'🛡 Rüstung! Schwer schlagen','#9fd8ff',15)}}}
  const crit=o.ko||o.cls==='stich'||Math.random()<s.crit+(o.crit||0),stn=E.st==='stun'&&!brk&&!o.ko&&!sp;
- const d=Math.round(s.dmg*mult*R(.9,1.1)*(crit?(s.critM||1.8)+(s.el&&s.el.k==='schatten'?.15*s.el.l:0):1)*(s.exe&&en.hp<en.max*.3?1+s.exe:1)*(sp?(s.spx||1):1)*(1+Math.min(P.combo,10)*.05)*(1+.05*(F.rc||0))*(stn?1.3:1)*(curMut()==='glas'?1.5:1)*(F.ps.rage&&P.hp<P.max*.5?1+F.ps.rage:1));
+ const d=Math.round(s.dmg*mult*R(.9,1.1)*(crit?(s.critM||1.8)+(s.el&&s.el.k==='schatten'?.15*s.el.l:0):1)*(s.exe&&en.hp<en.max*.3?1+s.exe:1)*(sp?(s.spx||1):1)*(1+Math.min(P.combo,10)*.05)*(1+.05*(F.rc||0))*(stn?1.3:1)*(curMut()==='glas'?1.5:1)*(F.ps.rage&&P.hp<P.max*.5?1+F.ps.rage:1)*armM);
  en.hp-=d;S.cnt.dmg=(S.cnt.dmg||0)+d;if(curMut()==='blut'&&P.hp>0)P.hp=Math.min(P.max,P.hp+d*.06);P.combo++;F.stat.maxC=Math.max(F.stat.maxC,P.combo);E.sqT=T;if(crit){F.zoom=Math.min(1.3,F.zoom+.06)}if(hv||sp||o.ko){ring(ecx()-10,130,crit?'#ffd23a':'#ffffff',46,hv?8:5);debris(ecx()-10,170,'#6a5a48',hv?7:4);dust(ecx(),196,4)}
  const el=s.el;if(el&&!o.extra){const ex=ecx()-10,ey=125;elFx(el.k,ex,ey);
   if(el.k==='feuer'&&Math.random()<.12*el.l){E.bleed=T+3000;fxT(ecx(),56,'🔥 Brennt!','#ff9a3a',16)}
@@ -1113,7 +1140,7 @@ function draw(){const T=F.t,P=F.P,E=F.E,en=F.en;
   const p=E.st==='wind'?Math.min(1,(T-E.wS)/E.cur.w):1;$('#tgR').setAttribute('stroke',ti[1]);$('#tgR').setAttribute('stroke-dashoffset',(151*p).toFixed(1));$('#tgR').setAttribute('opacity',E.st==='wind'?1:0)}
  else tg.setAttribute('opacity',0);
  $('#plB').style.width=Math.max(0,P.hp/P.max*100)+'%';$('#plT').textContent=`${fmt(Math.max(0,Math.ceil(P.hp)))} / ${fmt(P.max)}`;$('#plS').style.width=P.sta+'%';
- $('#enB').style.width=Math.max(0,en.hp/en.max*100)+'%';$('#enT').textContent=en.train?'∞ Trainingsgolem':`${fmt(Math.max(0,Math.ceil(en.hp)))} / ${fmt(en.max)}`;if(en.train)en.hp=en.max;
+ $('#enB').style.width=Math.max(0,en.hp/en.max*100)+'%';{const ea=$('#eArm');if(ea){const k=en.armMax?en.arm+'/'+en.armMax:'';if(ea.dataset.k!==k){ea.dataset.k=k;ea.innerHTML=en.armMax?Array.from({length:en.armMax},(_,i)=>`<i class="${i<en.arm?'on':''}">🛡</i>`).join(''):''}}}$('#enT').textContent=en.train?'∞ Trainingsgolem':`${fmt(Math.max(0,Math.ceil(en.hp)))} / ${fmt(en.max)}`;if(en.train)en.hp=en.max;
  const ps=[];if(T<P.poison)ps.push(`☠ ${Math.ceil((P.poison-T)/1000)}s`);if(T<P.burn)ps.push(`🔥 ${Math.ceil((P.burn-T)/1000)}s`);if(frozen())ps.push(`❄ ${Math.ceil((P.frost-T)/1000)}s`);if(P.web)ps.push('🕸 Gefangen');
  const pst=ps.map(x=>`<span>${x}</span>`).join('');if($('#pst').innerHTML!==pst)$('#pst').innerHTML=pst;
  const es=T<E.bleed?`<span>🩸 ${Math.ceil((E.bleed-T)/1000)}s</span>`:'';if($('#est').innerHTML!==es)$('#est').innerHTML=es;
@@ -1657,7 +1684,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>🫲 Linkshänder (Joystick rechts)</span><button id="tLefty">${S.lefty?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
  <h3 style="margin:12px 0 4px">💾 Spielstand sichern</h3><p class="mut" style="margin:0 0 8px">Wird automatisch auf diesem Gerät gespeichert. Für ein neues Handy: Code kopieren und dort einfügen.</p>
- <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v4.7</p>`);
+ <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v4.8</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -1815,6 +1842,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.id==='farm')return startFight(false,true);
  if(ds.tab)return go(ds.tab);
  if(t.id==='beastB')return beastModal();
+ if(t.id==='troB')return trophyModal();
  if(t.id==='trainB')return startTraining();
  if(t.id==='wkGo')return wkStart();
  if(t.id==='dgSweep'){const d=Math.min(S.dgy.d,DGN-1),tt=S.dgy.t[d]||0;if(S.dg.act||dgStars(d,tt)<3||kraft()<dgReq(d,tt)*1.3)return;sfx.special();return dgFinish({d,t:tt,f:DGF,hp:null,bonus:0,mut:null,dotd:d===dotd(),elite:[],sweep:1},1)}
@@ -1877,7 +1905,7 @@ function welcomeBack(g){const h=Math.floor(g.sec/3600),m=Math.round(g.sec%3600/6
 addEventListener('visibilitychange',()=>{if(document.hidden)saveGame(true)});addEventListener('pagehide',()=>saveGame(true));
 
 /* ================= Test-Zugang (nur in Tests aktiv) ================= */
-if(window.__TEST)window.T={itemModal,upModal,enchModal,runeAuto,applySave,saveCode,dgWin,dgUnlock,dgOre,BP,SLOTS,dgClr,dgOpenT,dgOpenD,DGN,lvlCost,talFree,laSum,laCap,minerRate,dgStart,towerFoe,S,get F(){return F},act,startFight,go,makeItem,BPS,chest,render,stats,ORES,RAR,rarP,smeltTick,reveal};
+if(window.__TEST)window.T={dgShop,secretRoom,trophyModal,itemModal,upModal,enchModal,runeAuto,applySave,saveCode,dgWin,dgUnlock,dgOre,BP,SLOTS,dgClr,dgOpenT,dgOpenD,DGN,lvlCost,talFree,laSum,laCap,minerRate,dgStart,towerFoe,S,get F(){return F},act,startFight,go,makeItem,BPS,chest,render,stats,ORES,RAR,rarP,smeltTick,reveal};
 /* ================= Start ================= */
 let lastT=performance.now();
 setInterval(()=>{const n=performance.now();{let dt=(n-lastT)/1000*((window.__TEST&&window.__TEST.ms)||1);if(window.__TEST&&window.__TEST.sub){if(F&&F.phase!=='done'){dt=Math.max(0,(F.t-(window.__lft??F.t))/1000);window.__lft=F.t}else window.__lft=undefined;window.__simT=(window.__simT||0)+dt}if(!document.hidden&&!tutOn())S.cnt.time=(S.cnt.time||0)+(n-lastT)/1000;mineTick(dt);smeltTick(dt)}lastT=n;live();saveGame();veinTick();wormTick();if(!tutOn()&&!F)achCheck();if(!$('.modal'))tutCheck()},250);

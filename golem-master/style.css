@@ -789,3 +789,33 @@ body.lefty #bl.rnd{right:auto;left:0}body.lefty #bh.rnd{right:auto;left:14px}bod
 .upinfo .mut{flex-basis:100%;font-size:12px}
 .fub.up{background:#ffd23a;color:#3a2400;border-radius:6px;padding:0 4px;font-size:11px}.fub.up.hi{background:#ff8a3a}
 .eoff .eloff{grid-column:1/-1}
+/* Rüstung */
+.earm{display:flex;gap:2px;justify-content:flex-end;min-height:0;margin-top:2px}
+.earm i{font-style:normal;font-size:17px;filter:grayscale(1) opacity(.35);transition:.2s}
+.earm i.on{filter:drop-shadow(0 0 4px #9fd8ff)}
+/* Händler & Geheimraum */
+.dgshop .box{background:linear-gradient(170deg,var(--b0,#2a1e14),#150e08)}
+.shoph{display:flex;gap:10px;align-items:center}.shoph h2{margin:0;font-size:22px}
+.shopk{width:72px;height:80px;flex:none}.shopk svg{width:100%;height:100%}
+.shopl{display:grid;gap:6px}
+.shopl button{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;text-align:left;padding:8px 10px;min-height:56px;background:linear-gradient(#3a2a1a,#241810);border:1px solid #6a5030}
+.shopl .shi{font-size:26px;text-align:center}.shopl b{display:block}.shopl small{color:#c8b498;font-size:12px}
+.shopl em{font-style:normal;font-weight:800;color:#ffd23a;white-space:nowrap}
+.shopl button:disabled{opacity:.5}
+.secw{text-align:center}.secw h2{margin:6px 0}
+.secwall{display:grid;grid-template-columns:repeat(3,48px);gap:4px;justify-content:center;margin:6px auto}
+.secwall i{height:26px;background:#5a4a3a;border-radius:4px;box-shadow:inset 0 -3px 0 #3a2e24;animation:secfall 1.2s ease-in forwards}
+.secwall i:nth-child(2){animation-delay:.15s}.secwall i:nth-child(5){animation-delay:.3s}.secwall i:nth-child(1),.secwall i:nth-child(3),.secwall i:nth-child(4),.secwall i:nth-child(6){animation:none}
+@keyframes secfall{60%{transform:translateY(4px) rotate(4deg)}100%{transform:translateY(60px) rotate(25deg);opacity:0}}
+.sectre{width:140px;margin:0 auto}.sectre svg{width:100%}
+/* Trophäen */
+.trshelf{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.trs{text-align:center;background:linear-gradient(#2a1e14,#1a120c);border-radius:14px;padding:8px;border:1px solid #4a3828}
+.trs b{display:block;font-size:13px}.trs small{color:#9a8a74;font-size:11px}
+.trs:not(.on) b{color:#6a5a4a}
+.trped{height:84px;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(ellipse at 50% 95%,#c8962a 0 28%,transparent 30%)}
+.trped svg{height:80px;width:80px}
+.trs:not(.on) .trped span{font-size:34px;color:#4a3a2a;margin-bottom:20px}
+.trs.on{border-color:#c8962a;box-shadow:0 0 12px #c8962a44}
+.trnew{display:flex;flex-direction:column;align-items:center;margin:6px 0}.trnew .trped{width:100px}
+.trs:not(.on) .trped{background:radial-gradient(ellipse at 50% 95%,#3a2e24 0 28%,transparent 30%)}
