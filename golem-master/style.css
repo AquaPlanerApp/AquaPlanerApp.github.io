@@ -881,3 +881,4 @@ body[data-sea=halloween]:not(.infight)::after{content:'';position:fixed;inset:0;
 .sbat .m2{bottom:45%}
 .sbat .sboom{bottom:25%;left:30%}
 .sbat .sfloor{height:16%}
+.pass .pr{min-height:44px!important}
