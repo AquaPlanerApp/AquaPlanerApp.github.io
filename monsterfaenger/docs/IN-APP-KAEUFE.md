@@ -61,3 +61,22 @@ Vor dem echten Start muss außerdem `buyPlaceholder()` durch **Google Play Billi
 - Angeln: AUTO-Knopf (gehört zum Auto-Fischer)
 
 Werbe-Belohnungen (Platzhalter) sind davon **nicht** betroffen.
+
+## Hafen-Designs (seit v59, für Testversion versteckt)
+
+Im Spiel unter Hafen → 🎨 Design. Die Kauf-Knöpfe erscheinen automatisch, sobald `const IAP=true;` gesetzt ist (Code: `ACT.htIap`, Preise im Feld `iap` von `HTHEMES`).
+
+| Design | Seltenheit | Echtgeld | Münzen | Hafen-Kiste |
+|---|---|---|---|---|
+| ☀️ Sonniger Hafen | Standard | – (gratis) | – | – |
+| 🌅 Abendrot | Ungewöhnlich | 0,49 € | ja | ja |
+| 🌴 Tropenbucht | Ungewöhnlich | 0,49 € | ja | ja |
+| 🌙 Sternennacht | Selten | 0,49 € | ja | ja |
+| ❄️ Winterhafen | Selten | 0,49 € | ja | ja |
+| 🍂 Herbstküste | Selten | 0,49 € | ja | ja |
+| 🏴‍☠️ Piratenbucht | Episch | 0,99 € | ja | ja |
+| 🌃 Neon-Hafen | Episch | 0,99 € | ja | ja |
+| 🌋 Vulkanhafen | Legendär | 0,99 € | nein | ja (nur Kiste/Kauf) |
+| 🌌 Polarlicht | Legendär | 0,99 € | nein | ja (nur Kiste/Kauf) |
+
+Hafen-Kiste: mit Münzen kaufbar oder 10 % Chance bei jedem erledigten Pinnwand-Auftrag. Chancen: Ungewöhnlich 46 %, Selten 32 %, Episch 16 %, Legendär 6 %. Doppelte → Münzen.
