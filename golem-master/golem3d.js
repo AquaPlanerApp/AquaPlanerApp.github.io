@@ -258,18 +258,36 @@ function buildGolem(cfg) {
   }
   // Level-Effekte
   if (cfg.lv >= 5) { const r = new THREE.Mesh(new THREE.RingGeometry(1.25, 1.55, 40), new THREE.MeshBasicMaterial({ color: k.core, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.position.y = 0.02; root.add(r); R.ring = r; }
-  if (cfg.evo >= 1) {
-    const sp = k.crack || k.core, spm = M.emis(sp, 1.4);
-    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const c = mesh(new THREE.ConeGeometry(.1, .55 - i * .1, 5), spm, s * (1.05 + i * .12), 1.75 - i * .05, -.15 - i * .12, torso); c.rotation.z = -s * (.5 + i * .2); }
-    for (let i = 0; i < 4; i++) { const c = mesh(new THREE.ConeGeometry(.12, .5, 5), M.stone(k.d), 0, .6 + i * .35, -.62, torso); c.rotation.x = -1.1; }
-    root.scale.setScalar(1.06);
+  const ev = cfg.evo || 0, spm = M.emis(k.crack || k.core, 1.4);
+  if (ev >= 1) {
+    if (body === 'granit') {
+      for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const c = mesh(new THREE.ConeGeometry(.1, .55 - i * .1, 5), spm, s * (1.05 + i * .12), 1.75 - i * .05, -.15 - i * .12, torso); c.rotation.z = -s * (.5 + i * .2); }
+      for (let i = 0; i < 4; i++) { const c = mesh(new THREE.ConeGeometry(.12, .5, 5), M.stone(k.d), 0, .6 + i * .35, -.62, torso); c.rotation.x = -1.1; }
+    } else if (body === 'schatten') { // gekreuzte Klingen auf dem Rücken
+      const bl = M.metal('#d8e4f0', .15), hd = M.leather('#1a1418');
+      for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(0, 1.1, -.5); g.rotation.z = s * .7; torso.add(g); mesh(new THREE.BoxGeometry(.09, 1.5, .03), bl, 0, .35, 0, g); mesh(new THREE.BoxGeometry(.11, .45, .11), hd, 0, -.55, 0, g); mesh(new THREE.BoxGeometry(.3, .06, .12), M.metal('#c0203a', .3), 0, -.32, 0, g); }
+    } else if (body === 'bollwerk') { // Turmschild auf dem Rücken
+      const sh = mesh(rockGeo(1.6, 1.9, .3, .08, 2, 77), M.metal(k.d, .5), 0, 1.0, -.85, torso);
+      for (const [x, y] of [[-.55, 1.6], [.55, 1.6], [-.55, .4], [.55, .4], [0, 1.0]]) mesh(new THREE.SphereGeometry(.09, 8, 6), M.metal('#ffd23a', .2), x, y, -.68, torso);
+    } else if (body === 'runen') { // zweiter Runenring
+      const orb2 = new THREE.Group(); orb2.name = 'runenOrb2'; orb2.position.y = 1.8; torso.add(orb2);
+      for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .4; mesh(new THREE.OctahedronGeometry(.12), M.emis(k.crack || k.core, 2.4), Math.cos(a) * 1.1, 0, Math.sin(a) * 1.1, orb2); }
+    } else if (body === 'titan') { // Hörner + Schulterflammen
+      for (const s of [-1, 1]) { const h = mesh(new THREE.ConeGeometry(.16, 1.0, 6), M.stone('#2a1a14'), s * .55, .85, -.05, head); h.rotation.z = -s * .9; h.rotation.x = -.3;
+        const fl = mesh(new THREE.ConeGeometry(.22, .7, 7), M.emis('#ff7a1a', 2.6), s * 1.25, 1.95, 0, torso); fl.name = 'flame'; }
+    }
+    root.scale.multiplyScalar(1.06);
   }
-  if (cfg.evo >= 2) {
-    for (const s of [-1, 1]) { const h = mesh(new THREE.ConeGeometry(.12, .8, 6), M.emis(k.core, 1.2), s * .45, .95, 0, head); h.rotation.z = -s * .6; }
+  if (ev >= 2) {
+    if (body === 'granit') for (const s of [-1, 1]) { const h = mesh(new THREE.ConeGeometry(.12, .8, 6), M.emis(k.core, 1.2), s * .45, .95, 0, head); h.rotation.z = -s * .6; }
+    if (body === 'schatten') { mesh(new THREE.BoxGeometry(.9, .07, .05), M.emis('#ff2a4a', 3), 0, .47, .5, head); const sa = glow('#8a3aff', 5, .3); sa.position.y = 1.6; root.add(sa); }
+    if (body === 'bollwerk') for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const c = mesh(new THREE.OctahedronGeometry(.18 - i * .03), M.emis(k.core, 1.6), s * (1.55 + i * .05), 2.15 + i * .18, -.1 + i * .08, torso); c.rotation.y = i; }
+    if (body === 'runen') { const halo = mesh(new THREE.TorusGeometry(.55, .05, 8, 32), M.emis(k.core, 3), 0, 1.25, 0, head); halo.rotation.x = Math.PI / 2; }
+    if (body === 'titan') { for (let i = 0; i < 5; i++) { const a = -0.8 + i * .4, c = mesh(new THREE.ConeGeometry(.08, .45, 5), M.emis('#ffb21a', 2.6), Math.sin(a) * .45, .95, Math.cos(a) * .2 - .05, head); c.rotation.z = -a * .6; } }
     const orb = new THREE.Group(); orb.name = 'evoOrb'; root.add(orb);
     for (let i = 0; i < 5; i++) { const c = mesh(new THREE.OctahedronGeometry(.16), M.emis(k.core, 2.2), 0, 0, 0, orb); c.userData.i = i; }
-    const aura = glow(k.core, 6, .25); aura.position.y = 2; root.add(aura);
-    root.scale.setScalar(1.12);
+    const aura = glow(body === 'titan' ? '#ff6a1a' : body === 'schatten' ? '#8a3aff' : k.core, 6, .25); aura.position.y = 2; root.add(aura);
+    root.scale.multiplyScalar(1.06);
   }
   if (cfg.lv >= 10) { const rg = new THREE.Group(); for (let i = 0; i < 3; i++) { const t = mesh(new THREE.OctahedronGeometry(0.1), core, 0, 0, 0, rg); t.userData.i = i; } root.add(rg); R.runes = rg; }
   return { root, R };
@@ -502,6 +520,7 @@ export function mount(el, cfg, opts = {}) {
     for (const [i, leg] of R.legs.entries()) leg.rotation.x = Math.sin(t * 2.1 + i) * 0.015;
     if (R.ring) { R.ring.material.opacity = 0.35 + Math.sin(t * 2.4) * 0.2; R.ring.rotation.z = t * 0.3; }
     { const ro = G.root.getObjectByName('runenOrb'); if (ro) { ro.rotation.y = t * .8; ro.position.y = 1.0 + Math.sin(t * 1.6) * .08; } }
+    { const r2 = G.root.getObjectByName('runenOrb2'); if (r2) r2.rotation.y = -t * 1.3; G.root.traverse(o => { if (o.name === 'flame') o.scale.set(1, .85 + Math.sin(t * 14 + o.position.x) * .18, 1); }); }
     { const ob = G.root.getObjectByName('evoOrb'); if (ob) ob.children.forEach((m, i) => { const a = t * .9 + i * TAU / 5; m.position.set(Math.cos(a) * 1.9, 3.4 + Math.sin(t * 1.7 + i) * .25, Math.sin(a) * 1.9); m.rotation.set(t, t * 2, 0); }); }
     if (R.runes) R.runes.children.forEach((m, i) => { const a = t * 1.2 + i * TAU / 3; m.position.set(Math.cos(a) * 1.5, 1.8 + Math.sin(t * 2 + i) * 0.4, Math.sin(a) * 1.5); m.rotation.y = t * 3; });
     if (R.weapon) { const f = R.weapon.getObjectByName('flail'); if (f) f.position.x = 0.25 + Math.sin(t * 3) * 0.08; }

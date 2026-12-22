@@ -736,3 +736,14 @@ body.infight #toasts,body:has(.modal.dgfull) #toasts,body:has(.modal.dgwin) #toa
 body.infight #toasts{bottom:auto;top:calc(52px + env(safe-area-inset-top))}
 [data-colget]{min-height:36px!important;min-width:44px;padding:4px 10px!important}
 .dgtop #dgOut{min-height:38px;padding:6px 12px}
+/* Linkshänder: Joystick rechts, Knöpfe links */
+body.lefty .fctl{flex-direction:row-reverse}
+body.lefty #bl.rnd{right:auto;left:0}body.lefty #bh.rnd{right:auto;left:14px}body.lefty #bb.rnd{right:auto;left:110px}body.lefty #bs.rnd{right:auto;left:96px}body.lefty #bp.rnd{right:auto;left:166px}
+.svta{width:100%;min-height:110px;font-size:11px;font-family:monospace;background:#0008;color:#e8d8c0;border:1px solid #4a3a2a;border-radius:10px;padding:8px;word-break:break-all}
+@media (max-width:350px){body.lefty .abtns{transform-origin:bottom left}}
+.trainb{flex-direction:column;align-items:flex-start!important;gap:1px;margin-bottom:8px}.trainb small{font-size:11px;opacity:.7}
+.trainb{flex-direction:column;align-items:flex-start!important;gap:1px;margin-bottom:8px}.trainb small{font-size:11px;opacity:.7}
+.bcell{cursor:pointer}.bknow{background:#0005;border-radius:12px;padding:8px 10px;margin-top:6px}.bknow p{margin:4px 0 8px;font-size:13.5px}
+.mvb{display:flex;flex-direction:column;gap:4px;margin:6px 0}.mvb span{position:relative;font-size:13px;padding:4px 8px;border-radius:8px;background:linear-gradient(90deg,#ff8a2a55 var(--p),#0004 var(--p));display:flex;justify-content:space-between}.mvb i{font-style:normal;opacity:.8}
+.wkc{background:linear-gradient(150deg,color-mix(in srgb,var(--b1) 70%,#3a2a0a),var(--b0));border:2px solid #ffd23a88}
+.wkr{display:flex;flex-direction:column;gap:2px;margin-top:8px;background:#0006;border-radius:10px;padding:8px 10px;font-size:13.5px}
