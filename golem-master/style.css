@@ -662,3 +662,24 @@ button.mini{min-height:38px;padding:4px 10px;font-size:13px}
 .fbadge{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);z-index:4;white-space:nowrap;font-size:11.5px;font-weight:700;background:#000a;border:1px solid #ffffff22;border-radius:10px;padding:3px 9px;pointer-events:none}
 .top h1{letter-spacing:.5px;text-shadow:0 2px 0 #7a2c05,0 3px 0 #3a1404,0 0 18px #ff7a1a88}
 .top h1 b{background:linear-gradient(180deg,#ffd27a,#ff7a1a 60%,#c8420a);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 #3a1404)}
+/* Sieges-Bildschirm */
+.modal.dgwin{padding:0;background:#000d;align-items:stretch}
+.modal.dgwin .box{position:relative;width:100%;max-width:480px;height:100%;border-radius:0;margin:0 auto;border:none;overflow-x:hidden;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+ background:radial-gradient(ellipse at 50% 22%,color-mix(in srgb,var(--tc) 40%,var(--b1)),var(--b0) 70%);display:flex;flex-direction:column;align-items:stretch}
+.dgwin .wrays{position:absolute;left:50%;top:150px;width:900px;height:900px;margin:-450px 0 0 -450px;pointer-events:none;opacity:.35;
+ background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--tc) 80%,#fff) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 60%);mask:radial-gradient(circle,#000 0,transparent 60%);animation:wspin 18s linear infinite}
+@keyframes wspin{to{transform:rotate(360deg)}}
+.dgwin .wglow{position:absolute;left:50%;top:150px;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--tc) 70%,#fff8) ,transparent 70%);pointer-events:none;animation:glowp 1.4s ease-in-out infinite alternate}
+.dgwin .wsieg{position:relative;text-align:center;font-family:var(--disp);font-size:64px;line-height:1;color:#fff;letter-spacing:2px;text-shadow:0 4px 0 #7a2c05,0 8px 0 #3a1404,0 0 30px var(--tc);animation:siegin .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes siegin{from{transform:scale(3) rotate(-8deg);opacity:0}}
+.dgwin .wgol{position:relative;height:190px;display:flex;justify-content:center;margin:-4px 0 0;animation:golin .8s .2s cubic-bezier(.3,1.4,.5,1) both}
+.dgwin .wgol img,.dgwin .wgol svg{height:100%;width:auto;filter:drop-shadow(0 10px 14px #000a) drop-shadow(0 0 24px color-mix(in srgb,var(--tc) 60%,transparent))}
+@keyframes golin{from{transform:translateY(60px) scale(.6);opacity:0}}
+.dgwin h2{position:relative;text-align:center;margin:4px 0 0;font-size:20px}.dgwin .wbody{position:relative}
+.dgwin .loot{justify-content:center}
+.inv button{position:relative}.nwb{position:absolute;top:2px;right:2px;font-size:9px;font-weight:900;background:#ff3a5a;color:#fff;border-radius:6px;padding:1px 4px;box-shadow:0 0 6px #ff3a5a;letter-spacing:.5px}
+.kraft{display:flex;justify-content:center;align-items:baseline;gap:8px;margin:6px 0 4px}.kraft span{font-size:13px;opacity:.8}.kraft b{font-family:var(--disp);font-size:26px;color:#ffd23a;text-shadow:0 0 12px #ffb30088}
+.reqt{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px;background:#0006;border-radius:8px;padding:5px 8px;margin-bottom:6px}.reqt b{font-size:13px}
+.kdiff{text-align:center;font-weight:800;font-size:14px;margin:6px 0;padding:5px;border-radius:8px;background:#0006}.kdiff.up{color:#7ad36a}.kdiff.dn{color:#ff6a5a}
+.twm{display:flex;gap:4px;margin-top:8px}.twm span{flex:1;text-align:center;font-size:11.5px;padding:4px 0;border-radius:8px;background:#0006;opacity:.55}.twm span.ok{opacity:1;background:#3a2a5a;color:#d8b8ff}.twm span.nx{opacity:1;border:1px solid var(--glow);color:var(--glow)}
+.help{display:flex;flex-direction:column;gap:6px;max-height:62vh;overflow-y:auto;text-align:left}.help details{background:#0006;border:1px solid #4a3a2a;border-radius:12px;padding:8px 12px}.help summary{font-weight:800;cursor:pointer;display:flex;gap:10px;align-items:center;list-style:none;min-height:30px}.help summary::-webkit-details-marker{display:none}.help summary span{font-size:20px;width:26px;text-align:center}.help details[open]{border-color:var(--glow)}.help p{margin:6px 0 2px;font-size:14px;line-height:1.45;opacity:.9}
