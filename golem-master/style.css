@@ -561,7 +561,7 @@ img.snap{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 8px #000a
 .tbar{height:8px;background:#0008;border-radius:9px;margin-top:10px;overflow:hidden}.tbar i{display:block;height:100%;background:linear-gradient(90deg,#ff3a1a,#ffd23a);width:100%}
 @keyframes tpulse{from{transform:scale(1)}to{transform:scale(1.25)}}
 .modal .shake,.shake{animation:dgsh .3s}
-.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.rpz{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .rg{height:92px;border-radius:16px;font-size:40px;color:color-mix(in srgb,var(--rc) 70%,#fff);background:#0008;border:3px solid color-mix(in srgb,var(--rc) 40%,transparent);transition:all .12s}
 .rg.lit{background:var(--rc);color:#fff;box-shadow:0 0 26px var(--rc);transform:scale(1.05)}
 .lock{position:relative;height:46px;border-radius:12px;background:#1a120c;border:2px solid #4a3a2a;margin-top:10px;overflow:hidden}
