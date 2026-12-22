@@ -324,7 +324,7 @@ export function mountFight(el, cfg) {
     cam.position.set(cx, cy, DIST); cam.zoom = z; cam.updateProjectionMatrix(); cam.lookAt(cx, cy, 0);
     renderer.render(scene, cam);
   }
-  function size() { const w = el.clientWidth || 360, h = Math.round(w * 240 / 400); renderer.setSize(w, h, false); }
+  function size() { const w = el.clientWidth || 360, h = el.clientHeight || Math.round(w * 240 / 400); renderer.setSize(w, h, false); const a = w / h; cam.aspect = a; cam.fov = Math.atan(Math.tan(FOV / 2 * Math.PI / 180) * (400 / 240) / a) * 360 / Math.PI; cam.updateProjectionMatrix(); }
   size(); const ro = new ResizeObserver(size); ro.observe(el);
   function destroy() { if (!alive) return; alive = false; ro.disconnect(); renderer.dispose(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cv.remove(); }
   return { sync, destroy };
