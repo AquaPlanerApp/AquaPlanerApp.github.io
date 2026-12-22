@@ -819,3 +819,10 @@ body.lefty #bl.rnd{right:auto;left:0}body.lefty #bh.rnd{right:auto;left:14px}bod
 .trs.on{border-color:#c8962a;box-shadow:0 0 12px #c8962a44}
 .trnew{display:flex;flex-direction:column;align-items:center;margin:6px 0}.trnew .trped{width:100px}
 .trs:not(.on) .trped{background:radial-gradient(ellipse at 50% 95%,#3a2e24 0 28%,transparent 30%)}
+.skins button{position:relative}.skex{position:absolute;top:2px;left:2px;font-size:10px;background:#ffd23a;color:#3a2400;border-radius:6px;padding:0 4px;font-weight:800}
+.mgr{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;border-radius:12px;background:#2a2018;border:1px dashed #6a5030}
+.mgr>span{font-size:26px}.mgr>div{flex:1;min-width:0}.mgr b{display:block;font-size:14px}.mgr small{font-size:12px}
+.mgr.on{border-style:solid;border-color:#7ad36a;background:#1e2a18}
+.jwl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.jwl button{display:flex;flex-direction:column;align-items:center;padding:6px 2px;min-height:72px;font-size:12px}
+.jwl button b{font-size:15px}.jwl small{font-size:10px;color:#c8b498;line-height:1.1}

@@ -84,7 +84,19 @@ const SKINS=[
  {id:'himmel',n:'Himmel',b:'#e8eef8',d:'#8a98b8',l:'#ffffff',core:'#ffd23a',crack:'#ffe8a0',un:{b:6}},
  {id:'tiefsee',n:'Tiefsee',b:'#2a8a9a',d:'#0e3a48',l:'#6ae0e8',core:'#3affd8',un:{b:7}},
  {id:'magma',n:'Magma',b:'#4a1a10',d:'#1a0804',l:'#7a3a20',core:'#ffb020',crack:'#ff6a1a',un:{b:8}},
- {id:'sterne',n:'Sternenstaub',b:'#141432',d:'#05050f',l:'#2e2e5a',core:'#ffffff',crack:'#8ab0ff',un:{b:9}}];
+ {id:'sterne',n:'Sternenstaub',b:'#141432',d:'#05050f',l:'#2e2e5a',core:'#ffffff',crack:'#8ab0ff',un:{b:9}},
+ {id:'basalt',n:'Basalt',gt:'granit',b:'#4a4a52',d:'#242428',l:'#74747e',core:'#ff8a2a',crack:'#ffb04a',un:{gl:15}},
+ {id:'urgestein',n:'Urgestein',gt:'granit',b:'#a08a5a',d:'#5a4a2a',l:'#d8c08a',core:'#7affd8',moss:'#3a8a5a',un:{gl:30}},
+ {id:'nacht',n:'Nachtklinge',gt:'schatten',b:'#2a2a3a',d:'#101018',l:'#4a4a6a',core:'#ff3a5a',crack:'#ff5a7a',un:{gl:15}},
+ {id:'mondklinge',n:'Mondklinge',gt:'schatten',b:'#c8d0e8',d:'#6a7090',l:'#f4f8ff',core:'#8ab8ff',crack:'#b8d8ff',un:{gl:30}},
+ {id:'eisenwall',n:'Eisenwall',gt:'bollwerk',b:'#7a848e',d:'#3a4048',l:'#b0bac4',core:'#ffd23a',un:{gl:15}},
+ {id:'festung',n:'Festung',gt:'bollwerk',b:'#8a3a2a',d:'#4a1a10',l:'#c86a4a',core:'#ffe8a0',crack:'#ffd23a',un:{gl:30}},
+ {id:'arkan',n:'Arkan',gt:'runen',b:'#3a2a6a',d:'#1a1036',l:'#6a5aa8',core:'#4affe8',crack:'#7affff',un:{gl:15}},
+ {id:'sternrune',n:'Sternenrune',gt:'runen',b:'#1a2a5a',d:'#080e24',l:'#3a5aa8',core:'#ffd23a',crack:'#ffe88a',un:{gl:30}},
+ {id:'vulkan',n:'Vulkan',gt:'titan',b:'#3a2420',d:'#1a0e0a',l:'#6a3a2a',core:'#ff3a1a',crack:'#ff6a1a',un:{gl:15}},
+ {id:'urtitan',n:'Urtitan',gt:'titan',b:'#5a5040',d:'#2a2418',l:'#9a8a6a',core:'#ffd23a',crack:'#ffb020',un:{gl:30}}];
+const golLv=id=>id===(S.golem||'granit')?S.lvl:((S.gol||{})[id]||{}).lvl||0;
+const skinOk=x=>S.skins.has(x.id)||(x.un.gl&&golLv(x.gt)>=x.un.gl);
 const PETS=[
  {id:'funki',n:'Funki',k:'Feuer-Salamander',un:{b:0},d:lv=>`Spuckt alle 4,5 s Feuer: ${Math.round((60+10*lv))} % deines Schadens, setzt Gegner manchmal in Brand.`},
  {id:'glitzer',n:'Glitzer',k:'Heil-Fee',un:{b:1},d:lv=>`Heilt dich alle 6 s um ${(4+.6*lv).toFixed(1)} % deines Lebens.`},
@@ -327,6 +339,7 @@ const shCap=(i,lv)=>Math.max(15,Math.round(shRate(i,lv)*120));
 const shCost=(i,lv)=>Math.round(15*Math.pow(1+i,2.3)*Math.pow(1.16,lv));
 const elRate=lv=>.8*Math.pow(lv,1.15),elCost=lv=>Math.round(40*Math.pow(1.22,lv-1));
 const laCap=lv=>Math.round(80*Math.pow(1.45,lv-1)),laCost=lv=>Math.round(60*Math.pow(1.5,lv-1));
+const mgrCost=()=>4000;
 const laSum=()=>Object.values(S.mn.la.st).reduce((a,b)=>a+b,0);
 const totMiners=()=>S.mn.sh.reduce((a,x)=>a+shMin(x.lv),0);
 const minerRate=()=>S.mn.sh.reduce((a,x,i)=>a+shRate(i,x.lv),0)*prodMult();
@@ -338,19 +351,25 @@ function mineTick(dt){const M=S.mn,pm=prodMult();
  M.sh.forEach((x,i)=>{if(x.lv>0)x.st=Math.min(shCap(i,x.lv),x.st+shRate(i,x.lv)*pm*dt)});
  const free=laCap(M.la.lv)-laSum(),tot=M.sh.reduce((a,x)=>a+x.st,0);let mv=Math.min(elRate(M.el.lv)*(tutOn()?3:1)*dt,free,tot);
  if(mv>0){M.sh.forEach((x,i)=>{if(!x.st)return;const t=mv*x.st/tot,o=ORES[i].id;x.st-=t;const b=M.la.st[o]||0;M.la.st[o]=b+t;
-  if(Math.floor(b+t)>Math.floor(b)&&popAcc<4){popAcc++;popOre(ORES[i])}})}popAcc=Math.max(0,popAcc-dt*4)}
+  if(Math.floor(b+t)>Math.floor(b)&&popAcc<4){popAcc++;popOre(ORES[i])}})}popAcc=Math.max(0,popAcc-dt*4);
+ if(M.mgr&&M.mgrOn!==false&&!tutOn()&&laSum()>=laCap(M.la.lv)-1){const k=collect();M.mgrN=(M.mgrN||0)+k;if(S.tab==='mine'&&!F&&document.visibilityState!=='hidden'){const now=Date.now();if(!M.mgrT||now-M.mgrT>8000){M.mgrT=now;toast('👷 Schicht-Manager hat das Lager geleert');live&&live()}}}}
+const JW={rubin:{n:'Rubin',c:'#ff3a4a',r:'kraft'},smaragd:{n:'Smaragd',c:'#3ad86a',r:'leben'},topas:{n:'Topas',c:'#ff9a2a',r:'wut'},saphir:{n:'Saphir',c:'#3a8aff',r:'gold'},diamant:{n:'Diamant',c:'#e8faff',r:null}};
+const jwI=(k,sz=22)=>`<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true"><path d="M5 9 9 4h6l4 5-7 11Z" fill="${JW[k].c}" stroke="#0008" stroke-width="1.2"/><path d="M5 9h14M9 4l3 5 3-5M12 9v11" stroke="#fff6" stroke-width="1" fill="none"/></svg>`;
+function jwFind(n){if(tutOn()||n<8||Math.random()>Math.min(.35,.05+n/1500))return null;const k=Math.random()<.08?'diamant':pick(['rubin','smaragd','topas','saphir']);S.jw=S.jw||{};S.jw[k]=(S.jw[k]||0)+1;cnt('jw');return k}
 function collect(){const M=S.mn;let n=0;setTimeout(()=>cnt('ore',n),0);const got={};for(const o in M.la.st){const k=Math.floor(M.la.st[o]);if(k>0){S.ore[o]+=k;M.la.st[o]-=k;n+=k;got[o]=k}}
+ {const jk=jwFind(n);if(jk&&Date.now()-(window.__jwT||0)>4000&&(window.__jwT=Date.now()))setTimeout(()=>{toast(`${jwI(jk,18)} Edelstein gefunden: ${JW[jk].n}!`);sfx.lucky()},350)}
  if(n&&!tutOn()&&Math.random()<.08){const o=ORE(pick(Object.keys(got))),b=Math.round(R(4,10)*(1+mineLv()*.3));S.ore[o.id]+=b;toast(`💎 Glücksfund im Lager! +${b} ${o.n}`);sfx.lucky()}
  return n}
 const barTime=o=>(2+ORES.indexOf(o)*.7)/(1+(S.furn.lv-1)*.45)/(tutOn()?8:1);
+const slCost=()=>[0,3000,30000][S.furn.sl||1]||0;
 const furnCost=()=>Math.round(180*Math.pow(2.1,S.furn.lv-1));
 const qBars=id=>S.furn.q.filter(j=>j.o===id).reduce((a,j)=>a+j.n,0);
-function smeltTick(dt){const f=S.furn;let got=0;
+function smeltTick(dt){const f=S.furn;let got=0;dt*=(f.sl||1);
  while(dt>0&&f.q.length){const j=f.q[0],o=ORE(j.o),bt=barTime(o),need=bt-f.p;
   if(dt>=need){dt-=need;f.p=0;S.bar[j.o]++;got++;S.xp+=1+Math.floor(ORES.indexOf(ORE(j.o))/3);j.n--;if(j.n<=0)f.q.shift()}else{f.p+=dt;dt=0}}
  if(!f.q.length)f.p=0;if(got&&S.tab==='forge'&&ftab==='ofen'&&!F){const fe=$('.fdrop');if(fe){fe.classList.remove('go');void fe.offsetWidth;fe.classList.add('go')}}return got}
 function smeltAdd(id,n){const have=Math.floor(S.ore[id]/2),k=Math.min(have,n==='all'?have:+n);if(k<1)return 0;
- const f=S.furn,last=f.q[f.q.length-1];if(last&&last.o===id)last.n+=k;else{if(f.q.length>=6)return 0;f.q.push({o:id,n:k})}
+ const f=S.furn,last=f.q[f.q.length-1];if(last&&last.o===id)last.n+=k;else{if(f.q.length>=4+2*(S.furn.sl||1))return 0;f.q.push({o:id,n:k})}
  S.ore[id]-=k*2;return k}
 function mineLive(){if(S.tab!=='mine')return;const M=S.mn,cap=laCap(M.la.lv),ls=laSum();const w=$('[data-l2=lagw]');if(w){w.style.width=Math.min(100,ls/cap*100)+'%';w.parentNode.classList.toggle('full',ls>=cap-.5)}const n=$('[data-l2=lagn]');if(n)n.textContent=fmt(Math.floor(ls));
  M.sh.forEach((x,i)=>{const e=$(`[data-shs="${i}"]`);if(e)e.style.width=(x.lv?x.st/shCap(i,x.lv)*100:0)+'%';const t=$(`[data-shn="${i}"]`);if(t)t.textContent=fmt(Math.floor(x.st))})}
@@ -419,7 +438,7 @@ function vMine(){const M=S.mn,cap=laCap(M.la.lv);
  <div class="card lager"><div class="lgh"><h3 style="margin:0">🏠 Lager <small class="mut">Lv ${M.la.lv}</small></h3>
   <button class="mini" id="laUp" data-cost="${laCost(M.la.lv)}">Ausbauen ${fmt(laCost(M.la.lv))}<i class="co"></i></button></div><small class="mut">Der Aufzug bringt alles hierher. Ist es voll, stoppt die Mine.</small>
   <div class="sbar big"><i data-l2="lagw" style="width:${laSum()/cap*100}%"></i><span><b data-l2="lagn">${fmt(Math.floor(laSum()))}</b> / ${fmt(cap)}</span></div>
-  <button id="collect" class="go big-btn" style="width:100%;margin-top:8px">📦 Einsammeln</button></div>
+  <button id="collect" class="go big-btn" style="width:100%;margin-top:8px">📦 Einsammeln</button>${tutOn()?'':M.mgr?`<div class="mgr on"><span>👷</span><div><b>Schicht-Manager</b><small class="mut">leert das Lager automatisch, wenn es voll ist${M.mgrN?' · schon '+fmt(Math.floor(M.mgrN))+' Erz':''}</small></div><button class="mini" id="mgrT">${M.mgrOn===false?'Aus':'An'}</button></div>`:`<div class="mgr"><span>👷</span><div><b>Schicht-Manager</b><small class="mut">leert das Lager automatisch, wenn es voll ist</small></div><button class="go mini" id="mgrBuy" data-cost="${mgrCost()}" ${S.mn.sh.length<3?'disabled':''}>${S.mn.sh.length<3?'ab 3 Schächten':fmt(mgrCost())+'<i class="co"></i>'}</button></div>`}</div>
  <div class="tyc"><div class="elev"><div class="eshaft"><i class="ecab" style="animation-duration:${Math.max(.8,3/Math.sqrt(M.el.lv))}s"></i></div>
   <div class="row" style="justify-content:space-between;align-items:center;flex:1"><div><b>🛗 Aufzug</b> <small class="mut">Lv ${M.el.lv}</small><div class="mut" style="font-size:12px">${(elRate(M.el.lv)*60).toFixed(0)} Erz/Min nach oben</div></div>
   <button class="mini" id="elUp" data-cost="${elCost(M.el.lv)}">Schneller ${fmt(elCost(M.el.lv))}<i class="co"></i></button></div></div>
@@ -458,6 +477,7 @@ function vOfen(){const f=S.furn,avail=ORES.filter((o,i)=>i<S.depth||S.ore[o.id]>
  <div class="smelt">${avail.map(o=>`<div class="srow">${gemI(o.c)}<div><b>${o.n}</b><small class="mut"> <span data-l="ore-${o.id}">${fmt(S.ore[o.id])}</span> Erz</small></div><button data-smelt="${o.id}" data-n="1">×1</button><button data-smelt="${o.id}" data-n="5">×5</button><button class="go" data-smelt="${o.id}" data-n="all">Alle</button></div>`).join('')}</div>
  <p class="mut" style="margin:8px 0 0;font-size:13px">Der Ofen arbeitet auch, wenn du woanders bist. Bessere Erze brauchen länger.</p></div>
  <div class="card"><h3>${barI('#ffc24a')} Barren-Lager</h3>${bars.length?`<div class="blager">${bars.map(o=>`<span>${barI(o.c)}<b data-l="bar-${o.id}">${fmt(S.bar[o.id])}</b><small>${o.n}</small></span>`).join('')}</div><button class="go" data-ft="schmiede" style="width:100%;margin-top:10px">⚒ Zum Schmieden</button>`:'<p class="mut">Noch keine Barren. Schmelz oben dein Erz ein!</p>'}</div>
+ <div class="up" style="margin-bottom:8px"><b>🔥 Schmelz-Plätze: ${f.sl||1}/3</b><span class="mut">${(f.sl||1)<3?`Ein weiterer Platz: der Ofen schmilzt ${(f.sl||1)+1}× so viel gleichzeitig.`:'Alle Plätze ausgebaut!'}</span>${(f.sl||1)<3&&!tutOn()?`<button class="go" id="furnSl" data-cost="${slCost()}">${fmt(slCost())}<i class="co"></i></button>`:''}</div>
  <div class="up" style="margin-bottom:12px"><b>${ic('bolt')} Ofen Stufe ${f.lv}</b><span class="mut">${f.lv<12?`Stufe ${f.lv+1}: schmilzt ${Math.round(((1+f.lv*.45)/(1+(f.lv-1)*.45)-1)*100)} % schneller.`:'Maximale Stufe!'}</span>${f.lv<12&&!tutOn()?`<button class="go" id="furnUp" data-cost="${furnCost()}">${fmt(furnCost())}<i class="co"></i></button>`:''}</div>`}
 function vSchmiede(){const bp=BP(fsel),mi=matInfo(fm,bp),p=rarP(mi.sc),n=mi.n,o=ORE(mi.dom),base=bp.dmg||bp.hp;
  const bars=ORES.filter(x=>S.bar[x.id]>0||fm[x.id]>0),best=p.reduce((a,x,i)=>x>=1e-5?i:a,0),show=p.map((x,i)=>[i,x]).filter(([i,x])=>x>=5e-5);
@@ -531,7 +551,7 @@ function vGolem(){const s=stats(),k=SK(S.skin);
  ${runeCard()}
  ${talCard()}
  ${petCard()}
- <div class="card"><h3>Golem-Skins</h3><div class="skins" style="margin-top:8px">${SKINS.map(x=>{const has=S.skins.has(x.id);return `<button class="${S.skin===x.id?'on':''}" data-skin="${x.id}" ${!has&&x.un.c?`data-cost="${x.un.c}"`:''} ${!has&&x.un.b!==undefined?'disabled':''}>${snapImg('skin:'+x.id,()=>golemSVG(x.id,{}))}<b>${x.n}</b><small class="mut">${has?(S.skin===x.id?'aktiv':'wählen'):'🔒 '+(x.un.c?fmt(x.un.c)+'<i class="co"></i>':'Boss: '+WORLDS[x.un.b].boss[0])}</small></button>`}).join('')}</div></div>`}
+ <div class="card"><div class="sec"><h3>Golem-Skins</h3><span class="mut" style="font-size:12px">jeder Golem merkt sich seinen Skin</span></div><div class="skins" style="margin-top:8px">${[...SKINS.filter(x=>x.gt===(S.golem||'granit')),...SKINS.filter(x=>!x.gt)].map(x=>{const has=skinOk(x);return `<button class="${S.skin===x.id?'on':''}" data-skin="${x.id}" ${!has&&x.un.c?`data-cost="${x.un.c}"`:''} ${!has&&(x.un.b!==undefined||x.un.gl)?'disabled':''}>${snapImg('skin:'+x.id,()=>golemSVG(x.id,{}))}<b>${x.n}</b><small class="mut">${has?(S.skin===x.id?'aktiv':'wählen'):'🔒 '+(x.un.gl?GOLS[x.gt].n+' Lv '+x.un.gl:x.un.c?fmt(x.un.c)+'<i class="co"></i>':'Boss: '+WORLDS[x.un.b].boss[0])}</small>${x.gt?`<span class="skex">${GOLS[x.gt].ic} exklusiv</span>`:''}</button>`}).join('')}</div></div>`}
 
 /* ================= Ansicht: Kampf (Karte) ================= */
 const MOVES={kraken:{n:3,c:3,h:2,g:1},pilz:{n:4,h:2,f:1},geist:{n:3,f:3,c:2},mycel:{n:3,h:2,c:2,g:1},shadow:{n:2,c:3,f:2,h:2},schleim:{n:5,h:1},goblin:{n:4,c:2,f:1},bat:{n:4,c:3},skel:{n:3,g:3,h:1},troll:{n:3,h:3,g:1,c:1},spider:{c:4,n:2,h:2,f:1},colossus:{h:3,g:3,n:2},dragon:{n:2,c:3,h:3,g:1,f:1},arena:{n:3,c:2,g:2,h:1,f:1}};
@@ -1311,7 +1331,8 @@ function runePick(it,i){const have=Object.entries(S.runes).filter(([k,n])=>n>0).
  d.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{const k=b.dataset.rk;if(!(S.runes[k]>0))return;S.runes[k]--;it.ru=it.ru||[];it.ru[i]=k;sfx.reveal(3);buzz(40);d.remove();itemModal(it)})}
 function runeCard(){const all=Object.keys(RUNES);return `<div class="card"><div class="sec"><h3>🔮 Runen</h3><span class="mut">3 gleiche verschmelzen von selbst</span></div>
  <div class="rgrid">${all.map(k=>[1,2,3].map(l=>{const key=k+':'+l,n=S.runes[key]||0;return `<div class="rcell ${n?'':'no'}">${runeI(key,30)}<b>${n}</b></div>`}).join('')).join('')}</div>
- <p class="mut" style="font-size:12px;margin:6px 0 0">Runen setzt du in die Sockel deiner Ausrüstung (Teil antippen). Ab Selten 1 Sockel, sehr seltene Teile 2.</p></div>`}
+ <p class="mut" style="font-size:12px;margin:6px 0 0">Runen setzt du in die Sockel deiner Ausrüstung (Teil antippen). Ab Selten 1 Sockel, sehr seltene Teile 2.</p>
+ <div class="sec" style="margin-top:12px"><b>💎 Edelsteine</b><span class="mut" style="font-size:12px">findest du beim Einsammeln in der Mine</span></div><div class="jwl">${Object.keys(JW).map(k=>{const n=(S.jw||{})[k]||0;return `<button data-jw="${k}" ${n?'':'disabled'}>${jwI(k,26)}<b>${n}</b><small>${JW[k].r?'→ '+RUNES[JW[k].r].n:'→ Rune II'}</small></button>`}).join('')}</div><p class="mut" style="font-size:12px;margin:4px 0 0">Antippen = zu einer Rune schleifen.</p></div>`}
 const UPCH=[1,1,1,1,1,.85,.7,.55,.4,.3];
 const upCost=it=>{const u=it.up||0;return{c:Math.round(120*Math.pow(1.55,u)*(1+it.rar*.25)*(1+ORES.findIndex(o=>o.id===it.mat)*.35)),b:2+u*2}};
 function upBase(it){if(it.base===undefined)it.base=Math.round((it.dmg||it.hp||0)/(1+.08*(it.up||0)))}
@@ -1684,7 +1705,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>🫲 Linkshänder (Joystick rechts)</span><button id="tLefty">${S.lefty?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
  <h3 style="margin:12px 0 4px">💾 Spielstand sichern</h3><p class="mut" style="margin:0 0 8px">Wird automatisch auf diesem Gerät gespeichert. Für ein neues Handy: Code kopieren und dort einfügen.</p>
- <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v4.8</p>`);
+ <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v4.9</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -1719,15 +1740,15 @@ const GOLS={granit:{n:'Granitwächter',ic:'🗿',d:'Ausgewogen in allem. Der Kla
  bollwerk:{n:'Bollwerk',ic:'🛡',d:'Panzer: +60 % Leben, +10 % Blocken. −30 % Schaden.',hp:1.6,dmg:.7,blk:.1,un:()=>dgClr(0,1),how:'Felsenhöhle auf Mittel'},
  runen:{n:'Runenseher',ic:'🔮',d:'Magier: Spezial lädt 50 % schneller, +50 % Spezial-Schaden. −15 % Leben.',hp:.85,spm:1.5,spx:1.5,un:()=>dgClr(1,2),how:'Lavagrube auf Schwer'},
  titan:{n:'Vulkantitan',ic:'🌋',d:'Berserker: +35 % Schaden, unter 50 % Leben +30 % Wut. −15 % Tempo.',hp:1.1,dmg:1.35,cd:1.15,rage:.3,un:()=>dgClr(3,2),how:'Kristallnest auf Schwer'}};
-function golSave(){S.gol[S.golem||'granit']={lvl:S.lvl,tal:S.tal,skill:S.skill||'waffe'}}
+function golSave(){const id=S.golem||'granit',o=S.gol[id]||{};S.gol[id]={...o,lvl:S.lvl,tal:S.tal,skill:S.skill||'waffe',skin:S.skin,eq:{...S.eq}}}
 function golCheck(){if(S.mn)S.mn.sh.forEach((x,i)=>{if(i>0&&!x.lv)x.lv=1});document.body.classList.toggle('lefty',!!S.lefty);if(!S.gol)S.gol={};if(!S.golem)S.golem='granit';if(!S.gol.granit)golSave();if(tutOn())return;
  const mx=Math.max(...Object.values(S.gol).map(g=>g.lvl||1),S.lvl);
  for(const [id,g] of Object.entries(GOLS))if(!S.gol[id]&&g.un()){S.gol[id]={lvl:Math.max(1,Math.floor(mx*.6)),tal:{},skill:'waffe'};
-  setTimeout(()=>{if(F)return;const d=note(`Neuer Golem: ${g.n}! ${g.ic}`,`<div class="golnew">${snapImg('gt:'+id+'|'+S.skin,()=>golemSVG())}</div><p>${g.d}</p><p class="mut">Er startet auf Golem-Lv ${S.gol[id].lvl}. Jeder Golem hat sein eigenes Level, eigene Talente und eine eigene Fähigkeit. Die Ausrüstung teilen sich alle.</p>`,'Zum Golem',()=>{go('golem')})},400)}}
-function golSwitch(id){if(!S.gol[id]||id===S.golem)return;golSave();const g=S.gol[id];S.golem=id;S.lvl=g.lvl;S.tal=g.tal||{};S.skill=g.skill||'waffe';sfx.lvl();screenBurst('#ffb34a');toast(`${GOLS[id].ic} ${GOLS[id].n} ist jetzt aktiv!`);render()}
-function clsCard(){const sk=S.skill||'waffe';golSave();return `<div class="card"><div class="sec"><h3>Deine Golems</h3><span class="mut" style="font-size:12px">Ausrüstung teilen alle</span></div>
+  setTimeout(()=>{if(F)return;const d=note(`Neuer Golem: ${g.n}! ${g.ic}`,`<div class="golnew">${snapImg('gt:'+id+'|'+S.skin,()=>golemSVG())}</div><p>${g.d}</p><p class="mut">Er startet auf Golem-Lv ${S.gol[id].lvl}. Jeder Golem hat sein eigenes Level, eigene Talente und eine eigene Fähigkeit. Beim Wechseln legt jeder Golem automatisch seine eigene Ausrüstung an.</p>`,'Zum Golem',()=>{go('golem')})},400)}}
+function golSwitch(id){if(!S.gol[id]||id===S.golem)return;golSave();const g=S.gol[id];S.golem=id;S.lvl=g.lvl;S.tal=g.tal||{};S.skill=g.skill||'waffe';{const k=g.skin&&SK(g.skin);S.skin=k&&skinOk(k)&&(!k.gt||k.gt===id)?k.id:(SK(S.skin).gt?'granit':S.skin)}let eqN=0;if(g.eq){const ids=new Set(S.items.map(i=>i.id));for(const sl in g.eq){const v=g.eq[sl];if(v===null||ids.has(v)){if(S.eq[sl]!==v)eqN++;S.eq[sl]=v}}}if(eqN)setTimeout(()=>toast('🎒 Ausrüstung von '+GOLS[id].n+' angelegt'),500);sfx.lvl();screenBurst('#ffb34a');toast(`${GOLS[id].ic} ${GOLS[id].n} ist jetzt aktiv!`);render()}
+function clsCard(){const sk=S.skill||'waffe';golSave();return `<div class="card"><div class="sec"><h3>Deine Golems</h3><span class="mut" style="font-size:12px">jeder merkt sich seine Ausrüstung</span></div>
  <div class="golc">${Object.entries(GOLS).map(([id,g])=>{const own=S.gol[id],on=id===(S.golem||'granit');return `<button class="golb${on?' on':''}${own?'':' lk'}" data-gol="${id}" ${own?'':'disabled'}>
-  <span class="gimg">${own?snapImg('gt:'+id+'|'+S.skin,()=>golemSVG()):`<span class="gq">${g.ic}</span>`}</span><b>${own?'':'🔒 '}${g.n}</b><small>${own?(on?'Aktiv · ':'')+'Lv '+(on?S.lvl:own.lvl):g.how}</small>${own?(()=>{const lv=on?S.lvl:own.lvl,w=(S.golW||{})[id]||0;return `<span class="gbad">${lv>=40?'<i title="Evolution 2">✦✦</i>':lv>=20?'<i title="Evolution 1">✦</i>':''}${w?`<i style="color:${tierC(w-1)}">🏆 ${tierN(w-1)}</i>`:''}</span>`})():''}</button>`}).join('')}</div>
+  <span class="gimg">${own?snapImg('gt:'+id+'|'+(on?S.skin:own.skin||S.skin),()=>golemSVG()):`<span class="gq">${g.ic}</span>`}</span><b>${own?'':'🔒 '}${g.n}</b><small>${own?(on?'Aktiv · ':'')+'Lv '+(on?S.lvl:own.lvl):g.how}</small>${own?(()=>{const lv=on?S.lvl:own.lvl,w=(S.golW||{})[id]||0;return `<span class="gbad">${lv>=40?'<i title="Evolution 2">✦✦</i>':lv>=20?'<i title="Evolution 1">✦</i>':''}${w?`<i style="color:${tierC(w-1)}">🏆 ${tierN(w-1)}</i>`:''}</span>`})():''}</button>`}).join('')}</div>
  <p class="gdesc">${GOLS[S.golem||'granit'].ic} <b>${GOLS[S.golem||'granit'].n}:</b> ${GOLS[S.golem||'granit'].d}</p>
  <h3 style="margin:12px 0 6px">Spezial-Fähigkeit</h3><div class="sklg">${Object.entries(SKL).map(([k,x])=>{const op=S.lvl>=x.lv;return `<button class="sklb${k===sk?' on':''}${op?'':' lk'}" data-skl="${k}" ${op?'':'disabled'}><b>${op?'':'🔒 '}${x.n}</b><small>${op?(k==='waffe'?SPEC[wclass()][0]+': '+SPEC[wclass()][1]:x.d):'ab Golem-Lv '+x.lv}</small></button>`}).join('')}</div></div>`}
 /* ================= Erfolge ================= */
@@ -1837,6 +1858,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(ds.pc){pcat=ds.pc;return render()}
  if(t.id==='rarList')return rarModal();
  if(ds.smelt){const k=smeltAdd(ds.smelt,ds.n);if(k){sfx.fire();toast(`${ic('fire')} ${k}× ${ORE(ds.smelt).n} in den Ofen`)}render();return tutCheck()}
+ if(t.id==='mgrBuy'){const c=mgrCost();if(S.coins<c||S.mn.sh.length<3)return;S.coins-=c;S.mn.mgr=1;S.mn.mgrOn=true;sfx.lvl();confetti(30);toast('👷 Schicht-Manager eingestellt!');return render()}
+ if(t.id==='mgrT'){S.mn.mgrOn=S.mn.mgrOn===false;sfx.tap();return render()}
+ if(t.id==='furnSl'){const c=slCost();if(!c||S.coins<c)return;S.coins-=c;S.furn.sl=(S.furn.sl||1)+1;sfx.lvl();confetti(30);toast(`🔥 Ofen hat jetzt ${S.furn.sl} Plätze!`);return render()}
+ if(t.dataset.jw){const k=t.dataset.jw;if(!(S.jw&&S.jw[k]>0))return;S.jw[k]--;const r=JW[k].r?JW[k].r+':1':pick(Object.keys(RUNES))+':2';S.runes[r]=(S.runes[r]||0)+1;sfx.reveal(4);buzz(30);toast(`🔮 ${JW[k].n} geschliffen: ${RUNES[r.split(':')[0]].n}-Rune ${'I'.repeat(+r.split(':')[1])}`);return render()}
  if(t.id==='furnUp'){const c=furnCost();if(S.coins<c)return;S.coins-=c;S.furn.lv++;sfx.lvl();toast(`${ic('fire')} Ofen Stufe ${S.furn.lv}!`);return render()}
  if(t.id==='fClr'){fm=emptyM();return render()}
  if(t.id==='farm')return startFight(false,true);
@@ -1867,7 +1892,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(S.tab==='shop'&&shopClick(t,ds))return;
  if(ds.pet){S.pet=ds.pet;sfx.buy();return render()}
  if(ds.petup){const c=petCost(ds.petup);if(S.coins<c)return;S.coins-=c;S.pets[ds.petup]++;sfx.lvl();if(S.pets[ds.petup]===5||S.pets[ds.petup]===10){const P_=PET(ds.petup);setTimeout(()=>{confetti(80);note(`${P_.n} entwickelt sich! ★`,`<p><b>${P_.n}</b> ist jetzt <b style="color:var(--glow)">${EVON[petEvo(S.pets[ds.petup])]}</b>: größer, stärker und leuchtet.</p>`,'Super!')},200)}toast(`${PET(ds.petup).n} ist jetzt Level ${S.pets[ds.petup]}!`);return render()}
- if(ds.skin){const k=SK(ds.skin);if(!S.skins.has(k.id)){if(k.un.c&&S.coins>=k.un.c){S.coins-=k.un.c;S.skins.add(k.id)}else return}S.skin=k.id;return render()}
+ if(ds.skin){const k=SK(ds.skin);if(k.gt&&k.gt!==(S.golem||'granit'))return;if(!skinOk(k)){if(k.un.c&&S.coins>=k.un.c){S.coins-=k.un.c;S.skins.add(k.id)}else return}S.skin=k.id;return render()}
  if(t.id==='startFight')return startFight(false);
  if(t.id==='arena')return startFight(true);
  if(t.id==='autoOff'){S.twAuto=false;if(F)F.auto=false;t.remove();toast('Auto-Kampf aus: jetzt kämpfst du!');return}
