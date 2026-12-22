@@ -807,7 +807,7 @@ const DODGE=k=>k==='h'||k==='rock'||k==='web'||k==='slam'||k==='spore'||k==='bli
 const TIPS={jump:['Fegen am Boden!','Zeigt das Zeichen einen <b>⬆ Pfeil</b>, fegt der Gegner über den Boden: <b>Joystick nach oben</b> = springen! Beim <b>⬅ Pfeil</b> schlägt er von oben: Joystick nach links = zurückweichen.'],m:['Mix-Kombo','Erst ein normaler Schlag (<b>Blocken</b>), dann sofort ein schwerer (<b>Ausweichen</b>)! Schau genau auf das Zeichen.'],d:['Doppelschlag','Zwei schwere Schläge hintereinander: <b>zweimal ausweichen</b>!'],r:['Raserei','Der Boss dreht durch: viele schnelle Schläge. <b>Blocke</b> im Takt und weiche am Ende aus!'],
  fin:['Finisher!','Der Gegner ist fast besiegt. Drück jetzt <b>Schwer</b> für einen <b>Finisher</b>: ein Sprung-Angriff, der ihn sofort erledigt!'],
  chain:['Ketten-Angriff','Wenn <b>Leicht</b> golden leuchtet, tipp genau dann wieder. 3 Treffer im Takt = <b>KETTE x3</b> mit viel mehr Schaden!'],
- start:['So kämpfst du','<b>Leicht</b> ist ein schneller Schlag, <b>Schwer</b> ist langsam, aber stark und unterbricht den Gegner.<br><br>Jede Aktion kostet <b>Ausdauer</b> (gelber Balken unter deinem Leben). Ist sie leer, musst du kurz durchatmen.'],
+ start:['So kämpfst du','<b>Leicht</b> ist schnell, <b>Schwer</b> ist langsam, aber stark und unterbricht den Gegner.<br><br>Mit dem <b>Joystick</b> links weichst du aus: nach links = zurück, nach oben = springen.<br><br>Alles kostet <b>Ausdauer</b> (gelber Balken).'],
  n:['Angriff kommt!','Gelbes <b>!</b> über dem Gegner = er holt aus. Der Ring zeigt, wann er zuschlägt.<br><br>Drück <b>Blocken</b>, kurz bevor der Ring leer ist. <b>Perfekt geblockt</b> = kein Schaden, er ist betäubt und du darfst <b>kontern</b>.'],
  ko:['Konter!','Nach einem perfekten Block oder Ausweichen leuchtet <b>Leicht</b> golden. Schlag jetzt sofort zu: doppelter Schaden, immer kritisch!'],
  h:['Schwerer Angriff!','Der Pfeil im Zeichen ist zu stark zum Blocken.<br><br><b>⬅ Pfeil:</b> Joystick nach links = zurückweichen.<br><b>⬆ Pfeil:</b> Joystick nach oben = springen.<br><br>Kurz bevor der Ring leer ist! Antippen des Joysticks = zurückweichen.'],
@@ -1050,7 +1050,7 @@ function pickMove(){const T=F.t,E=F.E,en=F.en,m=en.moves;let tot=0;for(const k i
  const w=(tutOn()?950*1.5:840)*en.spd,mk=(kk,ww)=>({k:kk,w:ww,dir:kk==='h'&&!tutOn()&&en.idx>=2&&Math.random()<.45?'u':DODGE(kk)?'b':null});
  if(k==='x')k=BOSSX[en.type]||'h';
  const q=k==='m'?[mk('n',w),mk('h',w*.85)]:k==='d'?[mk('h',w*1.1),mk('h',w*.75)]:k==='r'?[mk('n',w*.9),mk('n',w*.42),mk('n',w*.42),mk('n',w*.42),mk('h',w*.7)]:k==='c'?[mk('n',w),mk('n',w*.5),mk('n',w*.5)]:k==='h'?[mk('h',w*1.2)]:k==='f'?[mk('f',w)]:XN[k]?[mk(k,w*(k==='rock'?1.5:k==='blink'?.62:1.3))]:[mk('n',w)];
- E.cur=q.shift();E.q=q;E.st='wind';E.wS=T;if(T<E.slowU)E.cur={...E.cur,w:E.cur.w*1.3};E.t=T+E.cur.w;DODGE(E.cur.k)?sfx.warnH():sfx.warn();
+ E.cur=q.shift();E.q=q;E.st='wind';E.wS=T;if(T<E.slowU)E.cur={...E.cur,w:E.cur.w*1.3};E.t=T+E.cur.w;sfx.mon(F.en.type,'atk');DODGE(E.cur.k)?sfx.warnH():sfx.warn();
  if(XN[k])fxT(ecx(),20,XN[k]+'!','#ff8a7a',18);else if(k==='r')fxT(ecx(),20,'RASEREI!','#ff4b3b',20);else if(k==='d')fxT(ecx(),20,'Doppelschlag!','#ff8a7a',17);
  const tk=k==='f'?'n':k;if(TIPS[tk]&&!S.tips.has(tk))tip(tk);else if(E.cur.dir==='u'&&!S.tips.has('jump'))tip('jump')}
 function startBreath(){const T=F.t,E=F.E;E.st='breath';E.t=T+1350;E.nb=T;E.nt=5;sfx.special()}
@@ -1129,7 +1129,7 @@ function pHit(mult,hv,sp,o={}){if(!F||F.phase!=='fight')return;const T=F.t,P=F.P
   if(el.k==='luft'&&Math.random()<.1*el.l)at(T+130,()=>{if(F&&F.phase==='fight'){slash(false);pHit(.5,false,false,{extra:1});fxT(ecx(),80,'🌪 Extra!','#e8fdff',15)}});
   if(el.k==='schatten'&&crit){const h=Math.max(1,Math.round(d*.05*el.l));P.hp=Math.min(P.max,P.hp+h);fxT(110,120,'+'+h,'#c8a8ff',15)}
   if(el.k==='blitz'&&Math.random()<.1*el.l)at(T+90,()=>{if(!F||F.phase!=='fight')return;const bd=Math.round(s.dmg*.8);F.en.hp-=bd;elFx('blitz',ecx()-6,130);sfx.crit();fxT(ecx(),70,'⚡ '+fmt(bd),'#ffe14a',22)})}if(P.combo>=5)trk('combo',P.combo);if(crit)F.stat.crit++;if(!sp)P.meter=Math.min(100,P.meter+((o.ko?10:hv?9:5)*(F.ps.spm||1)));
- (sp||hv||o.ko?sfx.heavy:sfx.hit)();if(crit){sfx.crit();buzz([12,20,18]);F.hold=Math.max(F.hold,60)}if(hv||sp||o.ko)F.hold=Math.max(F.hold,sp?110:75);sparks(ecx()-20,120,crit||sp?'#ffc24a':'#ffffff',sp?18:hv?14:8);
+ (sp||hv||o.ko?sfx.heavy:sfx.hit)();sfx.mon(en.type,'hurt');if(hv||sp)sfx.grunt();if(crit){sfx.crit();buzz([12,20,18]);F.hold=Math.max(F.hold,60)}if(hv||sp||o.ko)F.hold=Math.max(F.hold,sp?110:75);sparks(ecx()-20,120,crit||sp?'#ffc24a':'#ffffff',sp?18:hv?14:8);
  const heal=(s.leech||0)+(o.cls==='sense'?.4:0);if(heal){const h=Math.max(1,Math.round(d*heal));P.hp=Math.min(P.max,P.hp+h);fxT(110,130,'+'+h,'#7ee08a',16)}
  if(o.cls==='axt'){E.bleed=T+4000;fxT(ecx(),60,'Blutet!','#ff4a5a',18)}
  else if(s.burn&&Math.random()<s.burn){E.bleed=T+3000;fxT(ecx(),60,'Brennt!','#ff9a3a',17)}
@@ -1549,17 +1549,14 @@ function chest(src,tier){
 
 /* ================= Tutorial ================= */
 const TUT=[
- {t:'Hol deinen ersten <b>Miner</b> für Schacht 1. Er baut ab jetzt ganz von allein Kupfer ab.',tabs:['mine'],el:'#buyMiner',ok:()=>S.mn.sh[0].lv>0},
- {t:'Der Aufzug bringt das Erz ins <b>Lager</b>. Sobald da etwas liegt: <b>Einsammeln</b>! Sammle <b>4 Kupfer</b>.',tabs:['mine'],el:'#collect',ok:()=>S.ore.kupfer>=4||S.bar.kupfer+qBars('kupfer')>=2||S.items.length>0},
- {t:'Genug Kupfer! Jetzt ab in die <b>Schmiede</b>.',tabs:['mine','forge'],el:'[data-tab=forge]',ok:()=>S.tab==='forge'||S.items.length>0},
- {t:'Das ist dein <b>Schmelzofen</b>. Aus 2 Erz wird 1 Barren. Tippe bei Kupfer auf <b>Alle</b>.',tabs:['forge'],el:'[data-smelt=kupfer][data-n=all]',ok:()=>S.bar.kupfer+qBars('kupfer')>=2||S.items.length>0,fix:()=>{if(S.tab==='forge'&&ftab!=='ofen'){ftab='ofen';render()}}},
- {t:'Das Kupfer schmilzt! Warte kurz, bis <b>2 Kupfer-Barren</b> fertig sind.',tabs:['forge'],el:'.furnace',ok:()=>S.bar.kupfer>=2||S.items.length>0},
- {t:'Fertig! Jetzt oben auf <b>Schmieden</b> tippen.',tabs:['forge'],el:'[data-ft=schmiede]',ok:()=>(S.tab==='forge'&&ftab==='schmiede')||S.items.length>0},
- {t:'Dein Bauplan ist das <b>Kurzschwert</b>. Tippe 2× auf <b>+</b> bei Kupfer, um 2 Barren reinzulegen.',tabs:['forge'],el:'.plus[data-o=kupfer]',ok:()=>fm.kupfer>=2||S.items.length>0},
- {t:'Hier siehst du deine Chancen. Es gibt 30 Seltenheiten! Jetzt <b>Schmieden</b> drücken!',tabs:['forge'],el:'#forgeGo',ok:()=>S.items.length>0},
+ {t:'Hol deinen ersten <b>Miner</b>. Er baut ab jetzt ganz von allein Kupfer ab.',tabs:['mine'],el:'#buyMiner',ok:()=>S.mn.sh[0].lv>0},
+ {t:'Der Aufzug bringt das Erz ins <b>Lager</b>. Tippe auf <b>Einsammeln</b>, bis du <b>4 Kupfer</b> hast.',tabs:['mine'],el:'#collect',ok:()=>S.ore.kupfer>=4||S.bar.kupfer+qBars('kupfer')>=2||S.items.length>0},
+ {t:'Genug Kupfer! Ab in die <b>Schmiede</b>.',tabs:['mine','forge'],el:'[data-tab=forge]',ok:()=>S.tab==='forge'||S.items.length>0},
+ {t:'Im <b>Ofen</b> wird aus 2 Erz 1 Barren. Tippe bei Kupfer auf <b>Alle</b> und warte kurz.',tabs:['forge'],el:()=>S.furn.q.length?'.furnace':'[data-smelt=kupfer][data-n=all]',ok:()=>S.bar.kupfer>=2||S.items.length>0,fix:()=>{if(S.tab==='forge'&&ftab!=='ofen'){ftab='ofen';render()}}},
+ {t:'Barren fertig! Leg mit <b>+</b> zwei Kupfer-Barren in dein <b>Kurzschwert</b>.',tabs:['forge'],el:'.plus[data-o=kupfer]',ok:()=>fm.kupfer>=2||S.items.length>0,fix:()=>{if(S.tab==='forge'&&ftab!=='schmiede'){ftab='schmiede';render()}}},
+ {t:'Es gibt 30 Seltenheiten – mit Glück wird es was Besonderes. <b>Schmieden!</b>',tabs:['forge'],el:'#forgeGo',ok:()=>S.items.length>0},
  {t:()=>`Deine erste Waffe! Drück <b>Ausrüsten</b>, damit ${GN()} sie in die Hand nimmt.`,tabs:['forge','golem'],el:'#equipNow',ok:()=>!!S.eq.waffe,fix:()=>{if(!$('#equipNow')&&!$('.mg')&&S.items[0]){S.eq.waffe=S.items[0].id}}},
- {t:()=>`${GN()} ist bewaffnet. Ab in den <b>Dungeon</b>!`,tabs:['forge','golem','fight'],el:'[data-tab=fight]',ok:()=>S.tab==='fight'},
- {t:'Erst ein <b>Probekampf</b> am Eingang. Im Kampf erkläre ich dir alles, Schritt für Schritt.',tabs:['fight'],el:'#startFight',ok:()=>S.st>1}];
+ {t:()=>S.tab==='fight'?'Zeit für einen <b>Probekampf</b>! Im Kampf zeige ich dir Angriff, Block und den <b>Joystick</b> zum Ausweichen.':`${GN()} ist bewaffnet. Ab in den <b>Dungeon</b>!`,tabs:['forge','golem','fight'],el:()=>S.tab==='fight'?'#startFight':'[data-tab=fight]',ok:()=>S.st>1}];
 const tutOn=()=>S.tut<TUT.length;
 function tutAllowed(){return tutOn()?TUT[S.tut].tabs:null}
 let tutLast=-1,typeT=null;
@@ -1573,7 +1570,7 @@ function typeIn(el){clearInterval(typeT);
 function tutHL(){const b=$('#tut'),ar=$('#arrow');
  const off=()=>{b.style.display='none';ar.style.display='none';$$('.hl').forEach(e=>e.classList.remove('hl'))};
  if(!tutOn()||$('.mg')||F||($('.modal')&&!$('#equipNow')))return off();
- const s=TUT[S.tut],e=s.el?$(s.el):null;
+ const s=TUT[S.tut],e=s.el?$(typeof s.el==='function'?s.el():s.el):null;
  $$('.hl').forEach(x=>{if(x!==e)x.classList.remove('hl')});
  b.style.display='block';const html=`<small>Tutorial ${S.tut+1}/${TUT.length}</small>${typeof s.t==='function'?s.t():s.t}`;if(b.dataset.k!==html){b.dataset.k=html;b.innerHTML=html;typeIn(b)}
  const vh=innerHeight,bh=b.offsetHeight;let cy=vh/2;
@@ -1595,7 +1592,7 @@ let tutDoneShown=false;
 function tutCheck(){if(!tutOn())return;let ch=false;while(tutOn()&&TUT[S.tut].ok()){S.tut++;ch=true}
  if(tutOn()&&TUT[S.tut].fix)TUT[S.tut].fix();
  if(ch){nav();if(!tutOn()&&!tutDoneShown){tutDoneShown=true;initQuests();header();confetti(80);sfx.win();
-  note('Tutorial geschafft! 🎉','<p>Du kennst jetzt alles: <b>Miner</b> sammeln Erz, in der <b>Schmiede</b> machst du Waffen und Rüstung, und in den <b>Dungeons</b> kämpfst du dich Raum für Raum zum Boss.</p><p class="mut">Ab jetzt ist alles offen: Dungeon 1 auf Leicht, Baupläne kaufen, Golem leveln, Talente und den Abgrund. Hier ist eine Belohnung!</p>','Kiste holen',()=>{S.coins+=20;chest('Tutorial-Kiste')})}}
+  note('Tutorial geschafft! 🎉','<p>Du kennst jetzt alles: <b>Miner</b> sammeln Erz, in der <b>Schmiede</b> machst du Waffen und Rüstung, und in den <b>Dungeons</b> kämpfst du dich Raum für Raum zum Boss.</p><p class="mut">Ab jetzt ist alles offen: Dungeon 1 auf Leicht, Golem leveln, Talente und der Abgrund. Tipp: Im <b>🎯 Übungsraum</b> (Dungeon-Seite) übst du Blocken und Ausweichen ganz ohne Risiko.</p>','Kiste holen',()=>{S.coins+=20;chest('Tutorial-Kiste')})}}
  tutHL()}
 
 /* ================= Sound ================= */
@@ -1617,13 +1614,15 @@ const sfx={
  ore:()=>{if(thr('ore',140))tone(1500+Math.random()*600,.05,{type:'triangle',vol:.02})},
  lucky:()=>[1047,1319,1568,2093].forEach((f,i)=>tone(f,.15,{type:'triangle',vol:.06,delay:i*.06})),
  swing:()=>noise(.13,{vol:.12,freq:2600,slide:.35,q:.8}),
- hit:()=>{noise(.08,{vol:.3,freq:900,q:.7});tone(170,.12,{type:'square',vol:.1,slide:.5})},
- heavy:()=>{noise(.28,{vol:.45,freq:520,q:.6,slide:.3});tone(85,.32,{type:'sawtooth',vol:.2,slide:.45})},
+ hit:()=>{noise(.08,{vol:.3,freq:900,q:.7});noise(.05,{vol:.18,freq:3200,q:1.2,delay:.01});tone(170,.12,{type:'square',vol:.1,slide:.5});tone(95,.09,{type:'sine',vol:.18,slide:.6})},
+ heavy:()=>{noise(.28,{vol:.45,freq:520,q:.6,slide:.3});noise(.12,{vol:.25,freq:2400,q:.9,delay:.02,slide:.4});tone(85,.32,{type:'sawtooth',vol:.2,slide:.45});tone(55,.4,{type:'sine',vol:.28,slide:.5})},
+ grunt:()=>{if(!thr('grunt',700))return;const b=70+Math.random()*25;tone(b,.22,{type:'sawtooth',vol:.07,slide:.8,attack:.03});tone(b*1.5,.18,{type:'sawtooth',vol:.04,slide:.75,attack:.03});noise(.18,{vol:.06,freq:420,q:2,slide:.7})},
+ mon:(ty,k)=>{if(!thr('mon'+k,k==='hurt'?260:500))return;const M_={schleim:()=>{noise(.18,{vol:.12,freq:500,q:3,slide:.35});tone(260,.14,{type:'sine',vol:.06,slide:k==='hurt'?.5:1.6})},bat:()=>{tone(2400,.09,{type:'square',vol:.03,slide:k==='hurt'?.6:1.3});tone(2900,.07,{type:'square',vol:.025,delay:.06,slide:.8})},goblin:()=>{tone(520,.08,{type:'square',vol:.05,slide:1.4});tone(410,.1,{type:'square',vol:.05,delay:.08,slide:k==='hurt'?.6:1.2})},skel:()=>{for(let i=0;i<3;i++)noise(.03,{vol:.12,freq:2800+i*400,q:4,delay:i*.04})},geist:()=>tone(330,.35,{type:'sine',vol:.05,slide:k==='hurt'?.6:1.4,attack:.08}),spider:()=>{noise(.14,{vol:.1,freq:5200,type:'highpass'});tone(180,.08,{type:'square',vol:.04,delay:.05})}},big=()=>{tone(60+Math.random()*15,.4,{type:'sawtooth',vol:.09,slide:k==='hurt'?.7:1.2,attack:.05});noise(.35,{vol:.1,freq:260,q:2,slide:.6})};(M_[ty]||big)()},
  crit:()=>{tone(1250,.09,{type:'square',vol:.07});tone(1880,.16,{type:'square',vol:.06,delay:.05})},
  block:()=>{tone(1750,.18,{type:'triangle',vol:.11});noise(.06,{vol:.2,freq:4200,type:'highpass'})},
  perfect:()=>{tone(1568,.25,{type:'triangle',vol:.13});tone(2093,.4,{type:'triangle',vol:.11,delay:.07});noise(.1,{vol:.25,freq:5200,type:'highpass'})},
  dodge:()=>noise(.24,{vol:.16,freq:600,slide:3.5,q:.6}),
- hurt:()=>{tone(230,.22,{type:'sawtooth',vol:.14,slide:.5});noise(.14,{vol:.28,freq:320})},
+ hurt:()=>{tone(230,.22,{type:'sawtooth',vol:.14,slide:.5});noise(.14,{vol:.28,freq:320});tone(65,.25,{type:'sawtooth',vol:.06,slide:.7,attack:.02,delay:.04})},
  warn:()=>tone(900,.08,{type:'square',vol:.05}),
  warnH:()=>{tone(420,.13,{type:'sawtooth',vol:.09});tone(420,.13,{type:'sawtooth',vol:.09,delay:.15})},
  guard:()=>tone(300,.18,{type:'triangle',vol:.08,slide:1.6}),
@@ -1768,7 +1767,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>🫲 Linkshänder (Joystick rechts)</span><button id="tLefty">${S.lefty?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
  <h3 style="margin:12px 0 4px">💾 Spielstand sichern</h3><p class="mut" style="margin:0 0 8px">Wird automatisch auf diesem Gerät gespeichert. Für ein neues Handy: Code kopieren und dort einfügen.</p>
- <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v5.2</p>`);
+ <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v5.3</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -2018,7 +2017,7 @@ function nameModal(first){
  if(!first)setTimeout(()=>inp.focus(),50)}
 document.addEventListener('click',e=>{if(e.target.closest('#rename'))nameModal(false)});
 function splash(){const sp=document.createElement('button');sp.id='splash';sp.className='splashbtn';sp.setAttribute('aria-label','Spiel starten');
- sp.innerHTML=`<div><div class="logo">GOLEM<b>CRAWLER</b></div><div class="sgolem"><div id="g3s" class="g3d">${golemSVG('lava',{})}</div></div><div class="tap">Tippe zum Starten</div><div class="sub">Steig hinab. Kämpfe. Werde zur Legende.</div></div>`;
+ sp.innerHTML=`<div><div class="logo">GOLEM<b>CRAWLER</b></div><div class="sgolem"><div id="g3s" class="g3d">${golemSVG('lava',{})}</div></div><div class="tap">Tippe zum Starten</div><div class="sub">Steig hinab. Kämpfe. Werde zur Legende.</div></div><div class="sbat" aria-hidden="true"><div class="sbg">${golemSVG('granit',{})}</div><div class="smon m1">${monSVG({type:'schleim',c:'#7fcf5a'})}</div><div class="smon m2">${monSVG({type:'bat',c:'#8a7a9a'})}</div><div class="smon m3">${monSVG({type:'goblin',c:'#6aa84f'})}</div><div class="sboom"></div><div class="sfloor"></div></div>`;
  const sv=loadSave();if(sv)sp.querySelector('.tap').textContent='Tippe zum Weiterspielen';
  setTimeout(()=>g3el('g3s',()=>({skinId:'lava',skin:{b:'#3c2b26',d:'#1d1311',l:'#5c4239',core:'#ff5a1a',crack:'#ff7a2a',moss:null},lv:15,eq:{waffe:{bp:'runenklinge',c:'#f2c230',d:'#8e630a',l:'#fff3a8',gem:'#ff4d6d',el:{k:'feuer',c:'#ff6a1a'}},schild:{bp:'drachenschild',c:'#9aa7b4',d:'#4c5763',l:'#e1e8ef',gem:'#ffb020',el:null},helm:{bp:'hoerner',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null},ruestung:{bp:'platte',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null}}}),{spin:true,rotY:-.35,camZ:9.4}),30);
  sp.onclick=e=>{e.stopPropagation();ac();sfx.lvl();sp.classList.add('out');sp.disabled=true;setTimeout(()=>{sp.remove();

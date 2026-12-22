@@ -858,3 +858,26 @@ body[data-sea=halloween]:not(.infight)::after{content:'';position:fixed;inset:0;
 .hspk svg{width:100%;height:70px;display:block;margin-top:4px}
 .hspkx{display:flex;justify-content:space-between;font-size:11px;color:#8a7a64}
 .rbcols{text-align:left}
+/* animierter Startbildschirm */
+#splash .sbat{position:absolute;left:0;right:0;bottom:0;height:34%;pointer-events:none;opacity:.55;z-index:0}
+#splash>div:first-child{position:relative;z-index:1}
+.sbat .sfloor{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(#2a1a10,#0a0705)}
+.sbat .sbg{position:absolute;left:8%;bottom:16%;width:30%;max-width:150px;animation:sbsw 3s ease-in-out infinite;transform-origin:30% 90%;filter:brightness(.7)}
+.sbat .sbg svg{width:100%;height:auto}
+.sbat .smon{position:absolute;bottom:17%;width:22%;max-width:110px;right:-30%;opacity:0;filter:brightness(.75)}
+.sbat .smon svg{width:100%;height:auto}
+.sbat .m1{animation:sbm 9s linear infinite}
+.sbat .m2{animation:sbm2 9s linear infinite 3s;bottom:40%}
+.sbat .m3{animation:sbm 9s linear infinite 6s}
+.sbat .sboom{position:absolute;left:36%;bottom:30%;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,#fff6c0,#ffb03a 40%,transparent 70%);opacity:0;animation:sbb 3s ease-out infinite}
+@keyframes sbsw{0%,60%{transform:rotate(0)}68%{transform:rotate(-8deg) translateX(-4px)}74%{transform:rotate(10deg) translateX(12px)}85%,100%{transform:rotate(0)}}
+@keyframes sbm{0%{right:-30%;opacity:0;transform:none}5%{opacity:1}24%{right:42%;transform:translateY(0)}26%{right:42%;transform:translateY(-8px)}28%{right:44%;transform:none;filter:brightness(2)}33%{right:-20%;transform:translateY(-90px) rotate(260deg);opacity:0}100%{right:-30%;opacity:0}}
+@keyframes sbm2{0%{right:-30%;opacity:0}5%{opacity:1}24%{right:42%;transform:translateY(40px)}28%{right:44%;filter:brightness(2)}33%{right:-20%;transform:translateY(-120px) rotate(-200deg);opacity:0}100%{right:-30%;opacity:0}}
+@keyframes sbb{0%,72%{opacity:0;transform:scale(.3)}75%{opacity:.9;transform:scale(1)}85%,100%{opacity:0;transform:scale(1.6)}}
+@media (prefers-reduced-motion:reduce){.sbat{display:none}}
+#splash .sbat{height:21%;opacity:.6}
+.sbat .sbg{width:24%;max-width:120px;bottom:12%}
+.sbat .smon{width:17%;max-width:90px;bottom:13%}
+.sbat .m2{bottom:45%}
+.sbat .sboom{bottom:25%;left:30%}
+.sbat .sfloor{height:16%}
