@@ -317,9 +317,9 @@ function stats(eq=S.eq,lvl=S.lvl,gtid){
  const it=k=>eq[k]?(typeof eq[k]==='object'?eq[k]:item(eq[k])):null;
  const w=it('waffe'),sh=it('schild'),h=it('helm'),a=it('ruestung'),bn=it('beine'),am=it('amulett'),all=[w,sh,h,a,bn,am],E=k=>enSum(all,k);
  RBC=null;const isMe=eq===S.eq,st_=setInfo(eq),ev=[1,1.1,1.25][evo(lvl)],rb=k=>isMe?RB(k):0,pc=isMe&&S.pet==='sternchen'?petLv('sternchen'):-1;
- let hp=100+(lvl-1)*15;[sh,h,a,bn,am].forEach(x=>{if(x)hp+=x.hp});const tl=S.tal,T_=k=>isMe?(tl[k]||0):0,gt=GOLS[gtid||S.golem||'granit']||GOLS.granit,cH=gt.hp||1,cD=gt.dmg||1;hp=Math.round(hp*cH*(1+.05*(tl.skin||0))*(1+.07*E('schutz'))*(1+st_.b)*ev*(1+rb('hp')));
+ let hp=100+(lvl-1)*15;[sh,h,a,bn,am].forEach(x=>{if(x)hp+=x.hp});const tl=S.tal,T_=k=>isMe?(tl[k]||0):0,gt=GOLS[gtid||S.golem||'granit']||GOLS.granit,cH=gt.hp||1,cD=gt.dmg||1;hp=Math.round(hp*cH*(1+.05*(tl.skin||0))*(1+.07*E('schutz'))*(1+st_.b)*ev*(1+rb('hp'))*(isMe?1+.1*(S.pr||0):1));
  const wl=w&&w.el?w.el:{k:'',l:0};
- return{hp,set:st_,dmg:Math.round((w?w.dmg:4)*(1+(lvl-1)*.1)*(1+.04*(tl.str||0))*cD*(1+.08*E('scharf'))*(wl.k==='feuer'?1+.04*wl.l:1)*(1+st_.b)*ev*(1+rb('dmg'))),cd:Math.round((gt.cd||1)*(w?w.cd:700)/(1+.05*E('eile'))/(1+.03*T_('spd'))/(wl.k==='luft'?1+.03*wl.l:1)),
+ return{hp,set:st_,dmg:Math.round((w?w.dmg:4)*(1+(lvl-1)*.1)*(1+.04*(tl.str||0))*cD*(1+.08*E('scharf'))*(wl.k==='feuer'?1+.04*wl.l:1)*(1+st_.b)*ev*(1+rb('dmg'))*(isMe?1+.15*(S.pr||0):1)),cd:Math.round((gt.cd||1)*(w?w.cd:700)/(1+.05*E('eile'))/(1+.03*T_('spd'))/(wl.k==='luft'?1+.03*wl.l:1)),
   crit:Math.min(.75,.05+(w?w.crit:0)+(h?h.crit||0:0)+(am?am.crit||0:0)+.015*(tl.luck||0)+.015*T_('kr')+(gt.crit||0)+.03*E('wucht')+rb('crit')+(pc>=0?(3+pc)/100:0)),stun:w?w.stun:0,leech:(w?w.leech:0)+(am?am.leech||0:0)+.02*E('raub')+rb('leech'),
   block:Math.min(.92,(sh?sh.block:.35)+.03*E('bollwerk')+rb('block')+.02*T_('blk')+(gt.blk||0)),critM:1.8+.1*T_('kd'),exe:.25*T_('exe'),rgn:.004*T_('rg'),last:T_('last'),spm:(1+.1*T_('spm'))*(gt.spm||1),spx:(1+.15*T_('spx'))*(gt.spx||1),dw:gt.dw||0,rage:gt.rage||0,potH:.35*(1+.2*T_('pot')),el:w&&w.el?w.el:null,reg:(1+.07*(tl.end||0))*(1+.08*E('ausdauer')),burn:.06*E('feuer'),thorns:.06*E('dornen')+.05*T_('thr'),coinM:(1+.06*E('glueck')+rb('coin'))*(pc>=0?1+(5+2*pc)/100:1)}}
 function rarP(sc){const mu=.4+Math.pow(Math.max(0,sc),.6)*.12,G=i=>i<=0?1:Math.exp(-Math.pow(i/mu,1.3));return RAR.map((r,i)=>Math.max(0,G(i)-G(i+1)))}
@@ -341,7 +341,7 @@ function statLines(it){const L=[];
 const power=it=>it.dmg?it.dmg/it.cd*1000:it.hp+(it.block||0)*100;
 
 /* ================= Mine (Produktion) ================= */
-const prodMult=()=>(tutOn()?3:1)*(Date.now()<S.boost?2:1)*(isWE()&&!tutOn()?2:1)*(S.pet==='schnuffel'?1+(10+5*petLv('schnuffel'))/100:1);
+const prodMult=()=>(1+.25*(S.pr||0))*(tutOn()?3:1)*(Date.now()<S.boost?2:1)*(isWE()&&!tutOn()?2:1)*(S.pet==='schnuffel'?1+(10+5*petLv('schnuffel'))/100:1);
 const shRate=(i,lv)=>lv<=0?0:.4*lv*(1+Math.floor(lv/10)*.25)/(1+i*.45);
 const shMin=lv=>lv<=0?0:Math.min(6,1+Math.floor((lv-1)/5));
 const shCap=(i,lv)=>Math.max(15,Math.round(shRate(i,lv)*120));
@@ -597,6 +597,7 @@ function vFight(){
  <div class="htiles">${(()=>{const kn=BEAST.filter(b=>(S.kills||{})[b.n]).length,c=S.starC||0,need=(c+1)*10,have=dgTotStars(),ok=have>=need;
   return `<button id="trainB" class="htile"><span class="hti">🎯</span><b>Übungsraum</b><small>ohne Risiko üben</small></button>
   <button id="beastB" class="htile"><span class="hti">📜</span><b>Bestiarium</b><small>${kn}/${BEAST.length} entdeckt</small><span class="hbar"><i style="width:${kn/BEAST.length*100}%"></i></span></button>
+  ${prOk()||S.pr?`<button id="rbB" class="htile"><span class="hti">♻</span><b>Wiedergeburt</b><small>${S.pr?'Stufe '+S.pr:'bereit!'}</small></button>`:''}
   <button id="troB" class="htile"><span class="hti">🏆</span><b>Trophäen</b><small>${Object.keys(S.troph||{}).length}/${DGN} Bosse</small><span class="hbar"><i style="width:${Object.keys(S.troph||{}).length/DGN*100}%"></i></span></button>
   <button id="starB" class="htile${ok?' ok':''}"><span class="hti">⭐</span><b>Sternen-Truhe</b><small>${Math.min(have,need)}/${need} Sterne</small><span class="hbar"><i style="width:${Math.min(100,(have-c*10)/10*100)}%"></i></span></button>`})()}</div>
  <div class="card dghero" style="background:linear-gradient(160deg,${W.bg[1]},${W.bg[0]})"><div class="mut">Dungeon ${d+1}</div><h2 style="font-size:26px">${W.n}</h2>
@@ -741,13 +742,29 @@ function secretRoom(A){cnt('secret');sfx.reveal(5);const W=WORLDS[A.d];
  d.querySelector('#seNo').onclick=()=>{d.remove();dgModal()};
  d.querySelector('#seGo').onclick=()=>{d.remove();if(Math.random()<.4)return dgShop(A,true);const g=5+A.t*3+A.d,co=dgPrice(A)*3;S.gems+=g;S.coins+=co;A.bonus=1;confetti(50);sfx.win&&sfx.win();
   note('💎 Schatzkammer!',`<div class="sectre">${chestSVG('gold')}</div><p style="text-align:center">+${fmt(co)}<i class="co"></i> · +${g} ${ic('gem')}<br><b style="color:#ffd23a">+1 Extra-Teil</b> nach dem Endboss!</p>`,'Weiter',()=>dgModal('💎 Schatz eingesteckt!'))}}
+const prOk=()=>S.cleared||dgClr(DGN-1,0);
+function rebirthModal(){const pr=S.pr||0,ok=prOk();
+ const d=modal(`<h2>♻ Wiedergeburt</h2><div class="rbhero"><span>${pr?'♻'.repeat(Math.min(5,pr)):'🗿'}</span><b>${pr?`Stufe ${pr}`:'Noch nie wiedergeboren'}</b></div>
+ <p style="text-align:center;margin:4px 0 10px">Fang nochmal von vorne an – aber stärker als je zuvor!</p>
+ <div class="rbcols"><div><b style="color:#7ad36a">Du bekommst dauerhaft</b><ul><li>+15 % Schaden</li><li>+10 % Leben</li><li>+25 % Münzen & Mine</li><li>Startgeld + 3 Tränke</li></ul><small class="mut">pro Wiedergeburt, stapelt sich</small></div>
+ <div><b style="color:#ffd23a">Du behältst</b><ul><li>Kristalle, Skins, Titel</li><li>Begleiter & Golems</li><li>Trophäen & Erfolge</li><li>Schicht-Manager</li></ul></div>
+ <div><b style="color:#ff8a7a">Wird zurückgesetzt</b><ul><li>Münzen, Erz, Barren</li><li>Ausrüstung & Baupläne</li><li>Dungeons & Mine</li><li>Golem-Level & Talente</li></ul></div></div>
+ ${ok?`<button class="big-btn danger" id="rbGo" style="width:100%;margin-top:10px">♻ Wiedergeburt ${pr+1} starten</button>`:`<p class="mut" style="text-align:center">🔒 Schalte das frei, indem du <b>Dungeon ${DGN}</b> schaffst.</p>`}<button class="big-btn" id="rbX" style="width:100%;margin-top:8px">Zurück</button>`);
+ d.querySelector('#rbX').onclick=()=>d.remove();const g=d.querySelector('#rbGo');
+ if(g)g.onclick=()=>{if(!g.dataset.c){g.dataset.c=1;g.textContent='Wirklich? Tippe nochmal zum Bestätigen';return}d.remove();doRebirth()}}
+function doRebirth(){const pr=(S.pr||0)+1,mgr=S.mn.mgr;golSave();
+ Object.assign(S,{pr,coins:500*pr,ore:emptyM(),bar:emptyM(),furn:{lv:1,q:[],p:0,sl:1},depth:1,mn:{sh:[{lv:1,st:0}],el:{lv:1},la:{lv:1,st:{}},mgr,mgrOn:true},items:[],eq:{waffe:null,schild:null,helm:null,ruestung:null,beine:null,amulett:null},lvl:1,
+  bps:new Set(BPS.filter(b=>b.un==='s').map(b=>b.id)),w:0,cleared:false,tw:{...S.tw,floor:1,hp:null},tal:{},runes:{},potions:(S.potions||0)+3,stars:{},dgy:{d:0,t:{},clr:{},st:{}},dg:{...S.dg,act:null},skill:'waffe'});
+ for(const id in S.gol)S.gol[id]={...S.gol[id],lvl:1,tal:{},skill:'waffe',eq:{}};cnt('rebirth');
+ saveGame();render();go('mine');screenBurst('#7ad36a');confetti(120);sfx.lvl();
+ note(`♻ Wiedergeburt ${pr}!`,`<p style="text-align:center">Dein Golem ist neu geboren und dauerhaft stärker:</p><p style="text-align:center;font-size:18px"><b>+${15*pr} % Schaden · +${10*pr} % Leben · +${25*pr} % Münzen</b></p>`,'Los geht’s!')}
 function trophyModal(){const tr=S.troph||{},n=Object.keys(tr).length;
  const d=modal(`<h2>🏆 Trophäenregal</h2><p class="mut" style="text-align:center;margin:0 0 8px">${n}/${DGN} Endbosse besiegt</p><div class="trshelf">${WORLDS.slice(0,DGN).map((W,i)=>`<div class="trs${tr[i]?' on':''}"><div class="trped">${tr[i]?monSVG({type:W.boss[1],c:W.boss[2]}):'<span>?</span>'}</div><b>${tr[i]?W.boss[0]:'???'}</b><small>${W.n}</small></div>`).join('')}</div><button class="big-btn" id="trC" style="width:100%;margin-top:10px">Schließen</button>`);
  d.querySelector('#trC').onclick=()=>d.remove()}
 function dgFinish(A,picks){const d=A.d,t=A.t,k=dk(d,t),first=!dgClr(d,t),mx=stats().hp,hp=A.hp===null?mx:A.hp,r=hp/mx,stars=r>.6?3:r>.3?2:1;
  S.dg.wins++;S.dgy.clr[k]=(S.dgy.clr[k]||0)+1;if(!A.sweep){S.golW=S.golW||{};const gi=S.golem||'granit';S.golW[gi]=Math.max(S.golW[gi]||0,t+1)}const newStar=stars>(S.dgy.st[k]||0);S.dgy.st[k]=Math.max(S.dgy.st[k]||0,stars);gainXp(100+d*40+t*30);
  const m=(1+d*.9)*(1+t*.5),its=[];const mu=A.mut,ni=A.sweep?1:1+(first?1:0)+(A.bonus?1:0)+(picks>=3?1:0)+(mu==='feuer'||mu==='stein'?1:0)+(A.dotd?1:0);for(let i=0;i<ni;i++){const it=dgItem(d,t,i===0||picks>=3&&i===ni-1?'boss':'kampf');if(it)its.push(it)}
- const coins=Math.round(R(190,270)*m*(first?2:1)*(1+picks*.15)*(mu==='gold'?2:mu==='glas'?1.6:1)*(A.dotd?1.5:1)*(A.sweep?.5:1)),gems=Math.round((8+t*4+d*2)*(first?2:1)*(mu==='eile'?1.5:1)*(A.dotd?1.5:1)*(A.sweep?.5:1))+(newStar?5*stars:0),rn=1+(A.bonus?1:0)+(t>=3?1:0)+(mu==='eile'?1:0);
+ const coins=Math.round(R(190,270)*m*(first?2:1)*(1+picks*.15)*(mu==='gold'?2:mu==='glas'?1.6:1)*(A.dotd?1.5:1)*(A.sweep?.5:1)*(1+.25*(S.pr||0))),gems=Math.round((8+t*4+d*2)*(first?2:1)*(mu==='eile'?1.5:1)*(A.dotd?1.5:1)*(A.sweep?.5:1))+(newStar?5*stars:0),rn=1+(A.bonus?1:0)+(t>=3?1:0)+(mu==='eile'?1:0);
  const seaN=season()?seaGive(Math.round((6+t*3+d)*(A.sweep?.5:1)+(A.seaK||0)*4)):0;
  S.coins+=coins;S.gems+=gems;for(let i=0;i<rn;i++){const r_=pick(Object.keys(RUNES))+':'+(t>=3?2:1);S.runes[r_]=(S.runes[r_]||0)+1}
  const o=ORES[dgOre(d,t,'kampf')];const bars=Math.round(R(2,4)*(1+t*.5));S.bar[o.id]+=bars;
@@ -1449,10 +1466,17 @@ function todayCard0(){dailyRoll();freeTick();const fc=S.free.n,g=giftOpen(),cc=c
 function giftModalLegacy(){giftModal()}
 const GOLS_T={granit:'Granit-Meister',schatten:'Schattenmeister',bollwerk:'Unbezwingbar',runen:'Runenweiser',titan:'Vulkanherz'};
 const TITLES=[['neuling','Neuling',()=>true,'Von Anfang an'],['schmied','Schmied',()=>(S.cnt.forge||0)>=10,'10 Teile geschmiedet'],['meisterschmied','Meisterschmied',()=>(S.cnt.forge||0)>=100,'100 Teile geschmiedet'],['legende','Legendenschmied',()=>(S.cnt.bestR0??-1)>=4,'Legendär geschmiedet'],['goettlich','Göttlicher Schmied',()=>(S.cnt.bestR0??-1)>=15,'Göttlich geschmiedet'],['drachen','Drachentöter',()=>S.w>=4||S.cleared,'Kristalldrache besiegt'],['turm','Abgrundtaucher',()=>S.tw.best>=10,'Abgrund Tiefe 10'],['sammler','Sammler',()=>colN()>=15,'15 Teile im Sammelbuch'],['dungeon','Dungeon-Meister',()=>S.dg.wins>=1,'Einen Dungeon geschafft'],['treu','Treue Seele',()=>S.daily.streak>=7,'7 Tage Serie'],['wurm','Wurmjäger',()=>(S.cnt.worm||0)>=10,'10 Erzwürmer besiegt'],['retter','Weltenretter',()=>S.cleared,'Alle Welten geschafft']];
+TITLES.push(['phoenix','Phönix',()=>(S.pr||0)>=1,'Einmal wiedergeboren'],['ewig','Ewiger Golem',()=>(S.pr||0)>=5,'5× wiedergeboren']);
 Object.entries(GOLS_T).forEach(([id,n])=>TITLES.push(['gm'+id,n,()=>((S.golW||{})[id]||0)>=3,'Mit diesem Golem einen Dungeon auf Schwer geschafft']));TITLES.push(['wkc3','Wochen-Champion',()=>(S.wkw||0)>=3,'3 Wochen-Herausforderungen geschafft']);TITLES.push(['gall','Golem-Flüsterer',()=>Object.keys(GOLS_T).every(id=>((S.golW||{})[id]||0)>=1),'Mit allen 5 Golems einen Dungeon geschafft']);
 WORLDS.forEach((w,d)=>TITLES.push(['dgb'+d,w.n+'-Bezwinger',()=>dgClr(d,2),w.n+' auf Schwer geschafft'],['dgl'+d,w.n+'-Legende',()=>dgStars(d,4)>=3,w.n+' auf Albtraum mit 3 Sternen']));
 const FRAMES=[['holz','Holz','#8a6a4a',()=>true,'Standard'],['bronze','Bronze','#cd7f32',()=>S.lvl>=10,'Golem-Lv 10'],['silber','Silber','#d8e0ea',()=>S.lvl>=20,'Golem-Lv 20'],['gold','Gold','#ffd23a',()=>S.lvl>=35,'Golem-Lv 35'],['feuer','Feuer','#ff5a1a',()=>S.w>=2||S.cleared,'Lavaspinne besiegt'],['kristall','Kristall','#c77dff',()=>(S.cnt.bestR0??-1)>=10,'Kosmisch geschmiedet'],['leere','Leere','#8a6aff',()=>S.w>=9||S.cleared,'Sternenleere erreicht'],['regenbogen','Regenbogen','#ff4a9a',()=>(S.cnt.bestR0??-1)>=21,'Omega geschmiedet']];
 const titleN=()=>(TITLES.find(t=>t[0]===S.prof.t)||TITLES[0])[1];
+function histRec(){if(tutOn())return;const d=new Date().toISOString().slice(0,10);S.hist=S.hist||[];let h=S.hist[S.hist.length-1];if(!h||h.d!==d){h={d};S.hist.push(h);if(S.hist.length>90)S.hist.shift()}
+ h.k=kraft();h.l=S.lvl;h.dg=S.dg.wins||0;h.tw=S.tw.best||0;h.it=S.cnt.bestR||0}
+function sparkC(key,lbl,col){const H=(S.hist||[]).filter(h=>h[key]!==undefined),v=H.map(h=>h[key]);if(!v.length)return'';const W=300,Hh=70,mx=Math.max(...v,1),mn=Math.min(...v,0),sx=i=>v.length<2?W/2:8+i*(W-16)/(v.length-1),sy=x=>Hh-6-(x-mn)/(mx-mn||1)*(Hh-14);
+ const pts=v.map((x,i)=>sx(i)+','+sy(x)).join(' '),last=v[v.length-1],first=v[0],gr=last-first;
+ return `<div class="hspk"><div class="hspkh"><b>${lbl}</b><span><b style="color:${col}">${fmt(last)}</b>${v.length>1&&gr>0?` <small style="color:#7ad36a">▲ ${fmt(gr)}</small>`:''}</span></div><svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none"><defs><linearGradient id="sg${key}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".45"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>${v.length>1?`<polygon points="${sx(0)},${Hh} ${pts} ${sx(v.length-1)},${Hh}" fill="url(#sg${key})"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`:''}${v.map((x,i)=>`<circle cx="${sx(i)}" cy="${sy(x)}" r="${i===v.length-1?4:2.5}" fill="${col}"/>`).join('')}</svg><div class="hspkx"><span>${H[0].d.slice(8,10)}.${H[0].d.slice(5,7)}.</span><span>${v.length>1?'heute':'Komm morgen wieder, dann siehst du die Kurve!'}</span></div></div>`}
+function histCard(){histRec();return `<h3 style="margin:12px 0 6px">📈 Dein Fortschritt</h3><div class="hspks">${sparkC('k','⚡ Kampfkraft','#ffb34a')}${sparkC('l','🗿 Golem-Level','#9be37a')}${sparkC('dg','⚔ Dungeon-Siege','#7ab8ff')}${sparkC('tw','🕳 Abgrund-Rekord','#c88aff')}</div>`}
 function statTable(){const c=S.cnt,h=Math.floor((c.time||0)/3600),m=Math.floor((c.time||0)%3600/60);
  const rows=[['⏱ Spielzeit',`${h} Std. ${m} Min.`],['⚔ Kämpfe gewonnen',fmt(c.win||0)],['💥 Schaden insgesamt',fmt(c.dmg||0)],['👑 Bosse besiegt',fmt(c.boss||0)],
   ['🗝 Dungeons gestartet',fmt(c.dgrun||0)],['🏆 Dungeons geschafft',fmt(S.dg.wins||0)],['★ Sterne',`${dgTotStars()} / ${DGN*15}`],['♾ Endlos-Rekord',`Tiefe ${S.tw.best}`],
@@ -1462,7 +1486,7 @@ function statTable(){const c=S.cnt,h=Math.floor((c.time||0)/3600),m=Math.floor((
 function profModal(){const d=modal(`<h2>Profil</h2><div class="pframe fr-${S.prof.f}"><div class="pfg">${golemSVG()}</div></div><div class="pname">${esc(GN())}</div><div class="ptitle">${titleN()}</div>
  <h3 style="margin:10px 0 6px">Titel</h3><div class="plist">${TITLES.map(([id,n,ok,how])=>{const u=ok();return `<button data-pt="${id}" class="${S.prof.t===id?'on':''}" ${u?'':'disabled'}><b>${n}</b><small>${u?(S.prof.t===id?'gewählt':'wählen'):'🔒 '+how}</small></button>`}).join('')}</div>
  <h3 style="margin:10px 0 6px">Rahmen</h3><div class="plist fr">${FRAMES.map(([id,n,c,ok,how])=>{const u=ok();return `<button data-pf="${id}" class="${S.prof.f===id?'on':''}" ${u?'':'disabled'} style="--fc:${c}"><i class="fdot fr-${id}"></i><b>${n}</b><small>${u?(S.prof.f===id?'gewählt':'wählen'):'🔒 '+how}</small></button>`}).join('')}</div>
- <h3 style="margin:12px 0 6px">📊 Statistik</h3>${statTable()}
+ ${histCard()}<h3 style="margin:12px 0 6px">📊 Statistik</h3>${statTable()}
  <button class="big-btn" id="pfX" style="margin-top:10px">Schließen</button>`);
  d.querySelector('#pfX').onclick=()=>{d.remove();render()};
  d.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{S.prof.t=b.dataset.pt;sfx.tap();d.remove();profModal()});
@@ -1661,13 +1685,13 @@ function dust(x,y,n=5){let h='';for(let i=0;i<n;i++)h+=`<circle class="dst" cx="
 function ghost(){const pg=$('#plG');if(!pg)return;for(let i=0;i<3;i++)setTimeout(()=>{if(!F)return;const c=pg.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.setAttribute('class','ghst');c.setAttribute('opacity','.45');c.style.filter='brightness(1.6) saturate(.3) hue-rotate(180deg)';$('#fx').append(c);setTimeout(()=>c.remove(),420)},i*60)}
 function elFx(k,x,y){const c=EL[k].c;
  if(k==='feuer'){let h='';for(let i=0;i<10;i++)h+=`<circle class="flm" cx="${(x+R(-24,24))|0}" cy="${(y+R(-10,20))|0}" r="${R(5,11)|0}" fill="${pick(['#ff6a1a','#ffb23a','#ffe08a','#ff3a0a'])}" style="--dy:${R(-80,-40)|0}px"/>`;fxAdd(h,700);ring(x,y,'#ff8a2a',34,5)}
- else if(k==='wasser'){let h='';for(let i=0;i<12;i++){const a=R(-2.8,-.3),d=R(30,70);h+=`<ellipse class="spk" cx="${x|0}" cy="${y|0}" rx="3" ry="5" fill="${pick(['#3ab8ff','#9ae0ff','#ffffff'])}" style="--dx:${(Math.cos(a)*d)|0}px;--dy:${(Math.sin(a)*d)|0}px"/>`}fxAdd(h+`<ellipse class="rng" cx="${x|0}" cy="${(y+40)|0}" rx="44" ry="10" fill="none" stroke="#9ae0ff" stroke-width="4"/>`,600)}
+ else if(k==='wasser'){let h='';for(let i=0;i<12;i++){const a=R(-2.8,-.3),d=R(30,70);h+=`<ellipse class="hspk" cx="${x|0}" cy="${y|0}" rx="3" ry="5" fill="${pick(['#3ab8ff','#9ae0ff','#ffffff'])}" style="--dx:${(Math.cos(a)*d)|0}px;--dy:${(Math.sin(a)*d)|0}px"/>`}fxAdd(h+`<ellipse class="rng" cx="${x|0}" cy="${(y+40)|0}" rx="44" ry="10" fill="none" stroke="#9ae0ff" stroke-width="4"/>`,600)}
  else if(k==='erde'){debris(x,y+10,'#8a6a3a',10);fxAdd(`<path class="crk" d="M${(x-50)|0} 196 l14 -4 l10 6 l12 -7 l14 5 l12 -6 l14 4" stroke="#3a2a14" stroke-width="4" fill="none"/>`,900);dust(x,190,6)}
  else if(k==='luft'){let h='';for(let i=0;i<3;i++)h+=`<path class="swl" d="M${x-30} ${y-10+i*14} q30 -26 60 0" stroke="#e8fdff" stroke-width="${4-i}" fill="none" stroke-linecap="round" style="animation-delay:${i*60}ms"/>`;fxAdd(h,650)}
  else if(k==='schatten'){let h='';for(let i=0;i<7;i++)h+=`<circle class="smkp" cx="${(x+R(-30,30))|0}" cy="${(y+R(-30,30))|0}" r="${R(10,20)|0}" fill="${pick(['#5a1aa8','#2a0a4a','#a35aff'])}"/>`;fxAdd(h,800)}
  else if(k==='blitz'){let d=`M${(x+R(-30,30))|0} -20`,yy=-20,xx=x;while(yy<y){yy+=R(18,32);xx=x+R(-22,22);d+=` L${xx|0} ${yy|0}`}fxAdd(`<path class="bolt" d="${d}" stroke="#fff6a0" stroke-width="7" fill="none" stroke-linejoin="round"/><path class="bolt" d="${d}" stroke="#ffffff" stroke-width="2.5" fill="none"/>`,380);ring(x,y,'#ffe14a',30,4);F.flash=Math.max(F.flash,.5)}}
 function sparks(x,y,col,n=9){const g=$('#fx');if(!g)return;const e=document.createElementNS(NS,'g');let h='';
- for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,d=R(22,60);h+=`<circle class="spk" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${R(1.5,3.6).toFixed(1)}" fill="${col}" style="--dx:${(Math.cos(a)*d).toFixed(0)}px;--dy:${(Math.sin(a)*d-14).toFixed(0)}px"/>`}
+ for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,d=R(22,60);h+=`<circle class="hspk" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${R(1.5,3.6).toFixed(1)}" fill="${col}" style="--dx:${(Math.cos(a)*d).toFixed(0)}px;--dy:${(Math.sin(a)*d-14).toFixed(0)}px"/>`}
  e.innerHTML=h;g.append(e);setTimeout(()=>e.remove(),550)}
 function confetti(n=70){const w=document.createElement('div');w.className='conf';const cs=['#ff6a2b','#ffc24a','#6bdc6f','#55a8ff','#c77dff','#ffffff'];let h='';
  for(let i=0;i<n;i++)h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${pick(cs)};animation-delay:${R(0,.5).toFixed(2)}s;animation-duration:${R(1.5,2.6).toFixed(2)}s;--r:${R(-720,720)|0}deg;--x:${R(-70,70)|0}px"></i>`;
@@ -1744,7 +1768,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>🫲 Linkshänder (Joystick rechts)</span><button id="tLefty">${S.lefty?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
  <h3 style="margin:12px 0 4px">💾 Spielstand sichern</h3><p class="mut" style="margin:0 0 8px">Wird automatisch auf diesem Gerät gespeichert. Für ein neues Handy: Code kopieren und dort einfügen.</p>
- <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v5.1</p>`);
+ <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v5.2</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -1870,7 +1894,7 @@ let M3=null;const m3cfg=()=>({miners:totMiners(),ores:ORES.slice(0,S.mn.sh.lengt
 function m3el(){const el=document.getElementById('m3d');if(!el)return;if(G3fail||(window.__TEST&&!window.__TEST.f3)){el.classList.add('fail');el.removeAttribute('data-keep');return}
  if(!G3||!G3.mountMine){loadG3().then(()=>{if(G3)m3el();else{const e=document.getElementById('m3d');if(e){e.classList.add('fail');e.removeAttribute('data-keep')}}});return}
  if(!el._m3||!el._m3.alive){try{el._m3=M3=G3.mountMine(el,m3cfg());requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')))}catch(e){console.warn(e);el.classList.add('fail')}}else el._m3.update(m3cfg())}
-function render(){if(F)return;{const z=season();document.body.dataset.sea=z&&!tutOn()?z.id:''}if(runeAuto())setTimeout(()=>toast('🔮 Runen verschmolzen!'),300);
+function render(){if(F)return;try{if(!render.hT||Date.now()-render.hT>60000){render.hT=Date.now();histRec()}}catch(e){}{const z=season();document.body.dataset.sea=z&&!tutOn()?z.id:''}if(runeAuto())setTimeout(()=>toast('🔮 Runen verschmolzen!'),300);
  const v={mine:vMine,forge:vForge,golem:vGolem,fight:vFight,shop:vShop}[S.tab]();
  const tp=document.createElement('template');tp.innerHTML=v+'';morphKids($('#view'),tp.content);
  header();if(S.tab==='mine')m3el();if(S.tab==='golem')g3el('g3d',()=>g3cfg(),{camY:2.3,lookY:1.85,fitFrac:()=>{const st=document.getElementById('g3d'),sl=document.querySelector('.eqgrid .slot');return st&&sl&&st.clientWidth?1-2*(sl.getBoundingClientRect().width+6)/st.clientWidth:.9},onTap:a=>{a==='roar'?(sfx.boss(),buzz(80)):sfx.swing()}})}
@@ -1907,6 +1931,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(ds.tab)return go(ds.tab);
  if(t.id==='beastB')return beastModal();
  if(t.id==='troB')return trophyModal();
+ if(t.id==='rbB')return rebirthModal();
  if(t.id==='trainB')return startTraining();
  if(t.id==='wkGo')return wkStart();
  if(t.id==='dgSweep'){const d=Math.min(S.dgy.d,DGN-1),tt=S.dgy.t[d]||0;if(S.dg.act||dgStars(d,tt)<3||kraft()<dgReq(d,tt)*1.3)return;sfx.special();return dgFinish({d,t:tt,f:DGF,hp:null,bonus:0,mut:null,dotd:d===dotd(),elite:[],sweep:1},1)}
