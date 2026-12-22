@@ -383,6 +383,30 @@ function buildPet(id, ev = 0) {
     const wings = []; for (const s of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(.8, .5); sh.lineTo(.7, -.1); sh.lineTo(.4, .05); sh.lineTo(0, -.2); const w = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({ color: '#ff8a4a', side: THREE.DoubleSide, roughness: .7 })); const p = new THREE.Group(); p.position.set(s * .3, .9, -.1); p.scale.x = s; p.add(w); g.add(p); wings.push(p); }
     const tail = mesh(new THREE.ConeGeometry(.15, .8, 8), m, 0, .45, -.75, g); tail.rotation.x = -1.2;
     anim = t => { const f = Math.sin(t * 6) * .5; wings[0].rotation.y = f; wings[1].rotation.y = -f; head.rotation.y = Math.sin(t * .9) * .3; tail.rotation.y = Math.sin(t * 2.5) * .4; };
+  } else if (id === 'pieks') {
+    const m = M.stone('#8a6a4a'), fc = M.stone('#e8c8a0');
+    const body = mesh(new THREE.SphereGeometry(.55, 16, 12), m, 0, .5, 0, g); body.scale.set(1, .8, 1.15);
+    const sp = M.stone('#4a3424'); for (let i = 0; i < 26; i++) { const a = (i * 2.4) % TAU, e = .25 + (i % 5) * .22; const c = mesh(new THREE.ConeGeometry(.07, .38, 5), sp, Math.cos(a) * Math.cos(e) * .5, .55 + Math.sin(e) * .42, Math.sin(a) * Math.cos(e) * .55 - .1, g); c.lookAt(c.position.x * 3, c.position.y * 2.2 - .5, c.position.z * 3 - .2); c.rotateX(Math.PI / 2); }
+    const head = new THREE.Group(); head.position.set(0, .42, .55); g.add(head); mesh(new THREE.SphereGeometry(.3, 14, 10), fc, 0, 0, 0, head).scale.set(1, .85, 1.2);
+    mesh(new THREE.SphereGeometry(.07, 10, 8), M.stone('#1a1010'), 0, .02, .36, head); eyes2(head, 0, .12, .22, .06, 1.6);
+    anim = t => { head.rotation.y = Math.sin(t * 1.3) * .3; body.scale.y = .8 + Math.sin(t * 3) * .02; };
+  } else if (id === 'uhu') {
+    const m = M.stone('#7a5a3a'), bel = M.stone('#e8d0a8');
+    const body = mesh(new THREE.SphereGeometry(.5, 16, 12), m, 0, .65, 0, g); body.scale.set(.9, 1.15, .85); mesh(new THREE.SphereGeometry(.36, 12, 10), bel, 0, .55, .22, g).scale.set(.85, 1.1, .6);
+    const head = new THREE.Group(); head.position.set(0, 1.25, 0); g.add(head); mesh(new THREE.SphereGeometry(.38, 14, 10), m, 0, 0, 0, head).scale.set(1.1, .9, 1);
+    for (const s of [-1, 1]) { mesh(new THREE.ConeGeometry(.08, .28, 5), m, s * .24, .32, 0, head).rotation.z = -s * .3; mesh(new THREE.CylinderGeometry(.15, .15, .04, 16), M.stone('#f4e8c8'), s * .15, .02, .32, head).rotation.x = Math.PI / 2; mesh(new THREE.SphereGeometry(.07, 10, 8), M.emis('#ffb020', 1.2), s * .15, .02, .35, head); }
+    mesh(new THREE.ConeGeometry(.06, .14, 6), M.stone('#e0a020'), 0, -.1, .38, head).rotation.x = Math.PI / 2 + .4;
+    const wings = []; for (const s of [-1, 1]) { const w = mesh(new THREE.SphereGeometry(.3, 10, 8), M.stone('#5a3e24'), s * .45, .7, -.05, g); w.scale.set(.35, 1, .8); wings.push(w); }
+    anim = t => { head.rotation.y = Math.sin(t * .6) * .9; wings[0].rotation.z = Math.sin(t * 4) * .15; wings[1].rotation.z = -Math.sin(t * 4) * .15; };
+  } else if (id === 'hops') {
+    const m = M.stone('#dfe8ff'), cr = M.emis('#7ad8ff', .6);
+    const body = mesh(new THREE.SphereGeometry(.48, 16, 12), m, 0, .5, 0, g); body.scale.set(.95, .9, 1.1);
+    const head = new THREE.Group(); head.position.set(0, .95, .32); g.add(head); mesh(new THREE.SphereGeometry(.32, 14, 10), m, 0, 0, 0, head);
+    const ears = []; for (const s of [-1, 1]) { const e = mesh(new THREE.CylinderGeometry(.07, .1, .6, 6), m, s * .14, .45, -.05, head); e.rotation.z = -s * .15; ears.push(e); mesh(new THREE.OctahedronGeometry(.08), cr, s * .16, .78, -.05, head); }
+    eyes2(head, 0, .06, .26, .06, 1.7); mesh(new THREE.SphereGeometry(.05, 8, 6), M.stone('#ff9ab8'), 0, -.06, .31, head);
+    for (let i = 0; i < 4; i++) { const c = mesh(new THREE.OctahedronGeometry(.1), cr, Math.cos(i * 1.6) * .3, .65 + (i % 2) * .15, -.35 + Math.sin(i * 1.6) * .1, g); c.rotation.set(i, i * .7, 0); }
+    mesh(new THREE.SphereGeometry(.16, 10, 8), m, 0, .55, -.5, g);
+    anim = t => { const h = Math.max(0, Math.sin(t * 4)); g.children[0].position.y = .5 + h * .08; head.position.y = .95 + h * .08; ears[0].rotation.x = Math.sin(t * 3) * .15; ears[1].rotation.x = Math.sin(t * 3 + 1) * .15; };
   } else if (id === 'kiesel') {
     const r = buildGolem({ skinId: 'granit', skin: { b: '#8a8478', d: '#3a362e', l: '#9a948a', core: '#6fd0ff', crack: null, moss: null }, lv: 0, eq: {} }); g.add(r.root);
     anim = t => { r.R.torso.position.y = 1.32 + Math.sin(t * 2.6) * .04; r.R.head.rotation.y = Math.sin(t * .8) * .4; r.R.eyes.scale.y = (t % 3.4) < .12 ? .15 : 1; };
@@ -397,7 +421,7 @@ function buildPet(id, ev = 0) {
     mesh(new THREE.CylinderGeometry(.1, .1, .08, 12), M.emis('#fff6a0', 3), 0, 1.15, .36, g).rotation.x = Math.PI / 2; const lamp = glow('#fff6a0', .9, .9); lamp.position.set(0, 1.15, .45); g.add(lamp);
     anim = t => { nose.scale.setScalar(1 + Math.max(0, Math.sin(t * 9)) * .15 * (Math.sin(t * .7) > 0 ? 1 : 0)); body.position.y = .6 + Math.sin(t * 2) * .02; lamp.material.opacity = .7 + Math.sin(t * 5) * .2; };
   }
-  if (ev) { const c = { funki: '#ffb03a', glitzer: '#ffb0e8', kiesel: '#6fd0ff', schnuffel: '#fff6a0', wolki: '#bfe8ff', blubb: '#c8a8ff', sternchen: '#ffd23a', drachi: '#ff6a1a' }[id] || '#ffffff'; const a = glow(c, 2.4 + ev, .3 + ev * .1); a.position.y = .8; g.add(a); if (ev >= 2) { const cr = new THREE.Group(); const gold = M.metal('#ffd23a', .2); for (let i = 0; i < 5; i++) { const q = i / 5 * TAU; mesh(new THREE.ConeGeometry(.05, .16, 4), gold, Math.cos(q) * .16, 0, Math.sin(q) * .16, cr); } const b = new THREE.Box3().setFromObject(g); cr.position.y = b.max.y + .02; g.add(cr); } g.scale.setScalar(1 + ev * .15); }
+  if (ev) { const c = { funki: '#ffb03a', glitzer: '#ffb0e8', kiesel: '#6fd0ff', schnuffel: '#fff6a0', wolki: '#bfe8ff', blubb: '#c8a8ff', sternchen: '#ffd23a', drachi: '#ff6a1a', pieks: '#ffb06a', uhu: '#ffb020', hops: '#7ad8ff' }[id] || '#ffffff'; const a = glow(c, 2.4 + ev, .3 + ev * .1); a.position.y = .8; g.add(a); const orb = new THREE.Group(); orb.position.y = .7; g.add(orb); const om = M.emis(c, 3); for (let i = 0; i < ev * 3; i++) { const q = i / (ev * 3) * TAU; mesh(new THREE.SphereGeometry(.05 + ev * .01, 8, 6), om, Math.cos(q) * .85, Math.sin(i * 1.7) * .25, Math.sin(q) * .85, orb); } const ring = mesh(new THREE.TorusGeometry(.75, .03, 6, 32), M.emis(c, 1.5 + ev), 0, .03, 0, g); ring.rotation.x = Math.PI / 2; const an0 = anim; anim = t => { an0(t); orb.rotation.y = t * (1 + ev * .5); ring.material.emissiveIntensity = 1.5 + ev + Math.sin(t * 3) * .8; }; if (ev >= 2) { const cr = new THREE.Group(); const gold = M.metal('#ffd23a', .2); for (let i = 0; i < 5; i++) { const q = i / 5 * TAU; mesh(new THREE.ConeGeometry(.05, .16, 4), gold, Math.cos(q) * .16, 0, Math.sin(q) * .16, cr); } const b = new THREE.Box3().setFromObject(g); cr.position.y = b.max.y + .02; g.add(cr); } g.scale.setScalar(1 + ev * .15); }
   return { g, anim };
 }
 function fitTo(g, height) {
@@ -415,7 +439,7 @@ export function snapshot(kind, arg, size = 192) {
   }
   const { r, sc, cam } = SNAP; r.setSize(size, size, false);
   const g = new THREE.Group();
-  if (kind === 'pet') { const p = buildPet(arg); p.anim(0.5); g.add(p.g); }
+  if (kind === 'pet') { const [pid, pev] = String(arg).split(':'); const p = buildPet(pid, +pev || 0); p.anim(0.5); g.add(p.g); }
   else { const gg = buildGolem(arg); gg.root.rotation.y = -.4; g.add(gg.root); }
   g.rotation.y = kind === 'pet' ? -.6 : 0; sc.add(g); g.updateMatrixWorld(true);
   const bx = new THREE.Box3().setFromObject(g), sz = bx.getSize(new THREE.Vector3()), ctr = bx.getCenter(new THREE.Vector3()), half = Math.max(sz.x, sz.y) / 2 * 1.08, d = half / Math.tan(cam.fov / 2 * Math.PI / 180) + sz.z / 2;
