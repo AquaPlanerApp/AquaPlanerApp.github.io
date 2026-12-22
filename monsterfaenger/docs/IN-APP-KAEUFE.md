@@ -62,21 +62,49 @@ Vor dem echten Start muss außerdem `buyPlaceholder()` durch **Google Play Billi
 
 Werbe-Belohnungen (Platzhalter) sind davon **nicht** betroffen.
 
-## Hafen-Designs (seit v59, für Testversion versteckt)
+## 💎 Diamanten (seit v61) – ersetzt die Echtgeld-Preise einzelner Designs
 
-Im Spiel unter Hafen → 🎨 Design. Die Kauf-Knöpfe erscheinen automatisch, sobald `const IAP=true;` gesetzt ist (Code: `ACT.htIap`, Preise im Feld `iap` von `HTHEMES`).
+Diamanten sind die Premium-Währung. Echtgeld gibt es nur noch für **Diamanten-Pakete**; alles Exklusive kostet Diamanten.
+Die Pakete erscheinen im Shop → 💎 Extra automatisch, sobald `const IAP=true;` gesetzt ist (Code: `DPACKS`, `ACT.diaBuy`).
 
-| Design | Seltenheit | Echtgeld | Münzen | Hafen-Kiste |
+| Paket | Preis |
+|---|---|
+| 💎 100 | 0,99 € |
+| 💎 550 | 4,99 € |
+| 💎 1.200 | 9,99 € |
+| 💎 2.600 | 19,99 € |
+
+**Diamanten verdienen (bewusst schwer):** +5 pro Level-Up · +1 pro Secret-Fisch (neue Secret-Art +6) · +3 erster Sieg gegen einen Boss · +2 pro Kraken-Turm-Boss (jede 10. Etage).
+
+**Extra-Shop (nur Diamanten):**
+
+| Artikel | Preis |
+|---|---|
+| 💎 Kristallpalast (Hafen-Design, exklusiv) | 300 💎 |
+| 👑 Goldener Hafen (Hafen-Design, exklusiv) | 400 💎 |
+| 💠 Diamant-Rute (Skin) | 250 💎 |
+| 🌌 Sternenstaub-Rute (Skin) | 350 💎 |
+| Diamant-Teile für die Angel-Schmiede (Griff/Rute/Rolle/Staub, je +30 %) | je 200 💎 |
+| 🧰 Hafen-Kiste | 30 💎 |
+| 🐉 Drachenkiste | 45 💎 |
+
+**Hafen-Designs mit Diamanten:** Ungewöhnlich 40 💎 · Selten 70 💎 · Episch 130 💎 · Legendär 220 💎 (zusätzlich weiter über Münzen bzw. Hafen-Kiste).
+
+## Hafen-Designs (seit v59)
+
+Im Spiel unter Hafen → 🎨 Design. Freischalten über Münzen, Hafen-Kiste oder Diamanten (die früheren 0,49 €/0,99 € Einzelpreise wurden durch Diamanten ersetzt).
+
+| Design | Seltenheit | Münzen | Hafen-Kiste | Diamanten |
 |---|---|---|---|---|
-| ☀️ Sonniger Hafen | Standard | – (gratis) | – | – |
-| 🌅 Abendrot | Ungewöhnlich | 0,49 € | ja | ja |
-| 🌴 Tropenbucht | Ungewöhnlich | 0,49 € | ja | ja |
-| 🌙 Sternennacht | Selten | 0,49 € | ja | ja |
-| ❄️ Winterhafen | Selten | 0,49 € | ja | ja |
-| 🍂 Herbstküste | Selten | 0,49 € | ja | ja |
-| 🏴‍☠️ Piratenbucht | Episch | 0,99 € | ja | ja |
-| 🌃 Neon-Hafen | Episch | 0,99 € | ja | ja |
-| 🌋 Vulkanhafen | Legendär | 0,99 € | nein | ja (nur Kiste/Kauf) |
-| 🌌 Polarlicht | Legendär | 0,99 € | nein | ja (nur Kiste/Kauf) |
+| ☀️ Sonniger Hafen | Standard | gratis | – | – |
+| 🌅 Abendrot | Ungewöhnlich | ja | ja | 40 |
+| 🌴 Tropenbucht | Ungewöhnlich | ja | ja | 40 |
+| 🌙 Sternennacht | Selten | ja | ja | 70 |
+| ❄️ Winterhafen | Selten | ja | ja | 70 |
+| 🍂 Herbstküste | Selten | ja | ja | 70 |
+| 🏴‍☠️ Piratenbucht | Episch | ja | ja | 130 |
+| 🌃 Neon-Hafen | Episch | ja | ja | 130 |
+| 🌋 Vulkanhafen | Legendär | nein | ja | 220 |
+| 🌌 Polarlicht | Legendär | nein | ja | 220 |
 
-Hafen-Kiste: mit Münzen kaufbar oder 10 % Chance bei jedem erledigten Pinnwand-Auftrag. Chancen: Ungewöhnlich 46 %, Selten 32 %, Episch 16 %, Legendär 6 %. Doppelte → Münzen.
+Hafen-Kiste: Münzen, 30 💎 oder 10 % Chance pro erledigtem Pinnwand-Auftrag. Chancen: Ungewöhnlich 46 %, Selten 32 %, Episch 16 %, Legendär 6 % (exklusive Diamant-Designs sind nicht drin). Doppelte → Münzen.
