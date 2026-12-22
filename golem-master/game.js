@@ -568,9 +568,10 @@ function vFight(){
   <span class="dgn">${i+1}</span><span class="dgmon">${monSVG({type:w.boss[1],c:w.boss[2]})}</span>
   <b>${w.n}</b><small>${op?`Boss: ${w.boss[0]}`:`🔒 ${WORLDS[i-1].n} auf Schwer`}</small>
   ${op?`<span class="dgst"><i style="width:${st/15*100}%"></i></span><small class="dgsn">★ ${st}/15 · ${cl}/5 Stufen</small>`:''}${cl===5&&st===15?'<span class="dgcrown">👑</span>':''}${op&&i===dotd()?'<span class="dgday">🔥 Heute ×1,5</span>':''}</button>`}).join('')}</div>
- <button id="trainB" class="beastb trainb">🎯 Übungsraum <small>Joystick, Springen & perfektes Blocken üben, ohne Risiko</small></button>
- <div class="row" style="gap:8px;margin-bottom:10px"><button id="beastB" class="beastb">📜 Bestiarium <b>${BEAST.filter(b=>(S.kills||{})[b.n]).length}/${BEAST.length}</b></button>${(()=>{const c=S.starC||0,need=(c+1)*10,have=dgTotStars(),ok=have>=need;
-  return `<button id="starB" class="beastb starb${ok?' ok':''}"><span>⭐ Sternen-Truhe</span><span class="sbar2"><i style="width:${Math.min(100,(have-c*10)/10*100)}%"></i></span><b>${Math.min(have,need)}/${need}</b></button>`})()}</div>
+ <div class="htiles">${(()=>{const kn=BEAST.filter(b=>(S.kills||{})[b.n]).length,c=S.starC||0,need=(c+1)*10,have=dgTotStars(),ok=have>=need;
+  return `<button id="trainB" class="htile"><span class="hti">🎯</span><b>Übungsraum</b><small>ohne Risiko üben</small></button>
+  <button id="beastB" class="htile"><span class="hti">📜</span><b>Bestiarium</b><small>${kn}/${BEAST.length} entdeckt</small><span class="hbar"><i style="width:${kn/BEAST.length*100}%"></i></span></button>
+  <button id="starB" class="htile${ok?' ok':''}"><span class="hti">⭐</span><b>Sternen-Truhe</b><small>${Math.min(have,need)}/${need} Sterne</small><span class="hbar"><i style="width:${Math.min(100,(have-c*10)/10*100)}%"></i></span></button>`})()}</div>
  <div class="card dghero" style="background:linear-gradient(160deg,${W.bg[1]},${W.bg[0]})"><div class="mut">Dungeon ${d+1}</div><h2 style="font-size:26px">${W.n}</h2>
  <div class="mut" style="margin:-2px 0 8px">8 Räume, jeder ein Kampf. Dein Leben füllt sich nicht auf, nur Tränke heilen. Am Ende wartet ${W.boss[0]}.</div>
  <div class="tiers">${TIERN.map((n,k)=>{const op=dgOpenT(d,k);return `<button class="tier${k===t?' on':''}${op?'':' lk'}" data-tier="${k}" style="--tc:${TIERC[k]}" ${op?'':'disabled'}><b>${op?'':'🔒 '}${n}</b><small>${op?starStr(dgStars(d,k)):k===3?'nach Schwer':'nach '+TIERN[k-1]}</small></button>`}).join('')}</div>
@@ -590,7 +591,8 @@ function wkCh(){const w=wkId();let h=w*2654435761>>>0;const rnd=()=>{h=(h*110351
  return{w,d,t,r,g:own[Math.floor(rnd()*own.length)],mut:Object.keys(MUTS)[Math.floor(rnd()*6)]}}
 const wkRuleTxt=c=>c.r==='nopot'?'🚫🧪 Ohne Tränke':c.r==='golem'?`${GOLS[c.g].ic} Nur mit ${GOLS[c.g].n}`:`${MUTS[c.mut].ic} Fluch „${MUTS[c.mut].n}“`;
 function wkCard(){if(tutOn()||!dgClr(0,0))return '';const c=wkCh(),done=S.wkc===c.w,W=WORLDS[c.d];
- return `<div class="card wkc" style="--b0:${W.bg[0]};--b1:${W.bg[1]}"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:0">🏆 Wochen-Herausforderung</h3><small class="mut">Neu jeden Montag</small></div>${done?'<span class="pill" style="background:#2a4a1a">✓ Geschafft</span>':`<span class="pill">🎁 Kristall-Truhe + 40 ${ic('gem')}</span>`}</div>
+ const left=((c.w+1)*7-3)*864e5-Date.now(),dd=Math.floor(left/864e5),hh=Math.floor(left%864e5/36e5);
+ return `<div class="card wkc" style="--b0:${W.bg[0]};--b1:${W.bg[1]};--a:${W.acc}"><span class="wkmon">${monSVG({type:W.boss[1],c:W.boss[2]})}</span><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:0">🏆 Wochen-Herausforderung</h3><small class="mut">⏳ noch ${dd?dd+' Tag'+(dd>1?'e ':' '):''}${hh} Std.</small></div>${done?'<span class="pill" style="background:#2a4a1a">✓ Geschafft</span>':`<span class="pill">🎁 Kristall-Truhe + 40 ${ic('gem')}</span>`}</div>
  <div class="wkr"><b>${W.n} · <span style="color:${tierC(c.t)}">${tierN(c.t)}</span></b><span>Regel: ${wkRuleTxt(c)}</span></div>
  <button id="wkGo" class="${done?'':'go'}" style="width:100%;margin-top:8px" ${S.dg.act?'disabled':''}>${done?'Nochmal spielen (ohne Bonus)':'⚔ Herausforderung starten'}</button></div>`}
 function wkStart(){if(S.dg.act)return;const c=wkCh();if(c.r==='golem'&&S.golem!==c.g)return toast(`Wechsle zuerst zu ${GOLS[c.g].n} (Golem-Tab).`);
@@ -612,9 +614,9 @@ function beastInfo(nm){const b=BEAST.find(x=>x.n===nm);if(!b)return;const n=(S.k
  const tips=[];if((mv.h||0)/tot>.25)tips.push('Viele schwere Hiebe: achte auf ⬅ und ⬆ und weiche richtig aus.');if(mv.g)tips.push('Geht oft in Deckung: mit einem <b>schweren Angriff</b> brichst du sie.');if(mv.f)tips.push('Täuscht gern an: nicht zu früh blocken!');if((mv.c||0)/tot>.25)tips.push('Kombo-Spezialist: im Takt blocken.');if(!tips.length)tips.push('Blocke die Schläge perfekt und konter dann.');
  const bx=b.b&&BOSSX[b.type]?`<p>Spezialangriff: <b>${XN[BOSSX[b.type]]||BOSSX[b.type]}</b></p>`:'';
  note(n?b.n:'???',`<div class="golnew">${monSVG(b)}</div><p class="mut" style="text-align:center">${WORLDS[b.w].n}${b.b?' · Boss':''} · ${n}× besiegt</p>${n>=10?`<div class="bknow"><b>Angriffe</b><div class="mvb">${Object.entries(mv).sort((a,c)=>c[1]-a[1]).map(([k,v])=>`<span style="--p:${Math.round(v/tot*100)}%">${MVN[k]||XN[k]||k} <i>${Math.round(v/tot*100)} %</i></span>`).join('')}</div>${bx}<b>Tipp</b><p>${tips.join('<br>')}</p></div>`:`<p class="mut" style="text-align:center">🔒 Besiege dieses Monster ${10-n} weitere Male, dann kennst du seine Angriffe.</p>`}`,'Zurück',()=>beastModal())}
-function beastModal(){const K=S.kills||{},got=BEAST.filter(b=>K[b.n]).length;
- const d=modal(`<h2>📜 Bestiarium</h2><p class="mut" style="margin-top:-4px">${got}/${BEAST.length} Monster entdeckt. Belohnung beim 1., 10. und 50. Sieg gegen jede Art.</p>
- <div class="bgrid">${BEAST.map(b=>{const n=K[b.n]||0;return `<div class="bcell${n?'':' unk'}${b.b?' bb':''}" data-beast="${esc(b.n)}" role="button"><div class="bmon">${monSVG(b)}</div><b>${n?b.n:'???'}</b><small>${n?`${n}× besiegt`:WORLDS[b.w].n}</small><span class="bst">${BMS.map(([t])=>n>=t?'★':'☆').join('')}</span></div>`}).join('')}</div>
+function beastModal(){const K=S.kills||{},got=BEAST.filter(b=>K[b.n]).length,cell=b=>{const n=K[b.n]||0;return `<div class="bcell${n?'':' unk'}${b.b?' bb':''}${n>=10?' kn':''}" data-beast="${esc(b.n)}" role="button"><div class="bmon">${monSVG(b)}</div><b>${n?b.n:'???'}</b><small>${n?`${n}× besiegt`:'unbekannt'}</small><span class="bst">${BMS.map(([t])=>n>=t?'★':'☆').join('')}</span>${n>=10?'<i class="bkn">📖</i>':''}</div>`};
+ const d=modal(`<h2>📜 Bestiarium</h2><div class="btop"><span>${got}/${BEAST.length} entdeckt</span><span class="hbar"><i style="width:${got/BEAST.length*100}%"></i></span></div><p class="mut" style="margin:4px 0 6px;font-size:12.5px">Belohnung beim 1., 10. und 50. Sieg. Ab 10 Siegen (📖) kennst du die Angriffe. Antippen für Details.</p>
+ <div class="bscroll">${WORLDS.map((w,wi)=>{const L=BEAST.filter(b=>b.w===wi);if(!L.length)return '';const g=L.filter(b=>K[b.n]).length;return `<div class="bsec" style="--a:${w.acc}"><div class="bsh"><b>${wi+1}. ${w.n}</b><span>${g}/${L.length}</span></div><div class="bgrid">${L.map(cell).join('')}</div></div>`}).join('')}</div>
  <button class="big-btn" id="bX" style="margin-top:10px;width:100%">Schließen</button>`);d.querySelector('#bX').onclick=()=>d.remove();d.querySelectorAll('[data-beast]').forEach(c=>c.onclick=()=>{d.remove();beastInfo(c.dataset.beast)})}
 const dotd=()=>{let n=0;for(let i=0;i<DGN;i++)if(dgOpenD(i))n=i+1;let h=0;for(const ch of dStr())h=(h*31+ch.charCodeAt(0))>>>0;return n?h%n:0};
 const curMut=()=>F&&F.en&&F.en.dung&&S.dg.act?S.dg.act.mut:null;
@@ -629,7 +631,7 @@ function dgModal(msg){const D=S.dg,A=D.act;if(!A)return;$$('.modal.dgfull').forE
  const evs=[[A.trap,'⚠'],[A.rune,'❓']].filter(([f])=>f&&f>1&&f<=DGF).map(([f,ic])=>{const[a,b]=PATHP[f-2],[c,d_]=PATHP[f-1];return `<text class="pev${f<=A.f?' done':''}" x="${(a+c)/2+18}" y="${(b+d_)/2+6}" font-size="18">${ic}</text>`}).join('');
  const line=PATHP.map(([x,y],i)=>(i?'L':'M')+x+' '+y).join(' '),[tx,ty]=PATHP[A.f-1],[px,py]=PATHP[pf-1];
  const d=modal(`<div class="dgtop"><div><small>Dungeon ${A.d+1} · <b style="color:${tierC(A.t)}">${tierN(A.t)}</b></small><h2>${W.n}</h2></div><button id="dgOut" class="mini">Aufgeben</button></div>
- ${M?`<div class="mutb" style="--mc:${M.c}">${M.ic} <b>${M.n}</b> · ${M.d}</div>`:''}
+ ${M?`<div class="mutb" style="--mc:${M.c}">${M.ic} <b>${M.n}</b> · ${M.d}</div>`:''}${A.wk?`<div class="mutb" style="--mc:#ffd23a">🏆 <b>Wochen-Herausforderung</b>${A.nopot?' · 🚫🧪 Ohne Tränke':''}${(()=>{const c=wkCh();return c.r==='golem'?` · ${GOLS[c.g].ic} Nur ${GOLS[c.g].n}`:''})()}</div>`:''}
  <div class="dgpath"><svg viewBox="0 0 300 580" aria-hidden="true"><defs><radialGradient id="torch"><stop offset="0" stop-color="#ffcf6a" stop-opacity=".9"/><stop offset="1" stop-color="#ff8a1a" stop-opacity="0"/></radialGradient></defs>
   ${[[20,300],[280,420],[28,100],[272,200]].map(([x,y])=>`<g class="torch" transform="translate(${x},${y})"><circle r="34" fill="url(#torch)"/><rect x="-3" y="2" width="6" height="18" rx="2" fill="#5a3a22"/><path d="M0-12C6-4 5 2 0 4-5 2-6-4 0-12Z" fill="#ffb53a"/></g>`).join('')}
   <path d="${line}" class="pl"/><path d="${line}" class="pl2" style="stroke-dasharray:${A.f>1?'2000':'0 2000'};stroke-dashoffset:0"/>
@@ -639,7 +641,7 @@ function dgModal(msg){const D=S.dg,A=D.act;if(!A)return;$$('.modal.dgfull').forE
  <div class="dgbot"><div class="xpb hpb"><i style="width:${hp/mx*100}%"></i><span>${ic('heart')} ${fmt(Math.round(hp))} / ${fmt(mx)}</span></div>
  <div class="dgfoe${kind!=='kampf'?' '+kind:''}">${monSVG(e)}<div style="flex:1;min-width:0"><div class="mut">Raum ${A.f}/${DGF}${kind==='boss'?' · Endboss':kind==='elite'?' · Elite':''}</div><b style="font-size:18px">${e.n}</b><div class="mut">❤️ ${fmt(e.hp)} · ⚔ ${fmt(e.dmg)}</div></div></div>
  <button id="dgFight" class="go big-btn" style="width:100%;margin-top:8px">⚔ ${kind==='boss'?'Zum Boss':'Kämpfen'}</button>
- <div class="row" style="gap:8px;margin-top:6px;align-items:center"><span class="mut" style="font-size:12px;flex:1">🧪 ${S.potions} Tränke · Beute nach dem Endboss</span></div></div>`,'dgfull');
+ <div class="row" style="gap:8px;margin-top:6px;align-items:center"><span class="mut" style="font-size:12px;flex:1">${A.nopot?'🚫 Keine Tränke erlaubt':'🧪 '+S.potions+' Tränke'} · Beute nach dem Endboss</span></div></div>`,'dgfull');
  d.style.setProperty('--b0',W.bg[0]);d.style.setProperty('--b1',W.bg[1]);A.pf=A.f;
  d.querySelector('#dgFight').onclick=()=>{d.remove();sfx.tap();A.kind=kind;startFight(false,false,false,false,true)};
  const au=d.querySelector('#dgAuto');if(au)au.onclick=()=>{A.auto=!A.auto;dgModal(A.auto?'⚡ Auto-Kampf an: dein Golem kämpft allein.':'Auto-Kampf aus.')};
@@ -842,8 +844,13 @@ function petCard(){return `<div class="card"><h3>${ic('star')} Begleiter</h3><di
  :`<div class="pt lock"><div class="pic">${snapImg('pet:'+p.id,()=>petSVG(p.id))}</div><div><b>${p.n}</b><div class="mut" style="font-size:12px">${p.k}</div><div class="mut" style="font-size:13px;margin-top:2px">🔒 Boss: ${WORLDS[p.un.b].boss[0]} oder Ei aus einer Kiste</div></div></div>`}).join('')}</div></div>`}
 function givePet(id){if(S.pets[id])return false;S.pets[id]=1;if(!S.pet)S.pet=id;return true}
 let TRAIN=false;
-function startTraining(){TRAIN=true;try{startFight(false,false,false,false,false)}finally{TRAIN=false}if(F){F.train=true;toast('🎯 Übungsraum: Üben ohne Risiko. Mit ✕ beenden.')}}
-function trainResult(f){const s=f.stat||{};render();note('🎯 Training beendet',`<div class="twres"><div><span>Perfekt geblockt</span><b>${s.perf||0}</b></div><div><span>Ausgewichen</span><b>${s.dok||0}</b></div><div><span>Falsche Richtung</span><b>${s.wrong||0}</b></div><div><span>Beste Combo</span><b>x${s.maxC||0}</b></div></div><p class="mut">Tipp: Beim ⬅ zurückweichen, beim ⬆ springen. Perfekt blocken = ganz kurz bevor der Ring leer ist.</p>`,'Super')}
+function startTraining(){TRAIN=true;try{startFight(false,false,false,false,false)}finally{TRAIN=false}if(F){F.train=true;F.trainT0=Date.now();const sw=$('.swrap');if(sw)sw.insertAdjacentHTML('beforeend','<div class="trc"><span>🛡 <b id="trP">0</b></span><span>💨 <b id="trD">0</b></span><span>❌ <b id="trW">0</b></span></div><div class="trcoach" id="trC"></div>');
+  const iv=setInterval(()=>{if(!F||!F.train){clearInterval(iv);return}const st=F.stat||{},E=F.E,c=$('#trC');$('#trP').textContent=st.perf||0;$('#trD').textContent=st.dok||0;$('#trW').textContent=st.wrong||0;
+   if(!c)return;let t='',cl='';if(E.st==='wind'&&E.cur){const k=E.cur.k;if(k==='f'){t='Finte! Nicht reagieren';cl='f'}else if(DODGE(k)){t=E.cur.dir==='u'?'⬆ SPRINGEN!':'⬅ ZURÜCK!';cl=E.cur.dir==='u'?'u':'b'}else{t='🛡 BLOCKEN!';cl='k'}}else if(E.st==='stun'){t='⚔ KONTER!';cl='c'}
+   c.textContent=t;c.className='trcoach'+(t?' on '+cl:'')},90)}}
+function trainResult(f){const s=f.stat||{};render();const good=(s.perf||0)+(s.dok||0),bad=(s.wrong||0)+Math.round((s.taken||0)/Math.max(1,f.P.max)*10),sc=good/(good+bad||1),gr=good<3?'–':sc>.85?'S':sc>.7?'A':sc>.5?'B':sc>.3?'C':'D',mins=Math.max(1,Math.round((Date.now()-(f.trainT0||Date.now()))/60000));
+ if(good>=3){S.trainBest=Math.max(S.trainBest||0,good)}
+ note('🎯 Training beendet',`<div class="trgrade g${gr}">${gr}</div><p class="mut" style="text-align:center;margin:0 0 6px">${gr==='–'?'Zu kurz für eine Note':'Deine Note'} · ca. ${mins} Min.</p><div class="twres"><div><span>Perfekt geblockt</span><b>${s.perf||0}</b></div><div><span>Ausgewichen</span><b>${s.dok||0}</b></div><div><span>Falsche Richtung</span><b>${s.wrong||0}</b></div><div><span>Beste Combo</span><b>x${s.maxC||0}</b></div></div><p class="mut">Tipp: Beim ⬅ zurückweichen, beim ⬆ springen. Perfekt blocken = ganz kurz bevor der Ring leer ist.</p>`,'Super')}
 function startFight(arena,farm,tower,daily,dung){
  const ps=stats();let en;
  if(TRAIN){en={n:'Trainingsgolem',type:'troll',c:'#8a7a5a',boss:false,idx:6,hp:99999,dmg:1,sc:.85,train:true,tw:0}}
@@ -1109,7 +1116,7 @@ function draw(){const T=F.t,P=F.P,E=F.E,en=F.en;
   const p=E.st==='wind'?Math.min(1,(T-E.wS)/E.cur.w):1;$('#tgR').setAttribute('stroke',ti[1]);$('#tgR').setAttribute('stroke-dashoffset',(151*p).toFixed(1));$('#tgR').setAttribute('opacity',E.st==='wind'?1:0)}
  else tg.setAttribute('opacity',0);
  $('#plB').style.width=Math.max(0,P.hp/P.max*100)+'%';$('#plT').textContent=`${fmt(Math.max(0,Math.ceil(P.hp)))} / ${fmt(P.max)}`;$('#plS').style.width=P.sta+'%';
- $('#enB').style.width=Math.max(0,en.hp/en.max*100)+'%';$('#enT').textContent=`${fmt(Math.max(0,Math.ceil(en.hp)))} / ${fmt(en.max)}`;
+ $('#enB').style.width=Math.max(0,en.hp/en.max*100)+'%';$('#enT').textContent=en.train?'∞ Trainingsgolem':`${fmt(Math.max(0,Math.ceil(en.hp)))} / ${fmt(en.max)}`;if(en.train)en.hp=en.max;
  const ps=[];if(T<P.poison)ps.push(`☠ ${Math.ceil((P.poison-T)/1000)}s`);if(T<P.burn)ps.push(`🔥 ${Math.ceil((P.burn-T)/1000)}s`);if(frozen())ps.push(`❄ ${Math.ceil((P.frost-T)/1000)}s`);if(P.web)ps.push('🕸 Gefangen');
  const pst=ps.map(x=>`<span>${x}</span>`).join('');if($('#pst').innerHTML!==pst)$('#pst').innerHTML=pst;
  const es=T<E.bleed?`<span>🩸 ${Math.ceil((E.bleed-T)/1000)}s</span>`:'';if($('#est').innerHTML!==es)$('#est').innerHTML=es;
@@ -1658,7 +1665,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>🫲 Linkshänder (Joystick rechts)</span><button id="tLefty">${S.lefty?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
  <h3 style="margin:12px 0 4px">💾 Spielstand sichern</h3><p class="mut" style="margin:0 0 8px">Wird automatisch auf diesem Gerät gespeichert. Für ein neues Handy: Code kopieren und dort einfügen.</p>
- <div class="row" style="gap:6px;margin-bottom:10px"><button id="svCopy" style="flex:1">📋 Code kopieren</button><button id="svPaste" style="flex:1">📥 Code laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v4.3</p>`);
+ <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v4.4</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -1670,6 +1677,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
   if(t.id==='tLefty'){S.lefty=!S.lefty;t.textContent=S.lefty?'An':'Aus';document.body.classList.toggle('lefty',!!S.lefty);saveGame(true)}
   if(t.id==='svCopy'){saveGame(true);const c=saveCode();const done=()=>toast('📋 Speicher-Code kopiert! Gut aufbewahren.');try{navigator.clipboard.writeText(c).then(done,()=>codeModal(c))}catch(e){codeModal(c)}}
   if(t.id==='svPaste'){d.remove();loadCodeModal()}
+  if(t.id==='svShare'){saveGame(true);navigator.share({title:'Golem Crawler Spielstand',text:saveCode()}).catch(()=>{})}
   if(t.id==='newGame'){d.remove();const c=modal(`<h2>Neues Spiel?</h2><p>Dein ganzer Fortschritt wird gelöscht: Golem, Ausrüstung, Erze und Münzen. Das kann man nicht rückgängig machen.</p><div class="row" style="justify-content:center"><button id="ngNo">Abbrechen</button><button class="go" id="ngYes">Ja, alles löschen</button></div>`);
    c.querySelector('#ngNo').onclick=()=>{c.remove();render()};c.querySelector('#ngYes').onclick=()=>{try{localStorage.removeItem(SAVE)}catch(e){}S.name='';location.reload()}}
   if(t.id==='sClose'){d.remove();render()}})}
@@ -1700,7 +1708,7 @@ function golCheck(){document.body.classList.toggle('lefty',!!S.lefty);if(!S.gol)
 function golSwitch(id){if(!S.gol[id]||id===S.golem)return;golSave();const g=S.gol[id];S.golem=id;S.lvl=g.lvl;S.tal=g.tal||{};S.skill=g.skill||'waffe';sfx.lvl();screenBurst('#ffb34a');toast(`${GOLS[id].ic} ${GOLS[id].n} ist jetzt aktiv!`);render()}
 function clsCard(){const sk=S.skill||'waffe';golSave();return `<div class="card"><div class="sec"><h3>Deine Golems</h3><span class="mut" style="font-size:12px">Ausrüstung teilen alle</span></div>
  <div class="golc">${Object.entries(GOLS).map(([id,g])=>{const own=S.gol[id],on=id===(S.golem||'granit');return `<button class="golb${on?' on':''}${own?'':' lk'}" data-gol="${id}" ${own?'':'disabled'}>
-  <span class="gimg">${own?snapImg('gt:'+id+'|'+S.skin,()=>golemSVG()):`<span class="gq">${g.ic}</span>`}</span><b>${own?'':'🔒 '}${g.n}</b><small>${own?(on?'Aktiv · ':'')+'Lv '+(on?S.lvl:own.lvl):g.how}</small></button>`}).join('')}</div>
+  <span class="gimg">${own?snapImg('gt:'+id+'|'+S.skin,()=>golemSVG()):`<span class="gq">${g.ic}</span>`}</span><b>${own?'':'🔒 '}${g.n}</b><small>${own?(on?'Aktiv · ':'')+'Lv '+(on?S.lvl:own.lvl):g.how}</small>${own?(()=>{const lv=on?S.lvl:own.lvl,w=(S.golW||{})[id]||0;return `<span class="gbad">${lv>=40?'<i title="Evolution 2">✦✦</i>':lv>=20?'<i title="Evolution 1">✦</i>':''}${w?`<i style="color:${tierC(w-1)}">🏆 ${tierN(w-1)}</i>`:''}</span>`})():''}</button>`}).join('')}</div>
  <p class="gdesc">${GOLS[S.golem||'granit'].ic} <b>${GOLS[S.golem||'granit'].n}:</b> ${GOLS[S.golem||'granit'].d}</p>
  <h3 style="margin:12px 0 6px">Spezial-Fähigkeit</h3><div class="sklg">${Object.entries(SKL).map(([k,x])=>{const op=S.lvl>=x.lv;return `<button class="sklb${k===sk?' on':''}${op?'':' lk'}" data-skl="${k}" ${op?'':'disabled'}><b>${op?'':'🔒 '}${x.n}</b><small>${op?(k==='waffe'?SPEC[wclass()][0]+': '+SPEC[wclass()][1]:x.d):'ab Golem-Lv '+x.lv}</small></button>`}).join('')}</div></div>`}
 /* ================= Erfolge ================= */

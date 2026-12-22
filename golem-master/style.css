@@ -747,3 +747,26 @@ body.lefty #bl.rnd{right:auto;left:0}body.lefty #bh.rnd{right:auto;left:14px}bod
 .mvb{display:flex;flex-direction:column;gap:4px;margin:6px 0}.mvb span{position:relative;font-size:13px;padding:4px 8px;border-radius:8px;background:linear-gradient(90deg,#ff8a2a55 var(--p),#0004 var(--p));display:flex;justify-content:space-between}.mvb i{font-style:normal;opacity:.8}
 .wkc{background:linear-gradient(150deg,color-mix(in srgb,var(--b1) 70%,#3a2a0a),var(--b0));border:2px solid #ffd23a88}
 .wkr{display:flex;flex-direction:column;gap:2px;margin-top:8px;background:#0006;border-radius:10px;padding:8px 10px;font-size:13.5px}
+/* Hub-Kacheln */
+.htiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.htile{min-height:96px;border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;text-align:center;background:linear-gradient(170deg,#2e2016,#1a120c);border:1px solid #5a4430;box-shadow:inset 0 1px 0 #ffffff12}
+.htile .hti{font-size:26px;line-height:1.1;filter:drop-shadow(0 2px 4px #000a)}.htile b{font-size:12.5px;line-height:1.1}.htile small{font-size:10.5px;opacity:.7}
+.htile .hbar{width:80%;height:5px;border-radius:5px;background:#0008;overflow:hidden;margin-top:auto}.htile .hbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23a,#ffb300)}
+.htile.ok{border-color:#ffd23a;animation:sglow .8s infinite alternate}.htile.ok .hti{animation:wob 1s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.1)}}
+/* Wochen-Karte */
+.wkc{position:relative;overflow:hidden;padding-right:96px}.wkc .wkmon{position:absolute;right:-8px;bottom:-6px;width:104px;height:112px;opacity:.95;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--a) 70%,transparent));pointer-events:none}.wkc .wkmon svg{width:100%;height:100%}
+.wkc .row>.pill{white-space:nowrap}.wkc #wkGo{position:relative;z-index:1}
+/* Übungsraum */
+.trc{position:absolute;top:6px;left:8px;z-index:5;display:flex;gap:6px;font-size:12px}.trc span{background:#000a;border-radius:9px;padding:3px 8px;border:1px solid #ffffff22}.trc b{font-size:14px}
+.trcoach{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);z-index:5;font-family:var(--disp);font-size:30px;letter-spacing:1px;color:#fff;text-shadow:0 3px 0 #000,0 0 18px #000;opacity:0;pointer-events:none;transition:opacity .12s,transform .12s;white-space:nowrap}
+.trcoach.on{opacity:1;transform:translate(-50%,-50%) scale(1)}.trcoach.u{color:#ffb21a}.trcoach.b{color:#ff6a5a}.trcoach.k{color:#6fd0ff}.trcoach.c{color:#7ad36a}.trcoach.f{color:#d8b8ff;font-size:22px}
+.trgrade{font-family:var(--disp);font-size:72px;line-height:1;text-align:center;margin:2px 0;text-shadow:0 4px 0 #000,0 0 24px currentColor;animation:siegin .6s cubic-bezier(.3,1.6,.5,1) both}
+.trgrade.gS{color:#ffd23a}.trgrade.gA{color:#7ad36a}.trgrade.gB{color:#6fd0ff}.trgrade.gC{color:#ffb34a}.trgrade.gD{color:#ff6a5a}
+.btop{display:flex;align-items:center;gap:10px;font-size:13px}.btop .hbar{flex:1;height:7px;border-radius:6px;background:#0008;overflow:hidden}.btop .hbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23a,#ffb300)}
+.bscroll{max-height:58vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:2px}
+.bsec .bsh{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-left:4px solid var(--a);background:#0005;border-radius:6px;margin-bottom:6px;font-size:13px}
+.bsec .bgrid{max-height:none;overflow:visible}.bcell{position:relative}.bcell .bkn{position:absolute;top:3px;right:4px;font-style:normal;font-size:12px}.bcell.kn{border-color:#ffd23a88}
+.gbad{display:flex;gap:4px;justify-content:center;font-size:10px;margin-top:1px}.gbad i{font-style:normal;background:#0007;border-radius:6px;padding:1px 5px;color:#ffd23a}
+#bs.rnd small{word-break:normal;overflow-wrap:normal;hyphens:auto;font-size:8.5px;letter-spacing:-.2px}
+.wkc{padding-right:14px}.wkc .wkmon{width:84px;height:92px;right:-4px;bottom:44px}.wkc .wkr{margin-right:72px}.wkc h3{font-size:16px}
