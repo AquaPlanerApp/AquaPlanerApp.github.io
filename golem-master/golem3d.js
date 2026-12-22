@@ -181,6 +181,44 @@ function buildGolem(cfg) {
   }
   R.arms = arms;
   const [L, Rr] = arms;
+  // ---- Golem-Typen: Körperbau
+  const body = cfg.body || 'granit', mScale = (g, x, y, z) => { for (const c of g.children) if (c.isMesh) c.scale.set(x, y, z); };
+  if (body === 'schatten') { // Ninja: schlank, Maske, Schal
+    for (const leg of legs) { leg.position.x *= 0.78; mScale(leg, 0.72, 1.08, 0.75); }
+    chest.scale.set(0.7, 1.0, 0.75); torso.children.forEach(c => { if (c.isMesh && c !== chest && c !== coreM) c.scale.set(0.72, 1, 0.78) });
+    for (const a of arms) { a.sh.position.x = a.s * 0.8; mScale(a.sh, 0.7, 1, 0.7); mScale(a.fore, 0.72, 1.05, 0.72); mScale(a.fist, 0.75, 0.8, 0.75); }
+    head.scale.setScalar(0.85); head.position.y = 1.62;
+    const cloth = M.leather('#c0203a'), band = M.stone('#141018');
+    mesh(new THREE.BoxGeometry(1.02, 0.2, 0.92), band, 0, 0.47, 0.02, head);
+    for (const s of [-1, 1]) { mesh(new THREE.BoxGeometry(0.18, 0.08, 0.06), core, s * 0.2, 0.47, 0.49, head); }
+    const scarf = new THREE.Group(); scarf.position.set(0, 1.62, -0.3); torso.add(scarf); mesh(new THREE.TorusGeometry(0.42, 0.11, 6, 14), cloth, 0, 0, 0.25, scarf).rotation.x = Math.PI / 2;
+    const tail = mesh(new THREE.BoxGeometry(0.22, 1.1, 0.05), cloth, 0.25, -0.55, -0.2, scarf); tail.rotation.set(0.5, 0, -0.25); R.scarf = tail;
+    root.scale.setScalar(0.96);
+  } else if (body === 'bollwerk') { // Tank: breit, Schulterfelsen
+    for (const leg of legs) { leg.position.x *= 1.25; mScale(leg, 1.3, 0.92, 1.25); }
+    chest.scale.set(1.28, 1.05, 1.3);
+    for (const a of arms) { a.sh.position.x = a.s * 1.45; mScale(a.sh, 1.25, 1.1, 1.25); mScale(a.fore, 1.2, 1, 1.2); mScale(a.fist, 1.25, 1.15, 1.25);
+      const b = mesh(rockGeo(0.95, 0.6, 0.95, 0.18, 2, a.s * 31), light, a.s * 0.1, 0.4, 0, a.sh); b.rotation.z = a.s * 0.35; }
+    head.scale.setScalar(0.82); head.position.y = 1.55;
+    mesh(rockGeo(1.7, 0.5, 0.8, 0.15, 2, 33), dark, 0, 1.75, -0.45, torso);
+    root.scale.setScalar(1.06);
+  } else if (body === 'runen') { // Magier: Kapuze, Robe, schwebende Runensteine
+    const robe = new THREE.MeshStandardMaterial({ color: k.d, roughness: 0.9 });
+    mesh(new THREE.CylinderGeometry(0.75, 1.05, 1.05, 12, 1, true), robe, 0, -0.35, 0, torso).material.side = THREE.DoubleSide;
+    const hood = mesh(new THREE.ConeGeometry(0.62, 0.85, 10), robe, 0, 0.95, -0.05, head); hood.rotation.x = -0.15;
+    chest.scale.set(0.9, 1, 0.9);
+    const orb = new THREE.Group(); orb.name = 'runenOrb'; orb.position.y = 1.0; torso.add(orb);
+    for (let i = 0; i < 4; i++) { const a = i / 4 * TAU, r = mesh(new THREE.OctahedronGeometry(0.16), M.emis(k.core, 2.2), Math.cos(a) * 1.55, Math.sin(a * 2) * 0.25, Math.sin(a) * 1.0, orb); r.userData.i = i; }
+    const og = glow(k.core, 3, 0.25); og.position.set(0, 0, 0); orb.add(og);
+  } else if (body === 'titan') { // Berserker: riesige Fäuste, Lavarisse, Stacheln
+    const lava = M.emis('#ff5a1a', 2.4);
+    for (const a of arms) { mScale(a.fore, 1.25, 1.1, 1.25); mScale(a.fist, 1.55, 1.35, 1.55); a.sh.position.x = a.s * 1.25; }
+    chest.scale.set(1.12, 1.12, 1.1);
+    for (const [x, y, r] of [[-0.5, 1.15, 0.5], [0.45, 0.55, -0.6], [0.1, 1.3, 1.2], [-0.2, 0.5, -1]]) { const c = mesh(new THREE.BoxGeometry(0.07, 0.5, 0.06), lava, x, y, 0.62, torso); c.rotation.z = r; }
+    for (let i = 0; i < 5; i++) { const sp = mesh(new THREE.ConeGeometry(0.15, 0.6, 5), dark, -0.6 + i * 0.3, 1.5 + Math.sin(i) * 0.1, -0.55, torso); sp.rotation.x = -0.8; }
+    const lg = new THREE.PointLight('#ff5a1a', 2.5, 3, 2); lg.position.set(0, 0.9, 1); torso.add(lg);
+    root.scale.setScalar(1.1);
+  }
   // Ausrüstung
   const eq = cfg.eq;
   if (eq.ruestung) {
@@ -463,6 +501,7 @@ export function mount(el, cfg, opts = {}) {
     L.sh.rotation.set(lx, 0, lz); Ar.sh.rotation.set(rx, 0, rz); L.fore.rotation.x = lfx; Ar.fore.rotation.x = rfx;
     for (const [i, leg] of R.legs.entries()) leg.rotation.x = Math.sin(t * 2.1 + i) * 0.015;
     if (R.ring) { R.ring.material.opacity = 0.35 + Math.sin(t * 2.4) * 0.2; R.ring.rotation.z = t * 0.3; }
+    { const ro = G.root.getObjectByName('runenOrb'); if (ro) { ro.rotation.y = t * .8; ro.position.y = 1.0 + Math.sin(t * 1.6) * .08; } }
     { const ob = G.root.getObjectByName('evoOrb'); if (ob) ob.children.forEach((m, i) => { const a = t * .9 + i * TAU / 5; m.position.set(Math.cos(a) * 1.9, 3.4 + Math.sin(t * 1.7 + i) * .25, Math.sin(a) * 1.9); m.rotation.set(t, t * 2, 0); }); }
     if (R.runes) R.runes.children.forEach((m, i) => { const a = t * 1.2 + i * TAU / 3; m.position.set(Math.cos(a) * 1.5, 1.8 + Math.sin(t * 2 + i) * 0.4, Math.sin(a) * 1.5); m.rotation.y = t * 3; });
     if (R.weapon) { const f = R.weapon.getObjectByName('flail'); if (f) f.position.x = 0.25 + Math.sin(t * 3) * 0.08; }
