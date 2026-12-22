@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Choo Chomp",
+  "short_name": "Choo Chomp",
+  "description": "Deine Lok lebt und frisst Zombies: Zug in der 3D-Werkstatt aufrüsten, mit Graffiti besprühen und aus dem Führerstand losfahren.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#221b2e",
+  "theme_color": "#221b2e",
+  "categories": ["games"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

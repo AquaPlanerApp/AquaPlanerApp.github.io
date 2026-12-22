@@ -6,6 +6,7 @@ Alle Spiele, gehostet über GitHub Pages unter https://aquaplanerapp.github.io/
 |---|---|---|
 | `monsterfaenger/` | Monsterfänger | Live, auch als Android-App im Play Store |
 | `golem-master/` | Golem Master – Schmiede- und Kampfspiel (PWA, Play-Store-Vorbereitung in `golem-master/store/`) | Neu |
+| `choo-chomp/` | Choo Chomp – 3D-Zugspiel im Querformat (PWA, installierbar über Chrome) | Neu |
 
 ## Wichtig
 
