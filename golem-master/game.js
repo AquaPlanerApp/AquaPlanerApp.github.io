@@ -1332,8 +1332,8 @@ function colModal(){const best=S.cnt.bestR0??-1;
 function todayCard(){dailyRoll();freeTick();const fc=S.free.n,g=giftOpen(),cc=colClaimable();
  const tile=(id,ic_,t,sub,on)=>`<button class="tday ${on?'on':''}" id="${id}"><span class="ti">${ic_}</span><b>${t}</b><small>${sub}</small></button>`;
  const ev=isWE()?'<div class="evbanner">🎉 <b>Wochenend-Rausch!</b> Deine Mine baut doppelt so viel ab.</div>':'';
- if(!fc&&!g&&!cc)return `${ev}<div class="todayS"><span>☀️ Alles abgeholt · 🔥 ${S.daily.streak} Tage Serie</span><span class="mut">Kiste in <span data-l="freeT">${tLeft(S.free.t-Date.now())}</span></span><button id="tCol" class="mini">📖 ${colN()}/${BPS.length}</button></div>`;
- return `${ev}<div class="card today"><div class="sec"><h3>☀️ Heute</h3><span class="mut">🔥 ${S.daily.streak} Tage Serie</span></div><div class="tgrid t3">
+ if(!fc&&!g&&!cc)return `${ev}<div class="todayS"><span>☀️ Alles abgeholt · 🔥 ${S.daily.streak} Tag${S.daily.streak===1?'':'e'} Serie</span><span class="mut">Kiste in <span data-l="freeT">${tLeft(S.free.t-Date.now())}</span></span><button id="tCol" class="mini">📖 ${colN()}/${BPS.length}</button></div>`;
+ return `${ev}<div class="card today"><div class="sec"><h3>☀️ Heute</h3><span class="mut">🔥 ${S.daily.streak} Tag${S.daily.streak===1?'':'e'} Serie</span></div><div class="tgrid t3">
  ${tile('tGift',ICO.gift,'Tagesbonus',g?'Abholen!':'Morgen',g)}
  ${tile('tFree',ICO.chest,'Gratis-Kiste',fc?`${fc}× bereit`:`<span data-l="freeT">${tLeft(S.free.t-Date.now())}</span>`,fc>0)}
  ${tile('tCol','📖','Sammelbuch',cc?`${cc} Belohnung${cc>1?'en':''}!`:`${colN()}/${BPS.length}`,cc>0)}</div></div>`}
@@ -1542,7 +1542,7 @@ function sparks(x,y,col,n=9){const g=$('#fx');if(!g)return;const e=document.crea
 function confetti(n=70){const w=document.createElement('div');w.className='conf';const cs=['#ff6a2b','#ffc24a','#6bdc6f','#55a8ff','#c77dff','#ffffff'];let h='';
  for(let i=0;i<n;i++)h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${pick(cs)};animation-delay:${R(0,.5).toFixed(2)}s;animation-duration:${R(1.5,2.6).toFixed(2)}s;--r:${R(-720,720)|0}deg;--x:${R(-70,70)|0}px"></i>`;
  w.innerHTML=h;document.body.append(w);setTimeout(()=>w.remove(),3300)}
-function toast(h){const box=$('#toasts');if(!box)return;const t=document.createElement('div');t.className='toast';t.innerHTML=h;box.append(t);setTimeout(()=>t.classList.add('out'),2300);setTimeout(()=>t.remove(),2800)}
+function toast(h){const box=$('#toasts');if(!box)return;while(box.children.length>=2)box.firstChild.remove();const t=document.createElement('div');t.className='toast';t.innerHTML=h;box.append(t);setTimeout(()=>t.classList.add('out'),2300);setTimeout(()=>t.remove(),2800)}
 function ambient(w){const A=[['#d8c8a8',-1,.5],['#ffb04a',-1,.9],['#ffffff',1,.8],['#e6c2ff',-1,.9],['#c8ff8a',-1,.7],['#b48cff',-1,.6]][w%6];let h='';
  for(let i=0;i<16;i++){const x=R(0,400),y=A[1]<0?R(150,240):R(-10,80),dy=A[1]*R(120,220),dur=R(4,9);
   h+=`<circle class="ab" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${R(1,2.6).toFixed(1)}" fill="${A[0]}" style="--dx:${R(-40,40)|0}px;--dy:${dy|0}px;--o:${A[2]};animation-duration:${dur.toFixed(1)}s;animation-delay:-${R(0,dur).toFixed(1)}s"/>`}
@@ -1609,7 +1609,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>Musik-Lautstärke</span><input type="range" id="vM" min="0" max="100" value="${Math.round(SND.mvol*100)}" aria-label="Musik-Lautstärke"></div>
  <div><span>📳 Vibration</span><button id="tVib">${S.vib?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
- <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v4.1</p>`);
+ <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v4.2</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();

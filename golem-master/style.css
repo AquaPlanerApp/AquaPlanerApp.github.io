@@ -731,3 +731,8 @@ body.infight .fhud,body.infight .fctl,body.infight .keys{width:100%}
 .golb.on{border-color:var(--glow);box-shadow:0 0 16px #ff8a2a88;background:radial-gradient(circle at 50% 35%,#5a3a1c,#24160c 75%)}.golb.lk{opacity:.6}
 .gdesc{font-size:13px;margin:4px 0 0;opacity:.9}
 .golnew{height:160px;display:flex;justify-content:center}.golnew img,.golnew svg{height:100%}
+.toast{font-size:13.5px;padding:6px 12px;max-width:92vw;background:linear-gradient(#3a2a1cf0,#261b12f0)}
+body.infight #toasts,body:has(.modal.dgfull) #toasts,body:has(.modal.dgwin) #toasts{top:auto;bottom:calc(14px + env(safe-area-inset-bottom))}
+body.infight #toasts{bottom:auto;top:calc(52px + env(safe-area-inset-top))}
+[data-colget]{min-height:36px!important;min-width:44px;padding:4px 10px!important}
+.dgtop #dgOut{min-height:38px;padding:6px 12px}
