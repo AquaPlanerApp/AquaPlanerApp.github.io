@@ -826,3 +826,21 @@ body.lefty #bl.rnd{right:auto;left:0}body.lefty #bh.rnd{right:auto;left:14px}bod
 .jwl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
 .jwl button{display:flex;flex-direction:column;align-items:center;padding:6px 2px;min-height:72px;font-size:12px}
 .jwl button b{font-size:15px}.jwl small{font-size:10px;color:#c8b498;line-height:1.1}
+/* Tages-Kette */
+.dql{display:flex;flex-direction:column;gap:0}
+.dqi{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:#2a2018}
+.dqi .dqn{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#4a3828;font-weight:800;font-size:13px}
+.dqi.ok{background:#1e2a18}.dqi.ok .dqn{background:#7ad36a;color:#10200a}.dqi.ok span:nth-child(2){text-decoration:line-through;opacity:.7}
+.dqi small{color:#c8b498}
+.dqlink{display:block;width:3px;height:8px;margin-left:20px;background:#4a3828}
+.dqc.rdy{border-color:#ffd23a;box-shadow:0 0 16px #ffd23a55}
+/* Saison */
+.seac{position:relative;overflow:hidden;border-color:var(--sc);background:linear-gradient(170deg,#1a2a3a,#141018)}
+.seac>*{position:relative}.seasnow{position:absolute!important;inset:0;pointer-events:none}
+.seasnow i{position:absolute;top:-20px;left:var(--x);font-style:normal;font-size:12px;opacity:.55;animation:snowf var(--t) linear infinite;animation-delay:calc(var(--d)*-1)}
+@keyframes snowf{to{transform:translateY(200px) rotate(180deg)}}
+.shopl .shi img,.shopl .shi svg{width:40px;height:40px;object-fit:contain}
+body[data-sea=winter]:not(.infight)::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.35;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 120px 80px,#fff,transparent),radial-gradient(3px 3px at 200px 150px,#fff,transparent),radial-gradient(2px 2px at 300px 40px,#fff,transparent),radial-gradient(2px 2px at 80px 200px,#fff,transparent);background-size:340px 260px;animation:snowbg 14s linear infinite}
+body[data-sea=halloween]:not(.infight)::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at 50% 120%,#ff8a1a22,transparent 60%)}
+@keyframes snowbg{to{background-position:40px 260px}}
+@media (prefers-reduced-motion:reduce){body[data-sea=winter]::after{animation:none}}
