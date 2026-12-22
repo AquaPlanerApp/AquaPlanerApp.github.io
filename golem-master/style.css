@@ -770,3 +770,22 @@ body.lefty #bl.rnd{right:auto;left:0}body.lefty #bh.rnd{right:auto;left:14px}bod
 .gbad{display:flex;gap:4px;justify-content:center;font-size:10px;margin-top:1px}.gbad i{font-style:normal;background:#0007;border-radius:6px;padding:1px 5px;color:#ffd23a}
 #bs.rnd small{word-break:normal;overflow-wrap:normal;hyphens:auto;font-size:8.5px;letter-spacing:-.2px}
 .wkc{padding-right:14px}.wkc .wkmon{width:84px;height:92px;right:-4px;bottom:44px}.wkc .wkr{margin-right:72px}.wkc h3{font-size:16px}
+/* Verstärken +1..+10 */
+.upbox{position:relative;width:150px;height:150px;margin:6px auto 8px;border-radius:22px;display:grid;place-items:center;background:radial-gradient(circle,#3a2e22,#1a140e);box-shadow:inset 0 0 0 3px #5a4630}
+.upbox .uppic svg{width:110px;height:110px}
+.upbox .uplv{position:absolute;right:-8px;top:-8px;background:linear-gradient(#ffe36a,#e0a020);color:#3a2400;font-weight:900;font-size:20px;border-radius:14px;padding:4px 10px;box-shadow:0 3px 0 #8a5a10}
+.upbox.shk{animation:upshk .12s linear infinite}
+@keyframes upshk{0%{transform:translate(0)}25%{transform:translate(-3px,1px)}50%{transform:translate(2px,-2px)}75%{transform:translate(-1px,2px)}}
+.upbox.okfx{animation:upok .8s ease-out;box-shadow:inset 0 0 0 3px #ffd23a,0 0 40px #ffd23a}
+@keyframes upok{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}
+.upbox.failfx{animation:upfail .6s;box-shadow:inset 0 0 0 3px #ff4a3a}
+@keyframes upfail{0%,100%{filter:none}30%{filter:grayscale(1) brightness(.6)}}
+.upstat{display:flex;justify-content:center;align-items:center;gap:10px;font-size:18px}
+.upstat span{color:#b8a890;font-size:14px}.upstat .g{color:#7ad36a}.upstat i{font-style:normal;color:#b8a890}
+.uptrack{display:flex;gap:4px;justify-content:center;margin:10px 0}
+.uptrack i{width:22px;height:10px;border-radius:5px;background:#3a3026}
+.uptrack i.rk{background:#4a2a26}.uptrack i.ok{background:#ffd23a}.uptrack i.ok.rk{background:#ff8a3a}
+.upinfo{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between;background:#2a221a;border-radius:12px;padding:8px 12px;margin:6px 0}
+.upinfo .mut{flex-basis:100%;font-size:12px}
+.fub.up{background:#ffd23a;color:#3a2400;border-radius:6px;padding:0 4px;font-size:11px}.fub.up.hi{background:#ff8a3a}
+.eoff .eloff{grid-column:1/-1}
