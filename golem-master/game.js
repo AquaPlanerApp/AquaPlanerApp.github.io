@@ -575,10 +575,11 @@ function vFight(){
  <div class="tinfo" style="--tc:${tierC(t)}">${reqTag(d,t)}<b>${tierN(t)}</b>${dgClr(d,t)?'':' · <span style="color:#ffd23a">Erstabschluss-Bonus!</span>'}<div class="mut">Beute am Ende: Ausrüstung bis ${ORES[dgOre(d,t,'boss')].n}, Münzen, Kristalle, Runen.</div>
  <div class="mut">★ = gewonnen · ★★ = mit über 30 % Leben · ★★★ = mit über 60 % Leben</div>${t>=2?`<div class="mut" style="margin-top:4px">${t>=3?'☠ Jeder Lauf hat einen <b>Fluch</b>: härter, aber mehr Beute.':'☠ Manchmal mit <b>Fluch</b>: härter, aber mehr Beute.'}</div>`:''}</div>
  <button id="dgGo" class="go big-btn" style="width:100%;margin-top:10px" ${A?'disabled':''}>${A?'Erst den laufenden Dungeon beenden':'⚔ Dungeon betreten'}</button>${!A&&dgStars(d,t)>=3?(()=>{const ok=kraft()>=dgReq(d,t)*1.3;return `<button id="dgSweep" style="width:100%;margin-top:8px" ${ok?'':'disabled'}>⏩ Schnell-Lauf <small>${ok?'(halbe Beute, sofort)':'(ab ⚡ '+fmt(Math.ceil(dgReq(d,t)*1.3))+')'}</small></button>`})():''}</div>
- <div class="card endl" style="background:linear-gradient(160deg,#2a1d3a,#15101e)"><div class="row" style="justify-content:space-between"><div><h3>♾ Endlos-Gruft</h3><div class="mut">Raum für Raum tiefer, bis du fällst. Wie weit kommst du?</div></div>
+ <div class="card endl" style="background:linear-gradient(160deg,#2a1d3a,#15101e)"><div class="row" style="justify-content:space-between"><div><h3>🕳 Der Abgrund</h3><div class="mut">Raum für Raum tiefer, bis du fällst. Wie weit kommst du?</div></div>
  <div style="text-align:right"><b class="num" style="font-size:22px;color:var(--glow)">Tiefe ${S.tw.floor}</b><div class="mut">Rekord: ${S.tw.best}</div></div></div>
  <div class="twm">${[10,20,30,40,50].map(m=>`<span class="${S.tw.best>=m?'ok':''}${m===Math.ceil((S.tw.best+1)/10)*10?' nx':''}">👑${m}</span>`).join('')}</div>
  ${S.tw.hp!==null?`<div class="mut" style="margin-top:6px">Laufender Abstieg · ${ic('heart')} ${Math.round(S.tw.hp)} Leben übrig</div>`:''}
+ ${towerOpen()?`<button id="twAuto" class="twauto2 ${S.twAuto?'on':''}">⚡ Auto-Kampf: <b>${S.twAuto?'AN':'AUS'}</b> <small>${S.twAuto?'dein Golem haut einfach drauf':'du kämpfst selbst'}</small></button>`:''}
  <button id="tower" class="${towerOpen()?'go':''}" style="width:100%;margin-top:10px" ${towerOpen()?'':'disabled'}>${towerOpen()?(S.tw.hp!==null?'Weiter hinab':'Abstieg starten'):'Schaffe zuerst Dungeon 1 auf Leicht'}</button>
  <p class="mut" style="font-size:12px;margin:6px 0 0">Boss + Meilenstein-Kiste alle 10 Tiefen · +20 % Leben pro Sieg · Diese Woche: Tiefe ${(S.tw.wk&&S.tw.wk.id===wkId())?S.tw.wk.best:0} (Belohnung am Montag)</p></div>`}
 
@@ -621,7 +622,7 @@ function dgModal(msg){const D=S.dg,A=D.act;if(!A)return;$$('.modal.dgfull').forE
  <div class="dgbot"><div class="xpb hpb"><i style="width:${hp/mx*100}%"></i><span>${ic('heart')} ${fmt(Math.round(hp))} / ${fmt(mx)}</span></div>
  <div class="dgfoe${kind!=='kampf'?' '+kind:''}">${monSVG(e)}<div style="flex:1;min-width:0"><div class="mut">Raum ${A.f}/${DGF}${kind==='boss'?' · Endboss':kind==='elite'?' · Elite':''}</div><b style="font-size:18px">${e.n}</b><div class="mut">❤️ ${fmt(e.hp)} · ⚔ ${fmt(e.dmg)}</div></div></div>
  <button id="dgFight" class="go big-btn" style="width:100%;margin-top:8px">⚔ ${kind==='boss'?'Zum Boss':'Kämpfen'}</button>
- <div class="row" style="gap:8px;margin-top:6px;align-items:center"><span class="mut" style="font-size:12px;flex:1">🧪 ${S.potions} Tränke · Beute nach dem Endboss</span>${dgClr(A.d,A.t)?`<button id="dgAuto" class="mini ${A.auto?'on':''}">⚡ Auto ${A.auto?'AN':'AUS'}</button>`:''}</div></div>`,'dgfull');
+ <div class="row" style="gap:8px;margin-top:6px;align-items:center"><span class="mut" style="font-size:12px;flex:1">🧪 ${S.potions} Tränke · Beute nach dem Endboss</span></div></div>`,'dgfull');
  d.style.setProperty('--b0',W.bg[0]);d.style.setProperty('--b1',W.bg[1]);A.pf=A.f;
  d.querySelector('#dgFight').onclick=()=>{d.remove();sfx.tap();A.kind=kind;startFight(false,false,false,false,true)};
  const au=d.querySelector('#dgAuto');if(au)au.onclick=()=>{A.auto=!A.auto;dgModal(A.auto?'⚡ Auto-Kampf an: dein Golem kämpft allein.':'Auto-Kampf aus.')};
@@ -736,9 +737,9 @@ const TIPS={m:['Mix-Kombo','Erst ein normaler Schlag (<b>Blocken</b>), dann sofo
  blink:['Schattensprung!','Der Schattenlord springt blitzschnell auf dich zu. Der Ring ist sehr kurz: <b>sofort ausweichen!</b>'],
  poison:['Vergiftet!','Gift kostet dich jede halbe Sekunde Leben, mehr als Brennen. Ein <b>Heiltrank</b> heilt dich davon.'],
  drain:['Schattenhand!','Treffer aus dem Schattenschlund saugen dir Ausdauer ab. Teil sie dir gut ein!'],
- tower:['Endlos-Gruft','Kämpfe Raum für Raum tiefer. Deine Leben bleiben zwischen den Räumen erhalten, nach jedem Sieg heilst du nur ein bisschen. Alle 5 Räume gibt es eine Kiste.'],
+ tower:['Der Abgrund','Kämpfe Raum für Raum tiefer. Deine Leben bleiben zwischen den Räumen erhalten, nach jedem Sieg heilst du nur ein bisschen. Alle 5 Räume gibt es eine Kiste.'],
  elite:['Elite-Gegner!','Goldene Gegner sind viel stärker, geben aber doppelte Beute und eine Kiste.']};
-function tip(k){S.tips.add(k);if(!F)return;F.paused=true;const el=$('#ftip');el.hidden=false;el.innerHTML=`<div><b class="t">${TIPS[k][0]}</b>${TIPS[k][1]}<button class="go" id="tipOk" style="width:100%;margin-top:12px">Verstanden</button></div>`}
+function tip(k){S.tips.add(k);if(!F||F.auto)return;F.paused=true;const el=$('#ftip');el.hidden=false;el.innerHTML=`<div><b class="t">${TIPS[k][0]}</b>${TIPS[k][1]}<button class="go" id="tipOk" style="width:100%;margin-top:12px">Verstanden</button></div>`}
 function bgScene(w){const W=WORLDS[w];const deco=[
  `<path d="M30 176 l10 -30 l12 30Z M330 176 l14 -40 l14 40Z" fill="#4a3d30"/><path d="M0 120 Q60 100 120 118 L120 176 L0 176Z M300 130 Q360 110 420 126 L420 176 L300 176Z" fill="#2a221c" opacity=".7"/>`,
  `<path d="M0 130 Q80 100 160 126 L160 176 L0 176Z M260 120 Q340 96 420 122 L420 176 L260 176Z" fill="#2a0c06" opacity=".8"/><ellipse cx="80" cy="214" rx="50" ry="6" fill="#ff6a2b" opacity=".8"/><ellipse cx="330" cy="220" rx="40" ry="5" fill="#ffb020" opacity=".7"/><circle cx="360" cy="70" r="40" fill="#ff6a2b" opacity=".12"/>`,
@@ -843,10 +844,11 @@ function startFight(arena,farm,tower,daily,dung){
  F={arena,farm,tower,daily:!!daily,dung:!!dung,ps,en,wi,t:0,paused:false,ev:[],shake:0,flash:0,hurt:0,hold:0,bigT:-1e9,pet:S.pet?{id:S.pet,lv:petLv(S.pet),next:2500,act:-1e9}:null,pots:0,slowU:0,zoom:1,zt:1,zx:200,chain:0,finT:-1e9,stat:{perf:0,dodge:0,maxC:0,taken:0,crit:0,ko:0},phase:'walk',last:performance.now(),
   P:{x:-80,hp:ps.hp,max:ps.hp,sta:100,spent:-1e9,busy:0,stag:0,cdL:0,cdH:0,cdB:0,cdD:0,blockT:-1e9,dodgeT:-1e9,swingT:-1e9,heavyT:-1e9,spinT:-1e9,kb:0,meter:0,combo:0,ko:0,burn:0,frost:0,poison:0,web:null,tick:0,potT:-1e9},
   E:{x:440,st:'walk',t:0,q:[],cur:null,wS:0,kb:0,ph:1,bleed:0,btick:0,bite:0}};
+ if(tower&&S.twAuto)F.auto='simple';
  if(tower&&S.tw.hp!==null)F.P.hp=Math.min(F.P.max,Math.max(1,S.tw.hp));
- if(dung&&S.dg.act&&S.dg.act.auto)F.auto=true;
  if(dung&&S.dg.act&&S.dg.act.hp!==null)F.P.hp=Math.min(F.P.max,Math.max(1,S.dg.act.hp));
  S.tab='fight';nav();$('#view').innerHTML=fightView();tutHL();$('#view').scrollTop=0;
+ if(F.auto==='simple'){const sw=$('.swrap');if(sw)sw.insertAdjacentHTML('beforeend','<button id="autoOff" class="autooff">⚡ AUTO · tippen zum Selberkämpfen</button>')}
  if(dung&&S.dg.act){const A=S.dg.act,M=A.mut?MUTS[A.mut]:null;const sw=$('.swrap');if(sw)sw.insertAdjacentHTML('beforeend',`<div class="fbadge"><span style="color:${tierC(A.t)}">${tierN(A.t)}</span> · Raum ${A.f}/${DGF}${M?` · <span style="color:${M.c}">${M.ic} ${M.n}</span>`:''}${A.auto?' · ⚡ Auto':''}</div>`)}
  if(tower&&!S.tips.has('tower'))tip('tower');else if(!S.tips.has('start'))tip('start');else if(S.potions>0&&!S.tips.has('pot'))tip('pot');
  musicStart(wi,en.boss);
@@ -925,6 +927,7 @@ function step(dt){const T=F.t,P=F.P,E=F.E,en=F.en;
  else if((E.st==='guard'||E.st==='stun')&&T>=E.t){E.st='idle';E.t=T+400}
  if(en.hp<=0)fin(true);else if(P.hp<=0){if(F.ps.last&&!P.lastU){P.lastU=1;P.hp=P.max*.2;big('LETZTER HALT!','#4ab8ff');F.flash=.6;sfx.lvl();sparks(110,120,'#9fd8ff',20)}else fin(false)}}
 function autoAI(){const T=F.t,P=F.P,E=F.E,a=k=>act(k);if(F.aiT&&T<F.aiT)return;F.aiT=T+40;
+ if(F.auto==='simple'){if(P.web){a('l');return}if(P.meter>=100){a('s');return}if(P.sta>45&&Math.random()<.3)a('h');else if(P.sta>12)a('l');return}
  if(P.web){a('b');return}if(T<P.ko){a('l');return}if(P.hp<P.max*.33&&S.potions>0&&T>(F.aiP||0)){F.aiP=T+4000;a('p');return}
  if(E.st==='wind'&&E.cur){const left=E.t-T,k=E.cur.k;if(k==='f')return;if(F.aiMiss===undefined)F.aiMiss=Math.random()<(window.__aiMiss??.12);
   if(!F.aiMiss&&left<(DODGE(k)?190:140)&&left>0){a(DODGE(k)?'d':'b');F.aiMiss=undefined}return}
@@ -1108,9 +1111,11 @@ function towerResult(f,stars){const fl=S.tw.floor;
  const d=modal(`<div class="twq"><div class="twh"><b>Tiefe ${fl} ✓</b><span>+${fmt(c)}<i class="co"></i></span></div>
   <div class="xpb hpb"><i style="width:${S.tw.hp/f.P.max*100}%"></i><span>${ic('heart')} ${fmt(Math.round(S.tw.hp))} / ${fmt(f.P.max)} (+20 %)</span></div>${extra}
   <button class="go big-btn twgo" id="twNext" style="width:100%">Weiter ▶ Tiefe ${fl+1}${(fl+1)%10===0?' 👑':''}</button>${ms?'':'<div class="twauto"><i></i></div>'}
-  <button id="twLater" style="width:100%;margin-top:6px;font-size:13px">Pause</button></div>`);
+  <div class="row" style="gap:6px;margin-top:6px"><button id="twA2" class="${S.twAuto?'on':''}" style="flex:1;font-size:13px">⚡ Auto ${S.twAuto?'AN':'AUS'}</button><button id="twLater" style="flex:1;font-size:13px">Pause</button></div></div>`);
+ d.querySelector('#twA2').onclick=e=>{e.stopPropagation();S.twAuto=!S.twAuto;const b=e.currentTarget;b.classList.toggle('on',S.twAuto);b.textContent='⚡ Auto '+(S.twAuto?'AN':'AUS')};
  let gone=false;const go_=()=>{if(gone)return;gone=true;d.remove();startFight(false,false,true)};
  d.querySelector('#twNext').onclick=go_;d.querySelector('#twLater').onclick=()=>{gone=true;d.remove();render()};
+ if(ms&&S.twAuto)setTimeout(()=>{if(d.isConnected&&S.twAuto)go_()},3200);
  if(!ms){const bar=d.querySelector('.twauto i');requestAnimationFrame(()=>{bar.style.transition='width 2.2s linear';bar.style.width='0%'});setTimeout(()=>{if(d.isConnected)go_()},2200)}}
 function summary(f,stars){const st=f.stat,secs=Math.round(f.t/1000);
  return `<div class="stars">${[1,2,3].map(i=>`<i class="${i<=stars?'':'off'}" style="animation-delay:${i*.18}s">⭐</i>`).join('')}</div>
@@ -1319,7 +1324,7 @@ function todayCard(){dailyRoll();freeTick();const fc=S.free.n,g=giftOpen(),cc=co
  ${tile('tFree',ICO.chest,'Gratis-Kiste',fc?`${fc}× bereit`:`<span data-l="freeT">${tLeft(S.free.t-Date.now())}</span>`,fc>0)}
  ${tile('tCol','📖','Sammelbuch',cc?`${cc} Belohnung${cc>1?'en':''}!`:`${colN()}/${BPS.length}`,cc>0)}</div></div>`}
 function giftModalLegacy(){giftModal()}
-const TITLES=[['neuling','Neuling',()=>true,'Von Anfang an'],['schmied','Schmied',()=>(S.cnt.forge||0)>=10,'10 Teile geschmiedet'],['meisterschmied','Meisterschmied',()=>(S.cnt.forge||0)>=100,'100 Teile geschmiedet'],['legende','Legendenschmied',()=>(S.cnt.bestR0??-1)>=4,'Legendär geschmiedet'],['goettlich','Göttlicher Schmied',()=>(S.cnt.bestR0??-1)>=15,'Göttlich geschmiedet'],['drachen','Drachentöter',()=>S.w>=4||S.cleared,'Kristalldrache besiegt'],['turm','Grufttaucher',()=>S.tw.best>=10,'Endlos-Gruft Tiefe 10'],['sammler','Sammler',()=>colN()>=15,'15 Teile im Sammelbuch'],['dungeon','Dungeon-Meister',()=>S.dg.wins>=1,'Einen Dungeon geschafft'],['treu','Treue Seele',()=>S.daily.streak>=7,'7 Tage Serie'],['wurm','Wurmjäger',()=>(S.cnt.worm||0)>=10,'10 Erzwürmer besiegt'],['retter','Weltenretter',()=>S.cleared,'Alle Welten geschafft']];
+const TITLES=[['neuling','Neuling',()=>true,'Von Anfang an'],['schmied','Schmied',()=>(S.cnt.forge||0)>=10,'10 Teile geschmiedet'],['meisterschmied','Meisterschmied',()=>(S.cnt.forge||0)>=100,'100 Teile geschmiedet'],['legende','Legendenschmied',()=>(S.cnt.bestR0??-1)>=4,'Legendär geschmiedet'],['goettlich','Göttlicher Schmied',()=>(S.cnt.bestR0??-1)>=15,'Göttlich geschmiedet'],['drachen','Drachentöter',()=>S.w>=4||S.cleared,'Kristalldrache besiegt'],['turm','Abgrundtaucher',()=>S.tw.best>=10,'Abgrund Tiefe 10'],['sammler','Sammler',()=>colN()>=15,'15 Teile im Sammelbuch'],['dungeon','Dungeon-Meister',()=>S.dg.wins>=1,'Einen Dungeon geschafft'],['treu','Treue Seele',()=>S.daily.streak>=7,'7 Tage Serie'],['wurm','Wurmjäger',()=>(S.cnt.worm||0)>=10,'10 Erzwürmer besiegt'],['retter','Weltenretter',()=>S.cleared,'Alle Welten geschafft']];
 WORLDS.forEach((w,d)=>TITLES.push(['dgb'+d,w.n+'-Bezwinger',()=>dgClr(d,2),w.n+' auf Schwer geschafft'],['dgl'+d,w.n+'-Legende',()=>dgStars(d,4)>=3,w.n+' auf Albtraum mit 3 Sternen']));
 const FRAMES=[['holz','Holz','#8a6a4a',()=>true,'Standard'],['bronze','Bronze','#cd7f32',()=>S.plv>=5,'Meister-Lv 5'],['silber','Silber','#d8e0ea',()=>S.plv>=10,'Meister-Lv 10'],['gold','Gold','#ffd23a',()=>S.plv>=20,'Meister-Lv 20'],['feuer','Feuer','#ff5a1a',()=>S.w>=2||S.cleared,'Lavaspinne besiegt'],['kristall','Kristall','#c77dff',()=>(S.cnt.bestR0??-1)>=10,'Kosmisch geschmiedet'],['leere','Leere','#8a6aff',()=>S.w>=9||S.cleared,'Sternenleere erreicht'],['regenbogen','Regenbogen','#ff4a9a',()=>(S.cnt.bestR0??-1)>=21,'Omega geschmiedet']];
 const titleN=()=>(TITLES.find(t=>t[0]===S.prof.t)||TITLES[0])[1];
@@ -1441,7 +1446,7 @@ let tutDoneShown=false;
 function tutCheck(){if(!tutOn())return;let ch=false;while(tutOn()&&TUT[S.tut].ok()){S.tut++;ch=true}
  if(tutOn()&&TUT[S.tut].fix)TUT[S.tut].fix();
  if(ch){nav();if(!tutOn()&&!tutDoneShown){tutDoneShown=true;initQuests();header();confetti(80);sfx.win();
-  note('Tutorial geschafft! 🎉','<p>Du kennst jetzt alles: <b>Miner</b> sammeln Erz, in der <b>Schmiede</b> machst du Waffen und Rüstung, und in den <b>Dungeons</b> kämpfst du dich Raum für Raum zum Boss.</p><p class="mut">Ab jetzt ist alles offen: Dungeon 1 auf Leicht, Baupläne kaufen, Golem leveln, Talente und die Endlos-Gruft. Hier ist eine Belohnung!</p>','Kiste holen',()=>{S.coins+=20;chest('Tutorial-Kiste')})}}
+  note('Tutorial geschafft! 🎉','<p>Du kennst jetzt alles: <b>Miner</b> sammeln Erz, in der <b>Schmiede</b> machst du Waffen und Rüstung, und in den <b>Dungeons</b> kämpfst du dich Raum für Raum zum Boss.</p><p class="mut">Ab jetzt ist alles offen: Dungeon 1 auf Leicht, Baupläne kaufen, Golem leveln, Talente und den Abgrund. Hier ist eine Belohnung!</p>','Kiste holen',()=>{S.coins+=20;chest('Tutorial-Kiste')})}}
  tutHL()}
 
 /* ================= Sound ================= */
@@ -1534,7 +1539,7 @@ const QP=[
  {k:'forge',t:n=>`Schmiede ${n} Teile`,n:[2,4]},{k:'perfect',t:n=>`Blocke ${n}× perfekt`,n:[3,6]},
  {k:'win',t:n=>`Gewinne ${n} Kämpfe`,n:[2,4]},{k:'dodge',t:n=>`Weiche ${n}× erfolgreich aus`,n:[3,6]},
  {k:'rare',t:()=>'Schmiede ein Teil ab Selten',n:[1,1]},{k:'combo',t:n=>`Schaffe eine Combo x${n}`,n:[6,10],max:1},
- {k:'sell',t:n=>`Verkaufe ${n} Erz`,n:[20,50]},{k:'miner',t:n=>`Verbessere ${n}× einen Schacht`,n:[2,4]},{k:'dgwin',t:n=>`Schaffe ${n} Dungeon${n>1?'s':''}`,n:[1,2]},{k:'tower',t:n=>`Schaffe ${n} Tiefen in der Endlos-Gruft`,n:[3,6]},{k:'dghard',t:()=>'Schaffe einen Dungeon ab Schwer',n:[1,1]},
+ {k:'sell',t:n=>`Verkaufe ${n} Erz`,n:[20,50]},{k:'miner',t:n=>`Verbessere ${n}× einen Schacht`,n:[2,4]},{k:'dgwin',t:n=>`Schaffe ${n} Dungeon${n>1?'s':''}`,n:[1,2]},{k:'tower',t:n=>`Schaffe ${n} Tiefen im Abgrund`,n:[3,6]},{k:'dghard',t:()=>'Schaffe einen Dungeon ab Schwer',n:[1,1]},
  {k:'special',t:n=>`Setze ${n}× Spezial ein`,n:[1,3]},{k:'upgrade',t:()=>'Fusioniere oder verzaubere ein Teil',n:[1,1]},
  {k:'stars',t:()=>'Gewinne einen Kampf mit 3 Sternen',n:[1,1]}];
 function newQuest(){const ks=S.quests.map(q=>q.k),d=pick(QP.filter(q=>!ks.includes(q.k)&&(q.k!=='dghard'||dgOpenT(0,2))&&(q.k!=='tower'||towerOpen()))),n=Math.round(R(d.n[0],d.n[1])),rw=pick(['coins','coins','ore','chest']);
@@ -1577,11 +1582,11 @@ const HELP=[['⚔','Kämpfen','<b>Leicht</b> ist schnell, <b>Schwer</b> langsam 
  ['⭐','Sterne & Stufen','Leicht → Mittel → Schwer → Elite → Albtraum. Schaffst du Schwer, öffnet sich der nächste Dungeon. Sterne gibt es für übrig gebliebenes Leben, alle 10 Sterne eine Sternen-Truhe.'],
  ['☠','Flüche','Elite und Albtraum haben immer einen Fluch: härter, aber mit Extra-Beute.'],
  ['⚡','Kampfkraft','Zeigt, wie stark dein Golem ist. Beim Dungeon steht die empfohlene Kraft. Grün = gut machbar, gelb = knapp, rot = zu stark.'],
- ['⏩','Auto & Schnell-Lauf','Geschaffte Stufen kannst du mit <b>Auto</b> spielen lassen. Mit 3 Sternen und genug Kraft geht ein <b>Schnell-Lauf</b> sofort (halbe Beute).'],
+ ['⏩','Schnell-Lauf','Mit 3 Sternen und genug Kampfkraft kannst du eine Dungeon-Stufe per <b>Schnell-Lauf</b> sofort abschließen (halbe Beute).'],
  ['⛏','Mine','Miner bauen Erz in Schächten ab, der Aufzug bringt es ins Lager. Ist das Lager voll, stoppt alles: einsammeln nicht vergessen! Im Ofen werden 2 Erz zu 1 Barren.'],
  ['🔨','Schmieden','Bauplan + Barren wählen, dann im Takt hämmern. Je besser du triffst, desto seltener wird das Teil. Alte Teile kannst du zerlegen.'],
  ['🌳','Golem','Golem-Level geben Talentpunkte. Wähle eine Klasse und eine Spezial-Fähigkeit. Ab Lv 20 und 40 entwickelt sich dein Golem weiter.'],
- ['♾','Endlos-Gruft','So tief wie möglich! Alle 10 Tiefen ein Boss mit Meilenstein-Kiste. Dein Wochen-Rekord bringt am Montag eine Belohnung.']];
+ ['🕳','Der Abgrund','So tief wie möglich! Mit <b>Auto-Kampf</b> haut dein Golem einfach drauf, ohne zu blocken. Alle 10 Tiefen ein Boss mit Meilenstein-Kiste. Dein Wochen-Rekord bringt am Montag eine Belohnung.']];
 function helpModal(){const d=modal(`<h2>📖 Spielhilfe</h2><div class="help">${HELP.map(([i,t,x])=>`<details><summary><span>${i}</span>${t}</summary><p>${x}</p></details>`).join('')}</div><button class="big-btn" id="hX" style="width:100%;margin-top:10px">Schließen</button>`);d.querySelector('#hX').onclick=()=>d.remove()}
 function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB" class="go" style="width:100%;margin-bottom:10px">📖 Spielhilfe: So funktioniert alles</button><div class="sl" style="text-align:left">
  <div><span>🔊 Sounds</span><button id="tSnd">${SND.on?'An':'Aus'}</button></div>
@@ -1590,7 +1595,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>Musik-Lautstärke</span><input type="range" id="vM" min="0" max="100" value="${Math.round(SND.mvol*100)}" aria-label="Musik-Lautstärke"></div>
  <div><span>📳 Vibration</span><button id="tVib">${S.vib?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
- <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v3.9</p>`);
+ <p class="mut">Dein Spielstand wird automatisch in diesem Browser gespeichert.</p><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v3.10</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -1636,7 +1641,7 @@ const ACH=[
  {k:'m10',n:'Bergwerksboss',d:'Habe 10 Miner',c:()=>totMiners()>=10,r:['coins',400]},
  {k:'l10',n:'Starker Golem',d:'Erreiche Level 10',c:()=>S.lvl>=10,r:['coins',500]},
  {k:'v10',n:'Goldsucher',d:'Finde 10 Goldadern',c:()=>S.cnt.vein>=10,r:['coins',300]},
- {k:'t10',n:'Grufttaucher',d:'Erreiche Tiefe 10 in der Endlos-Gruft',c:()=>S.tw.best>=10,r:['chest','gold']},
+ {k:'t10',n:'Abgrundtaucher',d:'Erreiche Tiefe 10 im Abgrund',c:()=>S.tw.best>=10,r:['chest','gold']},
  {k:'b6',n:'Schattenbezwinger',d:'Besiege 6 Dungeon-Wächter',c:()=>S.cnt.boss>=6,r:['chest','kristall']},
  {k:'a5',n:'Gruftmeister',d:'Schaffe einen Dungeon auf Schwer',c:()=>Object.keys(S.dgy.clr).some(k=>k.endsWith('-2')),r:['chest','kristall']}];
 const achReady=()=>ACH.filter(a=>!S.ach[a.k]&&a.c()).length;
@@ -1755,6 +1760,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(ds.skin){const k=SK(ds.skin);if(!S.skins.has(k.id)){if(k.un.c&&S.coins>=k.un.c){S.coins-=k.un.c;S.skins.add(k.id)}else return}S.skin=k.id;return render()}
  if(t.id==='startFight')return startFight(false);
  if(t.id==='arena')return startFight(true);
+ if(t.id==='autoOff'){S.twAuto=false;if(F)F.auto=false;t.remove();toast('Auto-Kampf aus: jetzt kämpfst du!');return}
+ if(t.id==='twAuto'){S.twAuto=!S.twAuto;sfx.tap();return render()}
  if(t.id==='tower'){$$('.modal').forEach(m=>m.remove());return startFight(false,false,true)}
  if(t.id==='twLater'){$$('.modal').forEach(m=>m.remove());return render()}
  if(t.id==='flee'){if(F&&F.tower){twStat(S.tw.floor-1);S.tw.floor=1;S.tw.hp=null}F=null;musicStop();document.body.classList.remove('infight');return render()}
