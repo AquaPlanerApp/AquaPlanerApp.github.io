@@ -998,3 +998,4 @@ svg.gm-diamant{animation:gmglow .9s ease-in-out infinite}
 .kc>.go,.kt>.go{width:100%;min-height:40px}.kmore{display:flex;gap:4px;width:100%}.kmore button{flex:1;min-height:36px;font-size:12px;padding:2px 4px}
 .kgrid2{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.kt small{font-size:10px;color:#c8b498;text-align:center;min-height:24px}.kt .kimg{width:64px}
 .kpill{font-size:10px;background:#0006;border-radius:8px;padding:6px 4px;text-align:center}
+.fstop{display:block;margin:8px auto 0;min-height:38px;padding:4px 14px;font-size:13px;background:#3a1a14;border:2px solid #8a3a2a;color:#ffb0a0}
