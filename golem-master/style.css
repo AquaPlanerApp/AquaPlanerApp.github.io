@@ -884,3 +884,12 @@ body[data-sea=halloween]:not(.infight)::after{content:'';position:fixed;inset:0;
 .pass .pr{min-height:44px!important}
 .dqsw{min-height:30px;min-width:34px;padding:0 6px;margin-left:4px;font-size:14px;background:#3a2e22}
 .prb{background:linear-gradient(90deg,#1e3a1a,#2a2018);border:1px solid #7ad36a;border-radius:12px;padding:8px 10px;font-size:13px;margin:10px 0 0}
+.shfull{color:#ff6a5a;font-weight:800}
+.elev .necktip{display:none;font-size:12px;font-weight:800;color:#ffb03a}
+.elev.neck .necktip{display:block}
+.elev.neck #elUp{animation:mpulse 1.2s ease-in-out infinite;background:linear-gradient(#ffb34a,#e07a10);color:#2a1400}
+.card.lager.lfull{border-color:#ff6a5a;box-shadow:0 0 14px #ff6a5a55}
+.card.lager.lfull #collect{animation:mpulse 1.2s ease-in-out infinite}
+@keyframes mpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.elev .row>div:first-child{min-width:0}.shs small{line-height:1.25}
+.elev .necktip{padding-left:14px}

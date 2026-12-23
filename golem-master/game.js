@@ -346,7 +346,7 @@ const shRate=(i,lv)=>lv<=0?0:.4*lv*(1+Math.floor(lv/10)*.25)/(1+i*.45);
 const shMin=lv=>lv<=0?0:Math.min(6,1+Math.floor((lv-1)/5));
 const shCap=(i,lv)=>Math.max(15,Math.round(shRate(i,lv)*120));
 const shCost=(i,lv)=>Math.round(15*Math.pow(1+i,2.3)*Math.pow(1.16,lv));
-const elRate=lv=>.8*Math.pow(lv,1.15),elCost=lv=>Math.round(40*Math.pow(1.22,lv-1));
+const elRate=lv=>1.2*Math.pow(lv,1.2)*prodMult(),elCost=lv=>Math.round(40*Math.pow(1.22,lv-1));
 const laCap=lv=>Math.round(80*Math.pow(1.45,lv-1)),laCost=lv=>Math.round(60*Math.pow(1.5,lv-1));
 const mgrCost=()=>4000;
 const laSum=()=>Object.values(S.mn.la.st).reduce((a,b)=>a+b,0);
@@ -358,7 +358,7 @@ const minerCost=()=>shCost(0,S.mn.sh[0].lv);
 let popAcc=0;
 function mineTick(dt){const M=S.mn,pm=prodMult();
  M.sh.forEach((x,i)=>{if(x.lv>0)x.st=Math.min(shCap(i,x.lv),x.st+shRate(i,x.lv)*pm*dt)});
- const free=laCap(M.la.lv)-laSum(),tot=M.sh.reduce((a,x)=>a+x.st,0);let mv=Math.min(elRate(M.el.lv)*(tutOn()?3:1)*dt,free,tot);
+ const free=laCap(M.la.lv)-laSum(),tot=M.sh.reduce((a,x)=>a+x.st,0);let mv=Math.min(elRate(M.el.lv)*dt,free,tot);
  if(mv>0){M.sh.forEach((x,i)=>{if(!x.st)return;const t=mv*x.st/tot,o=ORES[i].id;x.st-=t;const b=M.la.st[o]||0;M.la.st[o]=b+t;
   if(Math.floor(b+t)>Math.floor(b)&&popAcc<4){popAcc++;popOre(ORES[i])}})}popAcc=Math.max(0,popAcc-dt*4);
  if(M.mgr&&M.mgrOn!==false&&!tutOn()&&laSum()>=laCap(M.la.lv)-1){const k=collect();M.mgrN=(M.mgrN||0)+k;if(S.tab==='mine'&&!F&&document.visibilityState!=='hidden'){const now=Date.now();if(!M.mgrT||now-M.mgrT>8000){M.mgrT=now;toast('👷 Schicht-Manager hat das Lager geleert');live&&live()}}}}
@@ -381,7 +381,7 @@ function smeltAdd(id,n){const have=Math.floor(S.ore[id]/2),k=Math.min(have,n==='
  const f=S.furn,last=f.q[f.q.length-1];if(last&&last.o===id)last.n+=k;else{if(f.q.length>=4+2*(S.furn.sl||1))return 0;f.q.push({o:id,n:k})}
  S.ore[id]-=k*2;return k}
 function mineLive(){if(S.tab!=='mine')return;const M=S.mn,cap=laCap(M.la.lv),ls=laSum();const w=$('[data-l2=lagw]');if(w){w.style.width=Math.min(100,ls/cap*100)+'%';w.parentNode.classList.toggle('full',ls>=cap-.5)}const n=$('[data-l2=lagn]');if(n)n.textContent=fmt(Math.floor(ls));
- M.sh.forEach((x,i)=>{const e=$(`[data-shs="${i}"]`);if(e)e.style.width=(x.lv?x.st/shCap(i,x.lv)*100:0)+'%';const t=$(`[data-shn="${i}"]`);if(t)t.textContent=fmt(Math.floor(x.st))})}
+ M.sh.forEach((x,i)=>{const e=$(`[data-shs="${i}"]`);if(e)e.style.width=(x.lv?x.st/shCap(i,x.lv)*100:0)+'%';const t=$(`[data-shst="${i}"]`);if(t){const h=shStat(i);if(t.dataset.h!==h){t.dataset.h=h;t.innerHTML=h}}});{const el=$('.elev'),nk=M.sh.some((x,i)=>x.lv&&x.st>=shCap(i,x.lv)-.5)&&ls<cap-.5;if(el)el.classList.toggle('neck',nk);const lg=$('.card.lager');if(lg)lg.classList.toggle('lfull',ls>=cap-.5)}}
 const minerX=i=>30+i*40;
 const S_minerShow=()=>Math.min(8,totMiners());
 function popOre(o){if(S.tab!=='mine')return;if(M3&&M3.alive&&$('#m3d.on')){M3.pop(o.c);return}const g=$('#pops');if(!g||!totMiners())return;const x=minerX(Math.floor(Math.random()*S_minerShow()));
@@ -436,23 +436,25 @@ function mineScene(){const n=S_minerShow();
  ${miners}${totMiners()>8?`<text x="352" y="134" text-anchor="end" fill="#fff" font-size="16" font-weight="800">+${totMiners()-8}</text>`:''}
  ${totMiners()?'':`<text x="180" y="150" text-anchor="middle" fill="#ffffffaa" font-size="15">Noch keine Miner. Kauf deinen ersten!</text>`}
  <g id="pops"></g><rect width="400" height="200" fill="url(#mvg)" pointer-events="none"/></svg>`}
+function shStat(i){const M=S.mn,x=M.sh[i],cp=shCap(i,x.lv);if(x.st<cp-.5)return `Kiste <b data-shn="${i}">${fmt(Math.floor(x.st))}</b>/${fmt(cp)}`;return laSum()>=laCap(M.la.lv)-.5?'<b class="shfull">voll – Lager leeren</b>':'<b class="shfull">voll – Aufzug ausbauen</b>'}
 function vMine(){const M=S.mn,cap=laCap(M.la.lv);
  const shafts=M.sh.map((x,i)=>{const o=ORES[i],lv=x.lv,c=shCost(i,lv),mn=shMin(lv),cp=shCap(i,lv),nm=shMin(lv+1)>mn;
   return `<div class="shaft" style="--oc:${o.c}"><div class="shl"><b>${i+1}</b><small>${o.n}</small></div>
   <div class="shw">${lv?Array.from({length:mn},(_,k)=>`<span class="mnr" style="animation-delay:${-k*.37}s">⛏</span>`).join(''):'<span class="mut" style="font-size:12px">Noch kein Miner</span>'}<span class="vein">${gemI(o.c)}</span></div>
-  <div class="shs"><div class="sbar"><i data-shs="${i}" style="width:${lv?x.st/cp*100:0}%"></i></div><small><span data-shn="${i}">${fmt(Math.floor(x.st))}</span>/${fmt(cp)} · ${(shRate(i,lv)*prodMult()*60).toFixed(0)}/Min</small></div>
+  <div class="shs"><div class="sbar"><i data-shs="${i}" style="width:${lv?x.st/cp*100:0}%"></i></div><small>${lv?`⛏ ${(shRate(i,lv)*prodMult()*60).toFixed(0)}/Min · <span data-shst="${i}">${shStat(i)}</span>`:'Hol einen Miner!'}</small></div>
   <button class="go shup" ${i===0&&lv===0?'id="buyMiner"':''} data-shup="${i}" data-cost="${c}"><small>${lv?`Lv ${lv}→${lv+1}`:'Miner holen'}${nm&&lv?' · +⛏':''}</small>${fmt(c)}<i class="co"></i></button></div>`}).join('');
  const nx=M.sh.length,dig=nx<ORES.length?`<div class="shaft dig" style="--oc:${ORES[nx].c}"><div class="shl"><b>${nx+1}</b><small>${ORES[nx].n}</small></div><div class="shw mut" style="font-size:13px">Neuer Schacht: hier liegt ${gemI(ORES[nx].c)} ${ORES[nx].n}</div><button class="go shup" id="dig" data-cost="${DEPTH[nx]}"><small>Graben</small>${fmt(DEPTH[nx])}<i class="co"></i></button></div>`:'';
  return `<div class="mine"><div id="m3d" class="g3d m3d${G3fail?' fail':''}" ${G3fail?'':'data-keep'}>${mineScene()}</div></div>
  <div class="card lager"><div class="lgh"><h3 style="margin:0">🏠 Lager <small class="mut">Lv ${M.la.lv}</small></h3>
   <button class="mini" id="laUp" data-cost="${laCost(M.la.lv)}">Ausbauen ${fmt(laCost(M.la.lv))}<i class="co"></i></button></div><small class="mut">Der Aufzug bringt alles hierher. Ist es voll, stoppt die Mine.</small>
   <div class="sbar big"><i data-l2="lagw" style="width:${laSum()/cap*100}%"></i><span><b data-l2="lagn">${fmt(Math.floor(laSum()))}</b> / ${fmt(cap)}</span></div>
-  <button id="collect" class="go big-btn" style="width:100%;margin-top:8px">📦 Einsammeln</button>${tutOn()||M.sh.length<2?'':M.mgr?`<div class="mgr on"><span>👷</span><div><b>Schicht-Manager</b><small class="mut">leert das Lager automatisch, wenn es voll ist${M.mgrN?' · schon '+fmt(Math.floor(M.mgrN))+' Erz':''}</small></div><button class="mini" id="mgrT">${M.mgrOn===false?'Aus':'An'}</button></div>`:`<div class="mgr"><span>👷</span><div><b>Schicht-Manager</b><small class="mut">leert das Lager automatisch, wenn es voll ist</small></div><button class="go mini" id="mgrBuy" data-cost="${mgrCost()}" ${S.mn.sh.length<3?'disabled':''}>${S.mn.sh.length<3?'ab 3 Schächten':fmt(mgrCost())+'<i class="co"></i>'}</button></div>`}</div>${tutOn()?'':todayCard()}
+  <button id="collect" class="go big-btn" style="width:100%;margin-top:8px">📦 Einsammeln</button>${tutOn()||M.sh.length<2?'':M.mgr?`<div class="mgr on"><span>👷</span><div><b>Schicht-Manager</b><small class="mut">leert das Lager automatisch, wenn es voll ist${M.mgrN?' · schon '+fmt(Math.floor(M.mgrN))+' Erz':''}</small></div><button class="mini" id="mgrT">${M.mgrOn===false?'Aus':'An'}</button></div>`:`<div class="mgr"><span>👷</span><div><b>Schicht-Manager</b><small class="mut">leert das Lager automatisch, wenn es voll ist</small></div><button class="go mini" id="mgrBuy" data-cost="${mgrCost()}" ${S.mn.sh.length<3?'disabled':''}>${S.mn.sh.length<3?'ab 3 Schächten':fmt(mgrCost())+'<i class="co"></i>'}</button></div>`}</div>
  <div class="tyc"><div class="elev"><div class="eshaft"><i class="ecab" style="animation-duration:${Math.max(.8,3/Math.sqrt(M.el.lv))}s"></i></div>
-  <div class="row" style="justify-content:space-between;align-items:center;flex:1"><div><b>🛗 Aufzug</b> <small class="mut">Lv ${M.el.lv}</small><div class="mut" style="font-size:12px">${(elRate(M.el.lv)*60).toFixed(0)} Erz/Min nach oben</div></div>
+  <div class="row" style="justify-content:space-between;align-items:center;flex:1"><div><b>🛗 Aufzug</b> <small class="mut">Lv ${M.el.lv}</small><div class="mut" style="font-size:12px">${(elRate(M.el.lv)*60).toFixed(0)} Erz/Min nach oben</div><div class="necktip">⚠ Engpass – ausbauen!</div></div>
   <button class="mini" id="elUp" data-cost="${elCost(M.el.lv)}">Schneller ${fmt(elCost(M.el.lv))}<i class="co"></i></button></div></div>
   ${shafts}${dig}</div>
  <p class="mut" style="font-size:12px;margin:6px 2px 0">${totMiners()} Miner · ${(minerRate()*60).toFixed(0)} Erz/Min${prodMult()>1&&!tutOn()?` · <b style="color:#ffd23a">×${prodMult().toFixed(1)} Bonus</b>`:''}. Alle 5 Level kommt ein Miner dazu.</p>
+ ${tutOn()?'':todayCard()}
  ${tutOn()?'':`<div class="card" style="margin-top:12px"><h3>Händler</h3><p class="mut">Erz, das du nicht zum Schmieden brauchst, kannst du verkaufen.</p>
  <div class="sell">${ORES.filter((o,i)=>i<M.sh.length||S.ore[o.id]).map(o=>`<button data-sell="${o.id}">${gemI(o.c)}<span></span></button>`).join('')}</div>
  <button id="sellAll" style="margin-top:8px;width:100%">Alles verkaufen (<span data-l="sellv"></span><i class="co"></i>)</button>
@@ -1769,7 +1771,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>🫲 Linkshänder (Joystick rechts)</span><button id="tLefty">${S.lefty?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
  <h3 style="margin:12px 0 4px">💾 Spielstand sichern</h3><p class="mut" style="margin:0 0 8px">Wird automatisch auf diesem Gerät gespeichert. Für ein neues Handy: Code kopieren und dort einfügen.</p>
- <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v5.5</p>`);
+ <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v5.6</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
