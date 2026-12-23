@@ -108,3 +108,11 @@ Im Spiel unter Hafen → 🎨 Design. Freischalten über Münzen, Hafen-Kiste od
 | 🌌 Polarlicht | Legendär | nein | ja | 220 |
 
 Hafen-Kiste: Münzen, 30 💎 oder 10 % Chance pro erledigtem Pinnwand-Auftrag. Chancen: Ungewöhnlich 46 %, Selten 32 %, Episch 16 %, Legendär 6 % (exklusive Diamant-Designs sind nicht drin). Doppelte → Münzen.
+
+## Versteckte Werbe-Funktionen (für den Release)
+
+| Funktion | Schalter in `game.js` | Was passiert |
+|---|---|---|
+| ⛵ Handelsschiff zurücksetzen (seit v82) | `const SHIPAD=false;` → beim Release auf `true` | Im Handelsschiff-Bildschirm erscheint 1× täglich ein Knopf „📺 Neue Angebote holen“ (Schiff im Hafen) bzw. „📺 Schiff jetzt rufen“ (Schiff auf See). Nach einer Werbung legt Kapitän Kalle sofort für 40 Minuten mit komplett neuen Angeboten an; bereits gekaufte Angebote zählen wieder. Tageslimit: `ADCAP.ship=1`. |
+
+Solange der Schalter auf `false` steht, sehen Tester davon nichts.
