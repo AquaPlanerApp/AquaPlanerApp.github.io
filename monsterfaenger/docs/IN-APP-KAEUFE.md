@@ -113,6 +113,6 @@ Hafen-Kiste: Münzen, 30 💎 oder 10 % Chance pro erledigtem Pinnwand-Auftrag. 
 
 | Funktion | Schalter in `game.js` | Was passiert |
 |---|---|---|
-| ⛵ Handelsschiff zurücksetzen (seit v82) | `const SHIPAD=false;` → beim Release auf `true` | Im Handelsschiff-Bildschirm erscheint 1× täglich ein Knopf „📺 Neue Angebote holen“ (Schiff im Hafen) bzw. „📺 Schiff jetzt rufen“ (Schiff auf See). Nach einer Werbung legt Kapitän Kalle sofort für 40 Minuten mit komplett neuen Angeboten an; bereits gekaufte Angebote zählen wieder. Tageslimit: `ADCAP.ship=1`. |
+| ⛵ Handelsschiff zurücksetzen (seit v82) | `const SHIPAD=false;` → beim Release auf `true` | **Testversion (`false`, seit v83):** 1× täglich gratis per Knopf „🔄 Neue Angebote holen“ / „🔄 Schiff jetzt rufen“. **Release (`true`):** Im Handelsschiff-Bildschirm erscheint 1× täglich ein Knopf „📺 Neue Angebote holen“ (Schiff im Hafen) bzw. „📺 Schiff jetzt rufen“ (Schiff auf See). Nach einer Werbung legt Kapitän Kalle sofort für 40 Minuten mit komplett neuen Angeboten an; bereits gekaufte Angebote zählen wieder. Tageslimit: `ADCAP.ship=1`. |
 
-Solange der Schalter auf `false` steht, sehen Tester davon nichts.
+Solange der Schalter auf `false` steht, ist es für Tester gratis (ohne Werbung).
