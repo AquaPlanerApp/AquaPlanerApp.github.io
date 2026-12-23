@@ -955,3 +955,4 @@ body.lefty .fctl.one #bp.rnd{left:193px;right:auto}
 body.lefty .fside{left:auto;right:4px}
 @media (max-width:350px){.fctl.one .abtns{transform:scale(.88);transform-origin:bottom right}body.lefty .fctl.one .abtns{transform-origin:bottom left}}
 .fctl.one .act.dge small{font-size:9px!important;letter-spacing:-.3px;white-space:nowrap;overflow:visible}
+body.booting>*:not(#splash):not(script){visibility:hidden!important}
