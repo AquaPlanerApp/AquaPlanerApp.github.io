@@ -1128,3 +1128,25 @@ main.enter>*{animation-duration:.42s}
 .lcard .lic{height:40px;width:40px;font-size:28px}.lcard .gem{width:34px;height:34px}
 .lcard small{font-size:11px;line-height:1.15}
 .cmodal .loot .lcard .lic{height:52px;width:52px}
+/* v7.8 Kampf-Knöpfe: klares Raster */
+.fctl.one{min-height:0;align-items:flex-end;padding:0 4px 2px}
+.fctl.one .abtns{width:auto;height:auto;display:grid;grid-template-columns:68px 68px 104px;grid-template-rows:68px 104px;gap:10px;align-items:center;justify-items:center;grid-template-areas:"pot sp hv" "dg bl at"}
+body.lefty .fctl.one .abtns{grid-template-columns:104px 68px 68px;grid-template-areas:"hv sp pot" "at bl dg"}
+.fctl.one .act.rnd{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important}
+.fctl.one #bl.rnd{grid-area:at;width:104px;height:104px}
+.fctl.one #bh.rnd{grid-area:hv;width:76px;height:76px;align-self:end}
+.fctl.one #bb.rnd{grid-area:bl;width:72px;height:72px}
+.fctl.one #bd.rnd{grid-area:dg;width:72px;height:72px}
+.fctl.one #bs.rnd{grid-area:sp;width:64px;height:64px;align-self:end}
+.fctl.one #bp.rnd{grid-area:pot;width:50px;height:50px;align-self:end}
+.fctl.one .act.dge span{font-size:26px!important}
+.fctl.one .act.dge small,.fctl.one .act.rnd small{font-size:10.5px!important;white-space:nowrap;overflow:visible;letter-spacing:-.2px}
+.fctl.one #bl.rnd small{font-size:14px!important}
+.fctl.one .fside{position:static;width:50px;height:50px;align-self:flex-end;margin-right:auto}
+body.lefty .fctl.one .fside{margin-right:0;margin-left:auto}
+@media (max-width:350px){.fctl.one .abtns{transform:scale(.9);transform-origin:bottom right}}
+body.lefty .fctl.one .fside{order:2}
+.plk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.plt{display:grid;justify-items:center;text-align:center;gap:1px;padding:6px 4px;border-radius:12px;background:#0003;border:2px solid #3a2e25}
+.plt .pic{width:46px;height:46px;filter:brightness(.35) grayscale(.6)}.plt .pic img,.plt .pic svg{width:100%;height:100%}
+.plt b{font-size:12px}.plt small{font-size:10px;color:#a89478;line-height:1.15}
