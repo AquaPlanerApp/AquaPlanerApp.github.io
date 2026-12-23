@@ -736,7 +736,9 @@ export function mountMine(el, cfg) {
   anim.push(t => { for (let i = 0; i < dn; i++) { const s = dsd[i]; dpos[i * 3] = s[0] + Math.sin(t * .3 + i) * .3; dpos[i * 3 + 1] = (s[1] + t * .1 * s[3]) % 5; dpos[i * 3 + 2] = s[2]; } dgeo.attributes.position.needsUpdate = true; });
   const flying = [];
   let key_ = '', alive = true, last = performance.now(); const t0 = last;
-  function update(c) { const k = JSON.stringify(c); if (k === key_) return; key_ = k; cfg = c; buildVeins(c.ores); buildMiners(c.miners); }
+  let fxK = '', spd = 1; const hemi = scene.children.find(o => o.isHemisphereLight);
+  function setFx(k) { if (k === fxK) return; fxK = k; const col = { gold: '#ffd23a', glut: '#ff6a1a' }[k]; lamps.forEach(([L, gl]) => { L.color.set(col || '#ffc26a'); }); if (hemi) hemi.color.set(col ? col : '#ffd8b0'); hemi && (hemi.intensity = col ? 1.15 : .75); spd = k === 'gold' ? 2 : 1; }
+  function update(c) { setFx(c.fx || ''); const c2 = { ...c }; delete c2.fx; const k = JSON.stringify(c2); if (k === key_) return; key_ = k; cfg = c; buildVeins(c.ores); buildMiners(c.miners); }
   update(cfg);
   function size() { const w = el.clientWidth || 360, h = el.clientHeight || 180; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   size(); const ro = new ResizeObserver(size); ro.observe(el);
@@ -746,7 +748,7 @@ export function mountMine(el, cfg) {
     if (!visible || document.hidden) { last = now; return; }
     const dt = Math.min(.05, (now - last) / 1000); last = now; const t = (now - t0) / 1000;
     for (const a of anim) a(t);
-    mlist.forEach((m, i) => { const p = (t * 1.6 + m.userData.ph) % 1, sw = p < .55 ? -2.2 * (p / .55) : -2.2 + 2.6 * Math.min(1, (p - .55) / .12); m.userData.arm.rotation.x = sw; m.position.y = Math.abs(Math.sin(t * 3 + i)) * .02; if (p > .66 && p < .7 && !m.userData.hit) { m.userData.hit = 1; fxBurst(scene, m.position.x, .9, -1.6, '#c8a07a', 5, 1.2, .4, .07); } if (p < .5) m.userData.hit = 0; });
+    mlist.forEach((m, i) => { const p = (t * 1.6 * spd + m.userData.ph) % 1, sw = p < .55 ? -2.2 * (p / .55) : -2.2 + 2.6 * Math.min(1, (p - .55) / .12); m.userData.arm.rotation.x = sw; m.position.y = Math.abs(Math.sin(t * 3 + i)) * .02; if (p > .66 && p < .7 && !m.userData.hit) { m.userData.hit = 1; fxBurst(scene, m.position.x, .9, -1.6, '#c8a07a', 5, 1.2, .4, .07); } if (p < .5) m.userData.hit = 0; });
     const cx = 2.4 + Math.sin(t * .25) * 2.6; const dx = cx - cart.position.x; cart.position.x = cx; wheels.forEach(w => { w.rotation.y += dx * 6; });
     for (let i = flying.length - 1; i >= 0; i--) { const f = flying[i]; f.t += dt / .7; const p = Math.min(1, f.t); f.m.position.lerpVectors(f.a, cart.position.clone().add(new THREE.Vector3(0, .9, 0)), p); f.m.position.y += Math.sin(p * Math.PI) * 1.6; f.m.rotation.x += dt * 8; if (p >= 1) { scene.remove(f.m); if (load.children.length < 14) { const c = mesh(new THREE.OctahedronGeometry(.1), f.m.material, (Math.random() - .5) * .8, Math.random() * .1, (Math.random() - .5) * .5, load); } else load.remove(load.children[0]); flying.splice(i, 1); } }
     fxTick(dt);

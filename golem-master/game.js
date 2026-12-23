@@ -341,7 +341,8 @@ function statLines(it){const L=[];
 const power=it=>it.dmg?it.dmg/it.cd*1000:it.hp+(it.block||0)*100;
 
 /* ================= Mine (Produktion) ================= */
-const prodMult=()=>(1+.25*(S.pr||0))*(tutOn()?3:1)*(Date.now()<S.boost?2:1)*(isWE()&&!tutOn()?2:1)*(S.pet==='schnuffel'?1+(10+5*petLv('schnuffel'))/100:1);
+const mevOn=k=>S.mev&&S.mev.k===k&&Date.now()<S.mev.until;
+const prodMult=()=>(mevOn('gold')?2:1)*(1+.25*(S.pr||0))*(tutOn()?3:1)*(Date.now()<S.boost?2:1)*(isWE()&&!tutOn()?2:1)*(S.pet==='schnuffel'?1+(10+5*petLv('schnuffel'))/100:1);
 const shRate=(i,lv)=>lv<=0?0:.4*lv*(1+Math.floor(lv/10)*.25)/(1+i*.45);
 const shMin=lv=>lv<=0?0:Math.min(6,1+Math.floor((lv-1)/5));
 const shCap=(i,lv)=>Math.max(15,Math.round(shRate(i,lv)*120));
@@ -357,7 +358,7 @@ const potCost=()=>Math.round(45*(1+S.w*.8));
 const minerCost=()=>shCost(0,S.mn.sh[0].lv);
 let popAcc=0;
 function mineTick(dt){const M=S.mn,pm=prodMult();
- M.sh.forEach((x,i)=>{if(x.lv>0&&!x.off)x.st=Math.min(shCap(i,x.lv),x.st+shRate(i,x.lv)*pm*dt)});
+M.sh.forEach((x,i)=>{if(x.lv>0&&!x.off&&!(mevOn('fall')&&S.mev.i===i))x.st=Math.min(shCap(i,x.lv),x.st+shRate(i,x.lv)*pm*dt)});
  const free=laCap(M.la.lv)-laSum(),tot=M.sh.reduce((a,x)=>a+(x.off?0:x.st),0);let mv=Math.min(elRate(M.el.lv)*dt,free,tot);
  if(mv>0){M.sh.forEach((x,i)=>{if(!x.st||x.off)return;const t=mv*x.st/tot,o=ORES[i].id;x.st-=t;const b=M.la.st[o]||0;M.la.st[o]=b+t;
   if(Math.floor(b+t)>Math.floor(b)&&popAcc<4){popAcc++;popOre(ORES[i])}})}popAcc=Math.max(0,popAcc-dt*4);
@@ -367,7 +368,7 @@ const JW={rubin:{n:'Rubin',c:'#ff3a4a',r:'kraft'},smaragd:{n:'Smaragd',c:'#3ad86
 const JWF={rubin:{d:'+8 % Schaden (Waffe) oder +4 % Leben',dm:1.08,hm:1.04},smaragd:{d:'+8 % Leben (Rüstung) oder +4 % Schaden',dm:1.04,hm:1.08},topas:{d:'+5 % Schaden und Leben',dm:1.05,hm:1.05},saphir:{d:'+3 % Werte und doppelter Verkaufswert',dm:1.03,hm:1.03,v:2},diamant:{d:'+10 % Schaden und Leben, funkelt!',dm:1.1,hm:1.1}};
 const jwI=(k,sz=22)=>`<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true"><path d="M5 9 9 4h6l4 5-7 11Z" fill="${JW[k].c}" stroke="#0008" stroke-width="1.2"/><path d="M5 9h14M9 4l3 5 3-5M12 9v11" stroke="#fff6" stroke-width="1" fill="none"/></svg>`;
 function jwFind(n){if(tutOn()||n<8||Math.random()>Math.min(.35,.05+n/1500))return null;const k=Math.random()<.08?'diamant':pick(['rubin','smaragd','topas','saphir']);S.jw=S.jw||{};S.jw[k]=(S.jw[k]||0)+1;cnt('jw');return k}
-function collect(){const M=S.mn;let n=0;setTimeout(()=>cnt('ore',n),0);const got={};for(const o in M.la.st){const k=Math.floor(M.la.st[o]);if(k>0){S.ore[o]+=k;M.la.st[o]-=k;n+=k;got[o]=k}}
+function collect(){const M=S.mn;let n=0;setTimeout(()=>cnt('ore',n),0);const got={};let asv=0;for(const o in M.la.st){const k=Math.floor(M.la.st[o]);if(k>0){if(S.as&&S.as.on&&S.as.o&&S.as.o[o]){const c=k*ORE(o).v;S.coins+=c;asv+=c;S.as.n=(S.as.n||0)+c}else S.ore[o]+=k;M.la.st[o]-=k;n+=k;got[o]=k}}if(asv&&S.tab==='mine'&&!window.__off)setTimeout(()=>toast(`🤖 Auto-Verkäufer: +${fmt(asv)}<i class="co"></i>`),200);
  {const jk=jwFind(n);if(jk&&Date.now()-(window.__jwT||0)>4000&&(window.__jwT=Date.now()))setTimeout(()=>{toast(`${jwI(jk,18)} Edelstein gefunden: ${JW[jk].n}!`);sfx.lucky()},350)}
  if(n&&!tutOn()&&Math.random()<.08){const o=ORE(pick(Object.keys(got))),b=Math.round(R(4,10)*(1+mineLv()*.3));S.ore[o.id]+=b;toast(`💎 Glücksfund im Lager! +${b} ${o.n}`);sfx.lucky()}
  return n}
@@ -375,14 +376,14 @@ const barTime=o=>(2+ORES.indexOf(o)*.7)/(1+(S.furn.lv-1)*.45)/(tutOn()?8:1);
 const slCost=()=>[0,3000,30000][S.furn.sl||1]||0;
 const furnCost=()=>Math.round(180*Math.pow(2.1,S.furn.lv-1));
 const qBars=id=>S.furn.q.filter(j=>j.o===id).reduce((a,j)=>a+j.n,0);
-function smeltTick(dt){const f=S.furn;let got=0;dt*=(f.sl||1);
+function smeltTick(dt){const f=S.furn;let got=0;dt*=(f.sl||1)*(mevOn('glut')?3:1);
  while(dt>0&&f.q.length){const j=f.q[0],o=ORE(j.o),bt=barTime(o),need=bt-f.p;
   if(dt>=need){dt-=need;f.p=0;S.bar[j.o]++;got++;S.xp+=1+Math.floor(ORES.indexOf(ORE(j.o))/3);j.n--;if(j.n<=0)f.q.shift()}else{f.p+=dt;dt=0}}
  if(!f.q.length)f.p=0;if(got&&S.tab==='forge'&&ftab==='ofen'&&!F){const fe=$('.fdrop');if(fe){fe.classList.remove('go');void fe.offsetWidth;fe.classList.add('go')}}return got}
 function smeltAdd(id,n){const have=Math.floor(S.ore[id]/2),k=Math.min(have,n==='all'?have:+n);if(k<1)return 0;
  const f=S.furn,same=f.q.find(j=>j.o===id);if(same)same.n+=k;else f.q.push({o:id,n:k});
  S.ore[id]-=k*2;return k}
-function mineLive(){if(S.tab!=='mine')return;{const e=$('[data-mgrt]');if(e)e.textContent=mgrLeft()}const M=S.mn,cap=laCap(M.la.lv),ls=laSum();const w=$('[data-l2=lagw]');if(w){w.style.width=Math.min(100,ls/cap*100)+'%';w.parentNode.classList.toggle('full',ls>=cap-.5)}const n=$('[data-l2=lagn]');if(n)n.textContent=fmt(Math.floor(ls));
+function mineLive(){if(S.tab!=='mine')return;{const e=$('[data-mevt]');if(e&&S.mev){const l=Math.max(0,Math.ceil((S.mev.until-Date.now())/1000));e.textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0')}}{const e=$('[data-mgrt]');if(e)e.textContent=mgrLeft()}const M=S.mn,cap=laCap(M.la.lv),ls=laSum();const w=$('[data-l2=lagw]');if(w){w.style.width=Math.min(100,ls/cap*100)+'%';w.parentNode.classList.toggle('full',ls>=cap-.5)}const n=$('[data-l2=lagn]');if(n)n.textContent=fmt(Math.floor(ls));
  M.sh.forEach((x,i)=>{const e=$(`[data-shs="${i}"]`);if(e)e.style.width=(x.lv?x.st/shCap(i,x.lv)*100:0)+'%';const t=$(`[data-shst="${i}"]`);if(t){const h=shStat(i);if(t.dataset.h!==h){t.dataset.h=h;t.innerHTML=h}}});{const el=$('.elev'),nk=M.sh.some((x,i)=>x.lv&&x.st>=shCap(i,x.lv)-.5)&&ls<cap-.5;if(el)el.classList.toggle('neck',nk);const lg=$('.card.lager');if(lg)lg.classList.toggle('lfull',ls>=cap-.5)}}
 const minerX=i=>30+i*40;
 const S_minerShow=()=>Math.min(8,totMiners());
@@ -438,6 +439,9 @@ function mineScene(){const n=S_minerShow();
  ${miners}${totMiners()>8?`<text x="352" y="134" text-anchor="end" fill="#fff" font-size="16" font-weight="800">+${totMiners()-8}</text>`:''}
  ${totMiners()?'':`<text x="180" y="150" text-anchor="middle" fill="#ffffffaa" font-size="15">Noch keine Miner. Kauf deinen ersten!</text>`}
  <g id="pops"></g><rect width="400" height="200" fill="url(#mvg)" pointer-events="none"/></svg>`}
+const asCost=()=>12000;
+function asCard(){const A=S.as||{};if(!A.own)return `<div class="card asc"><div class="row" style="flex-wrap:nowrap;gap:10px;align-items:center"><span style="font-size:34px">🤖</span><div style="flex:1"><b>Auto-Verkäufer</b><div class="mut" style="font-size:12px">Verkauft ausgewählte Erze sofort beim Einsammeln – ideal für Erz, das du nicht brauchst.</div></div><button class="go" id="asBuy" ${S.coins<asCost()?'disabled':''}>${fmt(asCost())}<i class="co"></i></button></div></div>`;
+ const os=ORES.filter((o,i)=>i<S.mn.sh.length);return `<div class="card asc on"><div class="sec"><h3>🤖 Auto-Verkäufer</h3><button class="mini" id="asTg">${A.on?'An':'Aus'}</button></div><p class="mut" style="font-size:12px;margin:2px 0 6px">Tippe Erze an, die automatisch verkauft werden sollen.${A.n?` Schon verdient: <b>${fmt(A.n)}</b><i class="co"></i>`:''}</p><div class="aso">${os.map(o=>`<button data-aso="${o.id}" class="${A.o&&A.o[o.id]?'on':''}">${gemI(o.c)}<span>${o.n}</span></button>`).join('')}</div></div>`}
 function shStat(i){const M=S.mn,x=M.sh[i],cp=shCap(i,x.lv);if(x.off)return '⏸ aus';if(x.st<cp-.5)return `Kiste <b data-shn="${i}">${fmt(Math.floor(x.st))}</b>/${fmt(cp)}`;return laSum()>=laCap(M.la.lv)-.5?'<b class="shfull">voll – Lager leeren</b>':'<b class="shfull">voll – Aufzug ausbauen</b>'}
 function shBulk(i){const x=S.mn.sh[i],m=tutOn()||!x.lv?1:(S.bm||1);let n=0,c=0,lv=x.lv;const cap=m==='max'?999:m;while(n<cap){const k=shCost(i,lv+n);if(m==='max'&&n>0&&c+k>S.coins)break;c+=k;n++;if(m==='max'&&c>S.coins)break}if(m==='max'&&c>S.coins&&n>1){n--;c-=shCost(i,lv+n)}return{n:Math.max(1,n),c}}
 function vMine(){const M=S.mn,cap=laCap(M.la.lv);
@@ -452,12 +456,13 @@ function vMine(){const M=S.mn,cap=laCap(M.la.lv);
   <button class="mini" id="laUp" data-cost="${laCost(M.la.lv)}">Ausbauen ${fmt(laCost(M.la.lv))}<i class="co"></i></button></div><small class="mut">Der Aufzug bringt alles hierher. Ist es voll, stoppt die Mine.</small>
   <div class="sbar big"><i data-l2="lagw" style="width:${laSum()/cap*100}%"></i><span><b data-l2="lagn">${fmt(Math.floor(laSum()))}</b> / ${fmt(cap)}</span></div>
   <button id="collect" class="go big-btn" style="width:100%;margin-top:8px">📦 Einsammeln</button>${tutOn()||M.sh.length<2?'':M.mgr?`<div class="mgr on"><span>👷</span><div><b>Schicht-Manager</b><small class="mut">sammelt alle 5 Min. ein (offline alle 30 Min.)${M.mgrOn===false?'':` · nächstes Mal in <b data-mgrt>${mgrLeft()}</b>`}${M.mgrN?' · schon '+fmt(Math.floor(M.mgrN))+' Erz':''}</small></div><button class="mini" id="mgrT">${M.mgrOn===false?'Aus':'An'}</button></div>`:`<div class="mgr"><span>👷</span><div><b>Schicht-Manager</b><small class="mut">sammelt alle 5 Min. automatisch ein, offline alle 30 Min.</small></div><button class="go mini" id="mgrBuy" data-cost="${mgrCost()}" ${S.mn.sh.length<3?'disabled':''}>${S.mn.sh.length<3?'ab 3 Schächten':fmt(mgrCost())+'<i class="co"></i>'}</button></div>`}</div>
- <div class="tyc"><div class="elev"><div class="eshaft"><i class="ecab" style="animation-duration:${Math.max(.8,3/Math.sqrt(M.el.lv))}s"></i></div>
+ ${mevCard()}<div class="tyc"><div class="elev"><div class="eshaft"><i class="ecab" style="animation-duration:${Math.max(.8,3/Math.sqrt(M.el.lv))}s"></i></div>
   <div class="row" style="justify-content:space-between;align-items:center;flex:1"><div><b>🛗 Aufzug</b> <small class="mut">Lv ${M.el.lv}</small><div class="mut" style="font-size:12px">${(elRate(M.el.lv)*60).toFixed(0)} Erz/Min nach oben</div><div class="necktip">⚠ Engpass – ausbauen!</div></div>
   <button class="mini" id="elUp" data-cost="${elCost(M.el.lv)}">Schneller ${fmt(elCost(M.el.lv))}<i class="co"></i></button></div></div>
   ${tutOn()?'':`<div class="bmode"><span class="mut">Ausbauen:</span>${[1,10,'max'].map(m=>`<button data-bm="${m}" class="${(S.bm||1)==m?'on':''}">${m==='max'?'MAX':'×'+m}</button>`).join('')}</div>`}${shafts}${dig}</div>
  <p class="mut" style="font-size:12px;margin:6px 2px 0">${totMiners()} Miner · ${(minerRate()*60).toFixed(0)} Erz/Min${prodMult()>1&&!tutOn()?` · <b style="color:#ffd23a">×${prodMult().toFixed(1)} Bonus</b>`:''}. Alle 5 Level kommt ein Miner dazu.</p>
  ${tutOn()?'':todayCard()}
+ ${tutOn()?'':asCard()}
  ${tutOn()?'':`<div class="card" style="margin-top:12px"><h3>Händler</h3><p class="mut">Erz, das du nicht zum Schmieden brauchst, kannst du verkaufen.</p>
  <div class="sell">${ORES.filter((o,i)=>i<M.sh.length||S.ore[o.id]).map(o=>`<button data-sell="${o.id}">${gemI(o.c)}<span></span></button>`).join('')}</div>
  <button id="sellAll" style="margin-top:8px;width:100%">Alles verkaufen (<span data-l="sellv"></span><i class="co"></i>)</button>
@@ -524,7 +529,13 @@ function vPlaene(){const all=BPS.filter(b=>pcat==='all'||b.slot===pcat).sort((a,
   <span class="pbadge ${has?(on?'sel':''):'lk'}">${has?(on?'✓ Gewählt':'Wählen'):b.un.c?fmt(b.un.c)+'<i class="co"></i>':'🔒 Boss: '+WORLDS[b.un.b].boss[0]}</span></button>`}).join('')}</div>`}
 function vForge(){if(tutOn()&&ftab==='plaene')ftab='schmiede';
  return `<div class="seg">${[['ofen','Ofen','fire'],['schmiede','Schmieden','anvil'],['plaene','Baupläne','scroll']].map(([id,nm,i])=>`<button data-ft="${id}" class="${ftab===id?'on':''}" ${tutOn()&&id==='plaene'?'disabled':''}>${ICO[i]}<span>${nm}</span>${id==='ofen'&&S.furn.q.length?'<i class="dot hot"></i>':''}</button>`).join('')}</div>
- ${ftab==='ofen'?vOfen():ftab==='plaene'?vPlaene():vSchmiede()}`}
+ ${ftab==='schmiede'&&!tutOn()?ordCard():''}${ftab==='ofen'?vOfen():ftab==='plaene'?vPlaene():vSchmiede()}`}
+const NPC=[['👨‍🌾','Bauer Hans'],['🛡','Ritterin Mira'],['🧔','Zwerg Bolli'],['🧙‍♀️','Hexe Ronja'],['💂','Wache Kurt'],['👩‍💼','Händlerin Lea'],['🏹','Jägerin Tilda'],['👑','König Bertram']];
+function ordRoll(){const d=dStr();if(S.ord&&S.ord.day===d)return S.ord;const bps=[...S.bps].map(BP).filter(Boolean),mats=ORES.slice(0,Math.max(1,Math.min(S.mn.sh.length,ORES.length)));const l=[];
+ for(let i=0,tr=0;i<3;i++){let bp=pick(bps),mt=mats[Math.min(mats.length-1,Math.floor(Math.random()*mats.length))];while(tr++<20&&l.some(x=>x.bp===bp.id&&x.mat===mt.id)){bp=pick(bps);mt=pick(mats)}const rar=Math.min(3,Math.floor(Math.random()*(1+S.w*.5))),n=pick(NPC),v=Math.round(40*(1+ORES.indexOf(mt)*.9)*(1+rar*.6)*(1+S.w*.5));
+  l.push({id:i,npc:n,bp:bp.id,mat:mt.id,rar,c:v*4,g:3+rar*2+Math.floor(Math.random()*3),ch:i===2?(rar>=2?'gold':'eisen'):null,done:false})}S.ord={day:d,l};return S.ord}
+const ordMatch=o=>{const eq=Object.values(S.eq);return S.items.filter(i=>i.bp===o.bp&&i.mat===o.mat&&i.rar>=o.rar&&!eq.includes(i.id)).sort((a,b)=>power(a)-power(b))};
+function ordCard(){const O=ordRoll(),dn=O.l.filter(o=>o.done).length;return `<div class="card ordc"><div class="sec"><h3>📜 Schmiede-Aufträge</h3><span class="mut">${dn}/3 heute</span></div><div class="ordl">${O.l.map(o=>{const bp=BP(o.bp),mt=ORE(o.mat),m=ordMatch(o);return `<div class="ord${o.done?' done':''}"><div class="ordn"><span>${o.npc[0]}</span><small>${o.npc[1]}</small></div><div class="ordw"><div class="ordi">${itemSVG({bp:o.bp,mat:o.mat,rar:o.rar})}</div><div><b>${bp.n}</b><small>aus ${mt.n}${o.rar?` · mind. <span style="color:${RAR[o.rar].c}">${RAR[o.rar].n}</span>`:''}</small><small class="ordr">🎁 ${fmt(o.c)}<i class="co"></i> · ${o.g} ${ic('gem')}${o.ch?' · '+CT[o.ch].n:''}</small></div></div>${o.done?'<span class="orddn">✓ Geliefert</span>':`<button class="go" data-ord="${o.id}" ${m.length?'':'disabled'}>${m.length?'Liefern':'Fehlt'}</button>`}</div>`}).join('')}</div><p class="mut" style="font-size:12px;margin:6px 0 0">Schmiede das Gewünschte und liefere es ab. Jeden Tag gibt es neue Aufträge.</p></div>`}
 function rarModal(){const d=modal(`<h2>Seltenheiten</h2><p class="mut" style="margin-top:-4px">Je besser deine Barren und dein Schmieden, desto höher kannst du kommen.</p><p style="margin:0 0 8px">Dein Rekord: ${S.cnt.bestR0>=0?rName(S.cnt.bestR0):'<span class="mut">noch nichts</span>'}</p><div class="rall">${RAR.map((r,i)=>`<div class="r${i}"><span class="num">${i+1}</span>${rName(i)}<small>${i<=(S.cnt.bestR0??-1)?'✓ ':''}×${r.m<10?r.m.toFixed(1).replace('.',','):Math.round(r.m)}</small></div>`).join('')}</div><button class="big-btn" id="rlC" style="margin-top:12px">Schließen</button>`);d.querySelector('#rlC').onclick=()=>d.remove()}
 function bpModal(){bpCat=BP(fsel).slot;
  const d=modal(`<h2>Baupläne</h2><div class="tabs" id="bpTabs"></div><div class="bplist" id="bpList"></div><button id="bpClose" class="big-btn" style="margin-top:12px">Schließen</button>`);
@@ -1846,7 +1857,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>🫲 Knöpfe links</span><button id="tLefty">${S.lefty?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
  <h3 style="margin:12px 0 4px">💾 Spielstand sichern</h3><p class="mut" style="margin:0 0 8px">Wird automatisch auf diesem Gerät gespeichert. Für ein neues Handy: Code kopieren und dort einfügen.</p>
- <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v7.1</p>`);
+ <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v7.2</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -1934,6 +1945,14 @@ function cnt(k,v=1,max){if(max)S.cnt[k]=Math.max(S.cnt[k]||0,v);else S.cnt[k]=(S
 
 /* ================= Goldader ================= */
 let veinT=0;
+const MEV={gold:{ic:'⚡',n:'Goldrausch!',d:'2 Minuten doppelte Ausbeute in allen Schächten!',dur:120,c:'#ffd23a'},glut:{ic:'🌋',n:'Glutader!',d:'Der Ofen schmilzt 2 Minuten lang 3× so schnell!',dur:120,c:'#ff6a1a'},fall:{ic:'🪨',n:'Steinschlag!',d:'Ein Schacht ist verschüttet – tippe 5× zum Freiräumen!',dur:90,c:'#b8a890'},lore:{ic:'💰',n:'Schatz-Lore!',d:'Eine Lore voller Münzen rollt vorbei – schnell antippen!',dur:12,c:'#7ad36a'}};
+let mevT=0;function mevTick(){if(F||tutOn()||!totMiners()||(window.__TEST&&!window.__TEST.mev))return;const sp=(window.__TEST&&window.__TEST.mev)||1;
+ if(S.mev&&Date.now()>=S.mev.until){const k=S.mev.k;S.mev=null;if(k!=='lore'&&k!=='fall'||k==='fall'){toast(k==='fall'?'🪨 Der Schacht ist wieder frei.':MEV[k].ic+' '+MEV[k].n.replace('!','')+' ist vorbei.')}if(S.tab==='mine')render()}
+ if(S.mev)return;if(!mevT)mevT=performance.now()+R(180000,360000)/sp;if(performance.now()<mevT)return;mevT=performance.now()+R(300000,600000)/sp;
+ const act=S.mn.sh.map((x,i)=>x.lv&&!x.off?i:-1).filter(i=>i>=0),r=Math.random(),k=r<.35?'gold':r<.55&&S.furn.q.length?'glut':r<.75&&act.length?'fall':'lore';
+ S.mev={k,until:Date.now()+MEV[k].dur*1000,i:k==='fall'?pick(act):0,hp:5};cnt('mev');sfx.lucky();buzz([30,30,30]);toast(`${MEV[k].ic} <b>${MEV[k].n}</b> ${MEV[k].d}`);if(S.tab==='mine')render()}
+function mevCard(){if(!S.mev||Date.now()>=S.mev.until||tutOn())return'';const e=S.mev,m=MEV[e.k],left=Math.ceil((e.until-Date.now())/1000);
+ return `<div class="mevc" style="--mc:${m.c}"><span class="mevi">${m.ic}</span><div><b>${m.n}</b><small>${e.k==='fall'?`Schacht ${e.i+1} (${ORES[e.i].n}) steht still`:m.d}</small></div>${e.k==='fall'?`<button class="go" id="mevTap">⛏ Freiräumen (${e.hp})</button>`:e.k==='lore'?`<button class="go" id="mevTap">💰 Antippen!</button>`:`<span class="mevt" data-mevt>${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</span>`}</div>`}
 let wormT=0;
 function wormTick(){if(F||tutOn()||$('.modal')||!totMiners()||(window.__TEST&&!window.__TEST.worm))return;
  const sp=(window.__TEST&&window.__TEST.worm)||1;if(!wormT)wormT=performance.now()+R(150000,300000)/sp;if(performance.now()<wormT)return;wormT=performance.now()+R(240000,480000)/sp;
@@ -1979,7 +1998,7 @@ function mountF3(){if(!F)return;if(!F3m){if(!G3fail&&(!window.__TEST||window.__T
  try{F.f3=F3m.mountFight(sw,{world:F.wi,golem:g3cfg(),pet:S.pet,petEvo:S.pet?petEvo(petLv(S.pet)):0,enemy:{type:en.type,c:en.c,sc:en.arena?1:en.sc,arena:!!en.arena,golem:en.arena?g3cfg(en.skin,en.eq,en.lvl):null}});sw.classList.add('f3d')}catch(e){console.warn('3D-Kampf aus',e);F.f3=null}}
 function i3cfg(it){const o=ORE(it.mat);return{slot:it.slot,bp:it.bp,c:o.c,d:o.d,l:o.l,gem:it.gem&&JW[it.gem]?JW[it.gem].c:RAR[it.rar].c,el:it.el?{k:it.el.k,c:EL[it.el.k].c}:null}}
 function item3d(box,it){if(!box||G3fail||(window.__TEST&&!window.__TEST.f3))return;const go=()=>{if(!G3||!box.isConnected)return;try{const h=document.createElement('div');h.className='i3d';box.append(h);G3.mountItem(h,i3cfg(it));box.classList.add('has3d')}catch(e){console.warn(e)}};G3?go():loadG3().then(go)}
-let M3=null;const m3cfg=()=>({miners:totMiners(),ores:ORES.slice(0,S.mn.sh.length).map(o=>o.c),pickC:['#a0784a','#8a8a8a','#9aa7b4','#f2c230','#9ff4ff','#45d9cb','#ff6a1a','#9a4aff','#fff0a0'][Math.min(8,Math.floor(mineLv()/3))]||'#9aa7b4'});
+let M3=null;const m3cfg=()=>({fx:mevOn('gold')?'gold':mevOn('glut')?'glut':'',miners:totMiners(),ores:ORES.slice(0,S.mn.sh.length).map(o=>o.c),pickC:['#a0784a','#8a8a8a','#9aa7b4','#f2c230','#9ff4ff','#45d9cb','#ff6a1a','#9a4aff','#fff0a0'][Math.min(8,Math.floor(mineLv()/3))]||'#9aa7b4'});
 function m3el(){const el=document.getElementById('m3d');if(!el)return;if(G3fail||(window.__TEST&&!window.__TEST.f3)){el.classList.add('fail');el.removeAttribute('data-keep');return}
  if(!G3||!G3.mountMine){loadG3().then(()=>{if(G3)m3el();else{const e=document.getElementById('m3d');if(e){e.classList.add('fail');e.removeAttribute('data-keep')}}});return}
  if(!el._m3||!el._m3.alive){try{el._m3=M3=G3.mountMine(el,m3cfg());requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')))}catch(e){console.warn(e);el.classList.add('fail')}}else el._m3.update(m3cfg())}
@@ -2034,6 +2053,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.id==='collect'){const n=collect();if(n){sfx.coin();toast(`📦 +${fmt(n)} Erz eingesammelt`)}else toast('Das Lager ist noch leer.');render();return tutCheck()}
  if(t.id==='laUp'||t.id==='elUp'){const M=S.mn,k=t.id==='laUp'?M.la:M.el,c=(t.id==='laUp'?laCost:elCost)(k.lv);if(S.coins<c)return;S.coins-=c;k.lv++;sfx.lvl();return render()}
  if(t.id==='dig'){const n=S.mn.sh.length;if(n>=ORES.length||S.coins<DEPTH[n])return;S.coins-=DEPTH[n];S.mn.sh.push({lv:1,st:0});S.depth=S.mn.sh.length;sfx.lvl();note('Neuer Schacht! 🕳',`Schacht ${n+1} ist offen. Hier liegt ${gemI(ORES[n].c)} <b>${ORES[n].n}</b>. Ein Miner arbeitet schon für dich, verbessere ihn für mehr Erz!`);return render()}
+ if(ds.ord!==undefined){const O=ordRoll(),o=O.l[+ds.ord];if(!o||o.done)return;const m=ordMatch(o);if(!m.length)return;const it=m[0];S.items=S.items.filter(x=>x!==it);o.done=true;S.coins+=o.c;S.gems+=o.g;cnt('ord');sfx.quest();confetti(50);toast(`${o.npc[0]} ${o.npc[1]}: „Danke!“ +${fmt(o.c)}<i class="co"></i> +${o.g} Kristalle`);render();if(o.ch)setTimeout(()=>chest(o.npc[1]+'s Belohnung',o.ch),500);return}
+ if(t.id==='asBuy'){if(S.coins<asCost())return;S.coins-=asCost();S.as={own:1,on:true,o:{},n:0};sfx.lvl();confetti(30);toast('🤖 Auto-Verkäufer eingestellt! Wähle die Erze aus.');return render()}
+ if(t.id==='asTg'){S.as.on=!S.as.on;sfx.tap();return render()}
+ if(ds.aso){S.as.o=S.as.o||{};S.as.o[ds.aso]=!S.as.o[ds.aso];sfx.tap();return render()}
+ if(t.id==='mevTap'){const e=S.mev;if(!e)return;if(e.k==='lore'){const c=Math.round(R(60,120)*(1+S.w*1.3)*(1+mineLv()*.05));S.coins+=c;S.mev=null;sfx.coin();confetti(40);toast(`💰 +${fmt(c)}<i class="co"></i> aus der Schatz-Lore!`);return render()}if(e.k==='fall'){e.hp--;noise(.12,{vol:.3,freq:500});buzz(20);if(e.hp<=0){S.mev=null;sfx.reveal(3);toast('⛏ Freigeräumt! Der Schacht läuft wieder.')}return render()}return}
  if(ds.bm){S.bm=ds.bm==='max'?'max':+ds.bm;sfx.tap();return render()}
  if(ds.shup!==undefined){const i=+ds.shup,x=S.mn.sh[i],bk=shBulk(i),c=bk.c;if(S.coins<c)return;S.coins-=c;const m0=shMin(x.lv);x.lv+=bk.n;sfx.buy();trk('miner',bk.n);if(shMin(x.lv)>m0&&x.lv>1)toast(`⛏ Schacht ${i+1}: neuer Miner!`);render();return tutCheck()}
  if(ds.sellbar){const o=ORE(ds.sellbar),n=S.bar[o.id];if(!n)return;S.coins+=Math.floor(n*barV(o));S.bar[o.id]=0;trk('sell',n*2);sfx.coin();toast(`${barI(o.c)} ${fmt(n)} Barren verkauft: +${fmt(Math.floor(n*barV(o)))}<i class="co"></i>`);return render()}
@@ -2102,7 +2126,7 @@ addEventListener('visibilitychange',()=>{if(document.hidden)saveGame(true)});add
 if(window.__TEST)window.T={chest,dgShop,secretRoom,trophyModal,itemModal,upModal,enchModal,runeAuto,applySave,saveCode,dgWin,dgUnlock,dgOre,BP,SLOTS,dgClr,dgOpenT,dgOpenD,DGN,lvlCost,talFree,laSum,laCap,minerRate,dgStart,towerFoe,S,get F(){return F},act,startFight,go,makeItem,BPS,chest,render,stats,ORES,RAR,rarP,smeltTick,reveal};
 /* ================= Start ================= */
 let lastT=performance.now();
-setInterval(()=>{const n=performance.now();{let dt=(n-lastT)/1000*((window.__TEST&&window.__TEST.ms)||1);if(window.__TEST&&window.__TEST.sub){if(F&&F.phase!=='done'){dt=Math.max(0,(F.t-(window.__lft??F.t))/1000);window.__lft=F.t}else window.__lft=undefined;window.__simT=(window.__simT||0)+dt}if(!document.hidden&&!tutOn())S.cnt.time=(S.cnt.time||0)+(n-lastT)/1000;mineTick(dt);smeltTick(dt)}lastT=n;live();saveGame();veinTick();wormTick();if(!tutOn()&&!F)achCheck();if(!$('.modal'))tutCheck()},250);
+setInterval(()=>{const n=performance.now();{let dt=(n-lastT)/1000*((window.__TEST&&window.__TEST.ms)||1);if(window.__TEST&&window.__TEST.sub){if(F&&F.phase!=='done'){dt=Math.max(0,(F.t-(window.__lft??F.t))/1000);window.__lft=F.t}else window.__lft=undefined;window.__simT=(window.__simT||0)+dt}if(!document.hidden&&!tutOn())S.cnt.time=(S.cnt.time||0)+(n-lastT)/1000;mineTick(dt);smeltTick(dt)}lastT=n;live();saveGame();veinTick();wormTick();mevTick();if(!tutOn()&&!F)achCheck();if(!$('.modal'))tutCheck()},250);
 document.body.classList.add('booting');nav();render();
 const IDEAS=['Granitor','Kraxx','Steinbart','Magmor','Felsi','Titanus','Rumbel','Kolossus','Obsidor','Krachbumm','Ambosso','Gromm'];
 function nameModal(first){
@@ -2126,8 +2150,9 @@ function splash(){const sp=document.createElement('button');sp.id='splash';sp.cl
  setTimeout(()=>g3el('g3s',()=>({skinId:'lava',skin:{b:'#3c2b26',d:'#1d1311',l:'#5c4239',core:'#ff5a1a',crack:'#ff7a2a',moss:null},lv:15,eq:{waffe:{bp:'runenklinge',c:'#f2c230',d:'#8e630a',l:'#fff3a8',gem:'#ff4d6d',el:{k:'feuer',c:'#ff6a1a'}},schild:{bp:'drachenschild',c:'#9aa7b4',d:'#4c5763',l:'#e1e8ef',gem:'#ffb020',el:null},helm:{bp:'hoerner',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null},ruestung:{bp:'platte',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null}}}),{spin:true,rotY:-.35,camZ:9.4}),30);
  sp.onclick=e=>{e.stopPropagation();ac();sfx.lvl();sp.disabled=true;let t=null;if(sv){t=applySave(sv);nav();render();tutHL()}document.body.classList.remove('booting');sp.classList.add('out');setTimeout(()=>{sp.remove();
   if(sv){const g=offlineGain(t);if(g)welcomeBack(g);else tutHL();setTimeout(newsPopup,1800)}else{S.seenV=APPV;nameModal(true)}},450)};document.body.append(sp)}
-const APPV=71;
+const APPV=72;
 const CHANGES=[
+ {v:72,t:'Lebendige Mine & Aufträge',it:[['⚡','Mine-Ereignisse','Goldrausch, Glutader, Steinschlag und Schatz-Loren tauchen zufällig auf'],['📜','Schmiede-Aufträge','Jeden Tag 3 Bestellungen von Dorfbewohnern – liefern und Belohnung kassieren'],['🤖','Auto-Verkäufer','Verkauft gewählte Erze automatisch beim Einsammeln'],['✨','Mine-Licht','Bei Ereignissen leuchtet die Mine in Gold oder Glut']]},
  {v:71,t:'Aufgeräumt & bequemer',it:[['🏅','Abzeichen-Wand','Deine Erfolge als Abzeichen-Sammlung (ersetzt das Sammelbuch)'],['🌳','Einfachere Talente','9 starke Talente statt 15 – deine Punkte bekommst du zurück'],['🎒','Inventar','Sortieren nach Seltenheit, Stärke oder Neu – und mehrere Teile auf einmal verkaufen'],['🖥','Grafik-Einstellung','Niedrig für ältere Handys: ohne 3D, spart Akku'],['🔊','Lautstärke','Musik und Effekte getrennt – und sie werden jetzt gespeichert'],['🗑','Golem-Pass entfernt','Weniger Menüs, mehr Spiel']]},
  {v:69,t:'Ofen einzeln leeren',it:[['✕','Ein Erz entfernen','Tippe im Ofen auf ein Erz, um nur dieses rauszuwerfen – die anderen schmelzen weiter']]},
  {v:68,t:'Schicht-Manager neu',it:[['👷','Feste Schichten','Der Manager sammelt jetzt alle 5 Minuten ein – offline alle 30 Minuten'],['🏠','Lager lohnt sich wieder','Ein großes Lager fasst mehr Erz zwischen den Schichten']]},

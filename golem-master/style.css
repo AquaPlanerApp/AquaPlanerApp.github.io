@@ -1014,7 +1014,7 @@ svg.gm-diamant{animation:gmglow .9s ease-in-out infinite}
 .fq .fqi i{font-style:normal;color:#ff8a7a;font-size:11px;margin-left:2px}
 .lowfx *,.lowfx *::before,.lowfx *::after{animation-duration:0s!important;animation-iteration-count:1!important;transition:none!important}
 .lowfx .embers,.lowfx .conf{display:none}
-.bwall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:58vh;overflow-y:auto;padding:4px}
+.bwall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px}
 .bdg{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;background:#1a120c;border:1px solid #3a2e22;border-radius:14px;min-height:0}
 .bdg .bdi{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:#2a2018;border:3px dashed #4a3a2a;color:#5a4a3a;font-weight:900}
 .bdg.on .bdi{background:radial-gradient(circle at 40% 30%,#fff6,var(--bc) 60%);border:3px solid var(--bc);box-shadow:0 0 12px var(--bc);color:#fff}
@@ -1029,3 +1029,12 @@ svg.gm-diamant{animation:gmglow .9s ease-in-out infinite}
 .invsel button{min-height:38px;padding:2px 10px}
 .inv.selm button{position:relative}.inv button.picked{outline:3px solid #7ad36a;outline-offset:-3px}
 .inv button.picked::after{content:'✓';position:absolute;top:2px;right:4px;background:#7ad36a;color:#0a1a06;border-radius:50%;width:18px;height:18px;font-size:12px;font-weight:900;display:grid;place-items:center}
+.mevc{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;border-radius:16px;background:linear-gradient(90deg,color-mix(in srgb,var(--mc) 30%,#1a120c),#1a120c);border:2px solid var(--mc);box-shadow:0 0 18px color-mix(in srgb,var(--mc) 50%,transparent);animation:mgpop .4s}
+.mevc .mevi{font-size:30px;animation:gvp .8s ease-in-out infinite alternate}.mevc>div{flex:1;min-width:0}.mevc b{display:block;color:var(--mc)}.mevc small{font-size:12px;color:#d8c8b0}
+.mevc .mevt{font-family:var(--disp);font-size:20px;color:var(--mc)}.mevc button{min-height:42px;padding:4px 10px;white-space:nowrap}
+.asc .aso{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.aso button{display:flex;align-items:center;gap:4px;min-height:40px;padding:2px 6px;font-size:12px;background:#2a2018;border:2px solid #4a3a2a}
+.aso button.on{border-color:#7ad36a;background:#1e2a18;box-shadow:0 0 8px #7ad36a66}
+.ordl{display:grid;gap:8px}.ord{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;background:#1a120c;border:1px solid #3a2e22;border-radius:14px;padding:8px}
+.ord.done{opacity:.55}.ordn{display:flex;flex-direction:column;align-items:center}.ordn span{font-size:28px}.ordn small{font-size:9px;text-align:center;color:#c8b498;line-height:1.1}
+.ordw{display:flex;gap:6px;align-items:center;min-width:0}.ordi{width:44px;height:44px;flex:none}.ordi svg{width:100%;height:100%}.ordw b{font-size:14px;display:block}.ordw small{display:block;font-size:11px;color:#c8b498}
+.ordw .ordr{color:#ffd23a}.ord button{min-height:42px;padding:4px 10px}.orddn{color:#7ad36a;font-weight:800;font-size:12px}
