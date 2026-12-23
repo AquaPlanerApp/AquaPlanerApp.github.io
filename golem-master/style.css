@@ -1010,3 +1010,5 @@ svg.gm-diamant{animation:gmglow .9s ease-in-out infinite}
 .bmode{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin:6px 0 2px}.bmode span{font-size:12px;margin-right:auto}
 .bmode button{min-height:34px;min-width:52px;padding:2px 10px;font-size:13px;font-weight:800;background:#2a2018;border:2px solid #4a3a2a}
 .bmode button.on{background:linear-gradient(#ffb34a,#e07a10);color:#2a1400;border-color:#ffd23a}
+.fq .fqi{display:inline-flex;align-items:center;gap:3px;min-height:34px;padding:2px 8px;border-radius:10px;background:#0007;border:1px solid #5a4630;font-weight:800;font-size:13px}
+.fq .fqi i{font-style:normal;color:#ff8a7a;font-size:11px;margin-left:2px}
