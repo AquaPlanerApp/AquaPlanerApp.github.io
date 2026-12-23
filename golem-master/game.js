@@ -825,13 +825,13 @@ const BOSSX={troll:'rock',spider:'web',colossus:'slam',dragon:'breath',mycel:'sp
 const XN={rock:'Felsbrocken',web:'Netz',slam:'Frost-Stampfer',breath:'Feueratem',spore:'Sporenwolke',blink:'Schattensprung'};
 const TGI={n:['!','#ffc24a'],f:['!','#ffc24a'],h:['!!','#ff4b3b'],rock:['🪨','#ff4b3b'],web:['🕸','#ff4b3b'],slam:['❄','#ff4b3b'],breath:['🔥','#ff9a2a'],spore:['☁','#ff4b3b'],blink:['⚡','#ff4b3b']};
 const DODGE=k=>k==='h'||k==='rock'||k==='web'||k==='slam'||k==='spore'||k==='blink';
-const TIPS={jump:['Fegen am Boden!','Zeigt das Zeichen einen <b>⬆ Pfeil</b>, fegt der Gegner über den Boden: <b>Joystick nach oben</b> = springen! Beim <b>⬅ Pfeil</b> schlägt er von oben: Joystick nach links = zurückweichen.'],m:['Mix-Kombo','Erst ein normaler Schlag (<b>Blocken</b>), dann sofort ein schwerer (<b>Ausweichen</b>)! Schau genau auf das Zeichen.'],d:['Doppelschlag','Zwei schwere Schläge hintereinander: <b>zweimal ausweichen</b>!'],r:['Raserei','Der Boss dreht durch: viele schnelle Schläge. <b>Blocke</b> im Takt und weiche am Ende aus!'],
+const TIPS={jump:['Fegen am Boden!','Zeigt das Zeichen einen <b>⬆ Pfeil</b>, fegt der Gegner über den Boden: <b>⬆ Springen</b>! Beim <b>⬅ Pfeil</b> schlägt er von oben: <b>⬅ Ausweichen</b>.'],m:['Mix-Kombo','Erst ein normaler Schlag (<b>Blocken</b>), dann sofort ein schwerer (<b>Ausweichen</b>)! Schau genau auf das Zeichen.'],d:['Doppelschlag','Zwei schwere Schläge hintereinander: <b>zweimal ausweichen</b>!'],r:['Raserei','Der Boss dreht durch: viele schnelle Schläge. <b>Blocke</b> im Takt und weiche am Ende aus!'],
  fin:['Finisher!','Der Gegner ist fast besiegt. Drück jetzt <b>Schwer</b> für einen <b>Finisher</b>: ein Sprung-Angriff, der ihn sofort erledigt!'],
  chain:['Ketten-Angriff','Wenn <b>Leicht</b> golden leuchtet, tipp genau dann wieder. 3 Treffer im Takt = <b>KETTE x3</b> mit viel mehr Schaden!'],
- start:['So kämpfst du','<b>Leicht</b> ist schnell, <b>Schwer</b> ist langsam, aber stark und unterbricht den Gegner.<br><br>Mit dem <b>Joystick</b> links weichst du aus: nach links = zurück, nach oben = springen.<br><br>Alles kostet <b>Ausdauer</b> (gelber Balken).'],
+ start:['So kämpfst du','<b>Leicht</b> ist schnell, <b>Schwer</b> ist langsam, aber stark und unterbricht den Gegner.<br><br>Mit <b>⬅ Ausweichen</b> gehst du zurück, mit <b>⬆ Springen</b> hüpfst du über Angriffe.<br><br>Alles kostet <b>Ausdauer</b> (gelber Balken).'],
  n:['Angriff kommt!','Gelbes <b>!</b> über dem Gegner = er holt aus. Der Ring zeigt, wann er zuschlägt.<br><br>Drück <b>Blocken</b>, kurz bevor der Ring leer ist. <b>Perfekt geblockt</b> = kein Schaden, er ist betäubt und du darfst <b>kontern</b>.'],
  ko:['Konter!','Nach einem perfekten Block oder Ausweichen leuchtet <b>Leicht</b> golden. Schlag jetzt sofort zu: doppelter Schaden, immer kritisch!'],
- h:['Schwerer Angriff!','Der Pfeil im Zeichen ist zu stark zum Blocken.<br><br><b>⬅ Pfeil:</b> Joystick nach links = zurückweichen.<br><b>⬆ Pfeil:</b> Joystick nach oben = springen.<br><br>Kurz bevor der Ring leer ist! Antippen des Joysticks = zurückweichen.'],
+ h:['Schwerer Angriff!','Der Pfeil im Zeichen ist zu stark zum Blocken.<br><br><b>⬅ Pfeil:</b> Ausweichen (zurück).<br><b>⬆ Pfeil:</b> Springen.<br><br>Kurz bevor der Ring leer ist!'],
  c:['Kombo!','Der Gegner schlägt mehrmals schnell hintereinander. Blocke <b>jeden</b> Schlag einzeln.'],
  f:['Finte!','Er hat nur so getan! Wer zu früh blockt, verschwendet Ausdauer. Warte, bis der Ring fast leer ist.'],
  g:['Deckung!','Blaues Schild = der Gegner blockt. <b>Leichte</b> Schläge prallen ab und bringen dich aus dem Takt.<br><br><b>Schwer</b> bricht die Deckung.'],
@@ -980,7 +980,7 @@ const F0w=(arena,farm)=>arena?S.w:(farm?prevStage()[0]:S.w);
 const enY=e=>e.arena?98:(230-164*e.sc);
 const ecx=()=>F.en.arena?F.E.x+56:F.E.x+70*F.en.sc;
 function arenaFit(){const sw=$('.swrap'),sv=sw&&sw.querySelector('svg.scene');if(!sv)return;const f=()=>{if(!sw.isConnected)return;const w=sw.clientWidth,h=sw.clientHeight;if(!w||!h)return;const Hs=Math.max(240,Math.min(440,400*h/w));sv.setAttribute('viewBox',`0 ${(120-Hs/2).toFixed(1)} 400 ${Hs.toFixed(1)}`)};f();if(window.ResizeObserver){const ro=new ResizeObserver(f);ro.observe(sw)}}
-function joyBind(){const j=$('#bd'),k=$('#jk');if(!j)return;let id=null,cx=0,cy=0,fired=false,t0=0;
+function joyBind(){const j=$('#bd'),k=$('#jk');if(!j||!k)return;let id=null,cx=0,cy=0,fired=false,t0=0;
  const reset=()=>{id=null;k.style.transform='';j.classList.remove('hold','fl','fu')};
  j.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ac&&ac();id=e.pointerId;j.setPointerCapture(id);const r=j.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;fired=false;t0=performance.now();j.classList.add('hold')});
  j.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let dx=e.clientX-cx,dy=e.clientY-cy;const l=Math.hypot(dx,dy),m=34;if(l>m){dx*=m/l;dy*=m/l}k.style.transform=`translate(${dx}px,${dy}px)`;
@@ -1003,8 +1003,8 @@ function fightView(){const e=F.en,sp=S.skill&&S.skill!=='waffe'&&S.lvl>=SKL[S.sk
  <defs><radialGradient id="vg"><stop offset=".55" stop-color="#ff0000" stop-opacity="0"/><stop offset="1" stop-color="#ff1a1a" stop-opacity=".85"/></radialGradient></defs><rect id="hurtV" x="-20" y="-220" width="440" height="680" fill="url(#vg)" opacity="0" pointer-events="none"/><rect id="flash" x="-20" y="-220" width="440" height="680" fill="#fff" opacity="0" pointer-events="none"/></svg>
  <div id="ftip" class="ftip" hidden></div></div>
  <div class="fspace"></div>
- <div class="fctl"><div class="joyw"><div class="joy" id="bd"><i class="jring"></i><i class="jarr jl">⬅</i><i class="jarr ju">⬆</i><i class="jknob" id="jk"></i><i class="cd"></i></div><small>Ausweichen<br><span class="mut">⬅ zurück · ⬆ springen</span></small></div>
- <div class="abtns"><button class="act sp rnd" id="bs" data-a="s"><i class="m" id="mB"></i><span>${ic('fire')}</span><small>${sp[0]}</small></button>
+ <div class="fctl${S.one!==false?' one':''}">${S.one!==false?`<button class="fside" id="fSide" aria-label="Knöpfe auf die andere Seite">⇄<small>Seite</small></button>`:''}${S.one!==false?'':`<div class="joyw"><div class="joy" id="bd"><i class="jring"></i><i class="jarr jl">⬅</i><i class="jarr ju">⬆</i><i class="jknob" id="jk"></i><i class="cd"></i></div><small>Ausweichen<br><span class="mut">⬅ zurück · ⬆ springen</span></small></div>`}
+ <div class="abtns">${S.one!==false?`<button class="act dge rnd" id="bd" data-a="d"><span>⬅</span><small>Ausweichen</small><i class="cd"></i></button><button class="act jmp rnd" id="bj" data-a="j"><span>⬆</span><small>Springen</small><i class="cd"></i></button>`:''}<button class="act sp rnd" id="bs" data-a="s"><i class="m" id="mB"></i><span>${ic('fire')}</span><small>${sp[0]}</small></button>
  <button class="act hvy rnd" id="bh" data-a="h"><span>${ic('burst')}</span><small>Schwer</small><i class="cd"></i></button>
  <button class="act blk rnd" id="bb" data-a="b"><span>${ic('shield')}</span><small>Block</small><i class="cd"></i></button>
  <button class="act atk rnd big" id="bl" data-a="l"><span>${ic('sword')}</span><small>Leicht</small><i class="chd"><i></i><i></i><i></i></i><i class="cd"></i></button>
@@ -1223,7 +1223,8 @@ function draw(){const T=F.t,P=F.P,E=F.E,en=F.en;
  $('#combo').textContent=P.combo>=3?`Combo x${P.combo}`:'';
  $('#big').setAttribute('opacity',Math.max(0,1-(T-F.bigT)/1100));
  $('#flash').setAttribute('opacity',(F.flash*.6).toFixed(2));
- for(const k of ['l','h','b','d']){const b=$('#b'+k),cd={l:'cdL',h:'cdH',b:'cdB',d:'cdD'}[k];b.querySelector('.cd').style.setProperty('--p',Math.max(0,Math.min(1,(P[cd]-T)/CDLEN(k))).toFixed(3));b.classList.toggle('low',P.sta<COST[k]||!!P.web&&false)}
+ {const bj=$('#bj');if(bj){bj.querySelector('.cd').style.setProperty('--p',Math.max(0,Math.min(1,(P.cdD-T)/CDLEN('d'))).toFixed(3));bj.classList.toggle('low',P.sta<COST.d)}}
+ for(const k of ['l','h','b','d']){const b=$('#b'+k),cd={l:'cdL',h:'cdH',b:'cdB',d:'cdD'}[k];if(!b)continue;b.querySelector('.cd').style.setProperty('--p',Math.max(0,Math.min(1,(P[cd]-T)/CDLEN(k))).toFixed(3));b.classList.toggle('low',P.sta<COST[k]||!!P.web&&false)}
  $('#bl').classList.toggle('ko',T<P.ko);
  {const bl_=$('#bl'),win=F.phase==='fight'&&T>=P.cdL&&T<=P.cdL+600&&F.chain<2&&T-P.spentL<3000;bl_.classList.toggle('chn',win);const cd_=bl_.querySelector('.chd');if(cd_)cd_.dataset.n=T-P.spentL<P.cdL-P.spentL+600?F.chain+1:0;
   const fin_=canFin();$('#bh').classList.toggle('fin',fin_);if(fin_&&!S.tips.has('fin')&&!$('.modal'))at(F.t+1,()=>tip('fin'));if(win&&F.t>6000&&!S.tips.has('chain')&&!tutOn())at(F.t+1,()=>tip('chain'));const hs=$('#bh span');if(hs){const tx=fin_?'FINISHER!':'Schwer';const lb=hs.childNodes[1];if(lb&&lb.nodeValue!==tx)lb.nodeValue=tx}}
@@ -1579,7 +1580,7 @@ const TUT=[
  {t:'Barren fertig! Leg mit <b>+</b> zwei Kupfer-Barren in dein <b>Kurzschwert</b>.',tabs:['forge'],el:'.plus[data-o=kupfer]',ok:()=>fm.kupfer>=2||S.items.length>0,fix:()=>{if(S.tab==='forge'&&ftab!=='schmiede'){ftab='schmiede';render()}}},
  {t:'Es gibt 30 Seltenheiten – mit Glück wird es was Besonderes. <b>Schmieden!</b>',tabs:['forge'],el:'#forgeGo',ok:()=>S.items.length>0},
  {t:()=>`Deine erste Waffe! Drück <b>Ausrüsten</b>, damit ${GN()} sie in die Hand nimmt.`,tabs:['forge','golem'],el:'#equipNow',ok:()=>!!S.eq.waffe,fix:()=>{if(!$('#equipNow')&&!$('.mg')&&S.items[0]){S.eq.waffe=S.items[0].id}}},
- {t:()=>S.tab==='fight'?'Zeit für einen <b>Probekampf</b>! Im Kampf zeige ich dir Angriff, Block und den <b>Joystick</b> zum Ausweichen.':`${GN()} ist bewaffnet. Ab in den <b>Dungeon</b>!`,tabs:['forge','golem','fight'],el:()=>S.tab==='fight'?'#startFight':'[data-tab=fight]',ok:()=>S.st>1}];
+ {t:()=>S.tab==='fight'?'Zeit für einen <b>Probekampf</b>! Im Kampf zeige ich dir Angriff, Block, Ausweichen und Springen.':`${GN()} ist bewaffnet. Ab in den <b>Dungeon</b>!`,tabs:['forge','golem','fight'],el:()=>S.tab==='fight'?'#startFight':'[data-tab=fight]',ok:()=>S.st>1}];
 const tutOn=()=>S.tut<TUT.length;
 function tutAllowed(){return tutOn()?TUT[S.tut].tabs:null}
 let tutLast=-1,typeT=null;
@@ -1787,10 +1788,11 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>🎵 Kampfmusik</span><button id="tMus">${SND.mus?'An':'Aus'}</button></div>
  <div><span>Musik-Lautstärke</span><input type="range" id="vM" min="0" max="100" value="${Math.round(SND.mvol*100)}" aria-label="Musik-Lautstärke"></div>
  <div><span>📳 Vibration</span><button id="tVib">${S.vib?'An':'Aus'}</button></div>
- <div><span>🫲 Linkshänder (Joystick rechts)</span><button id="tLefty">${S.lefty?'An':'Aus'}</button></div>
+ <div><span>👆 Ein-Finger-Steuerung (alle Knöpfe auf einer Seite)</span><button id="tOne">${S.one!==false?'An':'Aus'}</button></div>
+ <div><span>🫲 Knöpfe links</span><button id="tLefty">${S.lefty?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
  <h3 style="margin:12px 0 4px">💾 Spielstand sichern</h3><p class="mut" style="margin:0 0 8px">Wird automatisch auf diesem Gerät gespeichert. Für ein neues Handy: Code kopieren und dort einfügen.</p>
- <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v5.8</p>`);
+ <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v5.9</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -1799,6 +1801,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
   if(t.id==='tMus'){SND.mus=!SND.mus;t.textContent=SND.mus?'An':'Aus';if(!SND.mus)musicStop()}
   if(t.id==='tName'){d.remove();nameModal(false)}
   if(t.id==='helpB'){d.remove();helpModal()}
+  if(t.id==='tOne'){S.one=S.one===false;t.textContent=S.one!==false?'An':'Aus';saveGame(true)}
   if(t.id==='tLefty'){S.lefty=!S.lefty;t.textContent=S.lefty?'An':'Aus';document.body.classList.toggle('lefty',!!S.lefty);saveGame(true)}
   if(t.id==='svCopy'){saveGame(true);const c=saveCode();const done=()=>toast('📋 Speicher-Code kopiert! Gut aufbewahren.');try{navigator.clipboard.writeText(c).then(done,()=>codeModal(c))}catch(e){codeModal(c)}}
   if(t.id==='svPaste'){d.remove();loadCodeModal()}
@@ -2000,7 +2003,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.id==='dqGo'){const D=dqRoll();if(D.got||!D.l.every(q=>q.p>=q.n))return;D.got=true;cnt('dq');S.gems+=10;render();return chest('Tages-Kette','gold')}
  if(false){note('Tagesgeschenk 🎁','<p>+25<i class="co"></i> und eine Kiste!</p><p class="mut">Im echten Spiel gibt es jeden Tag ein Geschenk, das mit jedem Tag in Folge besser wird.</p>','Kiste öffnen',()=>chest('Tages-Kiste'))}
 });
-document.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-a]');if(!t)return;e.preventDefault();act(t.dataset.a)});
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#fSide')){e.preventDefault();S.lefty=!S.lefty;document.body.classList.toggle('lefty',!!S.lefty);sfx.tap();buzz(15);saveGame(true);return}const t=e.target.closest('[data-a]');if(!t)return;e.preventDefault();act(t.dataset.a)});
 document.addEventListener('keydown',e=>{if(!F||e.repeat)return;const k={a:'l',d:'h',s:'b',' ':'d',arrowleft:'d',w:'j',arrowup:'j',f:'s',q:'p'}[e.key.toLowerCase()];if(k){e.preventDefault();act(k)}});
 
 /* ================= Speichern ================= */
@@ -2048,8 +2051,9 @@ function splash(){const sp=document.createElement('button');sp.id='splash';sp.cl
  setTimeout(()=>g3el('g3s',()=>({skinId:'lava',skin:{b:'#3c2b26',d:'#1d1311',l:'#5c4239',core:'#ff5a1a',crack:'#ff7a2a',moss:null},lv:15,eq:{waffe:{bp:'runenklinge',c:'#f2c230',d:'#8e630a',l:'#fff3a8',gem:'#ff4d6d',el:{k:'feuer',c:'#ff6a1a'}},schild:{bp:'drachenschild',c:'#9aa7b4',d:'#4c5763',l:'#e1e8ef',gem:'#ffb020',el:null},helm:{bp:'hoerner',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null},ruestung:{bp:'platte',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null}}}),{spin:true,rotY:-.35,camZ:9.4}),30);
  sp.onclick=e=>{e.stopPropagation();ac();sfx.lvl();sp.classList.add('out');sp.disabled=true;setTimeout(()=>{sp.remove();
   if(sv){const t=applySave(sv);nav();render();const g=offlineGain(t);if(g)welcomeBack(g);else tutHL();setTimeout(newsPopup,1800)}else{S.seenV=APPV;nameModal(true)}},450)};document.body.append(sp)}
-const APPV=58;
+const APPV=59;
 const CHANGES=[
+ {v:59,t:'Ein-Finger-Steuerung',it:[['👆','Alles auf einer Seite','Angriff, Block, Ausweichen & Springen liegen im Bogen um den Daumen'],['⇄','Seite wechseln','Tippe im Kampf auf „Seite“ – die Knöpfe springen nach links oder rechts'],['⚙','Lieber Joystick?','In den Einstellungen kannst du die alte Steuerung zurückholen']]},
  {v:58,t:'Schächte ausschalten & Update-Hinweise',it:[['⏸','Schächte ausschalten','Tippe bei einem Schacht auf „Aus“ – dann holt der Aufzug nur noch die wertvollen Erze'],['🔔','Update-Hinweise','Ab jetzt siehst du sofort, wenn es ein neues Update gibt – und was neu ist']]},
  {v:57,t:'Zweite Chance & Minispiel-Ansage',it:[['❤️','Wiederbeleben','Im Dungeon gefallen? Einmal pro Lauf mit halbem Leben zurück'],['⚠','Minispiel-Ansage','Vor jedem Minispiel: Name, kurze Erklärung und Countdown']]},
  {v:56,t:'Mine verständlicher',it:[['🛗','Engpass-Anzeige','Die Mine zeigt jetzt, ob der Aufzug zu langsam oder das Lager voll ist'],['⚡','Schnellerer Aufzug','Der Aufzug schafft deutlich mehr Erz']]},

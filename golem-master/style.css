@@ -929,3 +929,29 @@ body[data-sea=halloween]:not(.infight)::after{content:'';position:fixed;inset:0;
 .nit{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;column-gap:8px;background:#0005;border-radius:12px;padding:8px 10px}
 .nit span{grid-row:1/3;font-size:24px;align-self:center;text-align:center}.nit b{font-size:14px}.nit small{font-size:12px;color:#c8b498}
 .nver{font-size:11px;font-weight:900;color:#ffd23a;opacity:.8;margin-top:6px;text-transform:uppercase;letter-spacing:.06em}
+/* Ein-Finger-Steuerung */
+.fctl.one{flex-direction:row!important;justify-content:flex-end;position:relative;min-height:244px}
+body.lefty .fctl.one{justify-content:flex-start}
+.fctl.one .abtns{width:250px;height:242px}
+.fctl.one #bl.rnd{width:96px;height:96px;right:0px;left:auto;bottom:0px}
+body.lefty .fctl.one #bl.rnd{left:0px;right:auto}
+.fctl.one #bb.rnd{width:64px;height:64px;right:111px;left:auto;bottom:16px}
+body.lefty .fctl.one #bb.rnd{left:111px;right:auto}
+.fctl.one #bs.rnd{width:64px;height:64px;right:83px;left:auto;bottom:83px}
+body.lefty .fctl.one #bs.rnd{left:83px;right:auto}
+.fctl.one #bh.rnd{width:64px;height:64px;right:16px;left:auto;bottom:111px}
+body.lefty .fctl.one #bh.rnd{left:16px;right:auto}
+.fctl.one #bd.rnd{width:62px;height:62px;right:172px;left:auto;bottom:73px}
+body.lefty .fctl.one #bd.rnd{left:172px;right:auto}
+.fctl.one #bj.rnd{width:62px;height:62px;right:73px;left:auto;bottom:172px}
+body.lefty .fctl.one #bj.rnd{left:73px;right:auto}
+.fctl.one #bp.rnd{width:44px;height:44px;right:193px;left:auto;bottom:8px}
+body.lefty .fctl.one #bp.rnd{left:193px;right:auto}
+.act.dge,.act.jmp{background:radial-gradient(circle at 40% 30%,#9a86ff,#5a3ec8 70%);border-color:#bba8ff;color:#fff}
+.act.dge span,.act.jmp span{font-size:24px!important;line-height:1}
+.act.dge small,.act.jmp small{font-size:10px!important}
+.fside{position:absolute;left:4px;bottom:6px;width:56px;height:56px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;padding:0;background:#2a2018cc;border:2px solid #5a4630;z-index:3}
+.fside small{font-size:10px;font-weight:800}
+body.lefty .fside{left:auto;right:4px}
+@media (max-width:350px){.fctl.one .abtns{transform:scale(.88);transform-origin:bottom right}body.lefty .fctl.one .abtns{transform-origin:bottom left}}
+.fctl.one .act.dge small{font-size:9px!important;letter-spacing:-.3px;white-space:nowrap;overflow:visible}
