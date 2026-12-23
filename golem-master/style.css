@@ -913,3 +913,19 @@ body[data-sea=halloween]:not(.infight)::after{content:'';position:fixed;inset:0;
 .revw{text-align:center}.revg{width:120px;margin:0 auto;filter:grayscale(.7) brightness(.7);transform:rotate(-80deg) translateY(10px)}
 .revg svg{width:100%;height:auto}.revw h2{color:#ff6a5a;margin:4px 0}
 .revinfo{background:#0005;border-radius:12px;padding:8px 10px;font-size:13px;margin:8px 0;text-align:left;line-height:1.6}
+/* Schacht aus */
+.shl{display:flex;flex-direction:column;align-items:center;gap:2px}
+.shtg{min-height:30px;padding:2px 6px;font-size:11px;font-weight:800;border-radius:8px;background:#3a2e22;margin-top:4px;white-space:nowrap}
+.shaft.off>*:not(.shl),.shaft.off .shl b,.shaft.off .shl small{opacity:.5;filter:grayscale(.8)}.shaft.off{border-style:dashed}.shaft.off .shtg{opacity:1;background:linear-gradient(#7ad36a,#4a9a3a);color:#0a1a06}
+.shaft.off .mnr{animation:none!important}.shoff{color:#c8b498}
+/* Update-Hinweise */
+.updbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:9999;border:0;border-radius:16px;padding:10px 18px;display:flex;flex-direction:column;align-items:center;color:#3a2000;background:linear-gradient(180deg,#fff08a,#ffb020);box-shadow:0 5px 0 #a86a00,0 8px 24px rgba(0,0,0,.4);animation:updpop .5s,updaff 1.6s 1s infinite;min-width:220px}
+.updbar b{font-size:15px}.updbar small{font-size:11px;font-weight:800}
+@keyframes updpop{from{transform:translateX(-50%) scale(.3);opacity:0}}
+@keyframes updaff{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
+.newsw{text-align:center}.newsb{display:inline-block;color:#ffd23a;font-weight:900;font-size:15px;letter-spacing:.04em;animation:mgw .8s ease-in-out infinite alternate}
+.newsw h2{margin:4px 0 10px}
+.nlist{max-height:52vh;overflow-y:auto;display:grid;gap:6px;text-align:left}
+.nit{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;column-gap:8px;background:#0005;border-radius:12px;padding:8px 10px}
+.nit span{grid-row:1/3;font-size:24px;align-self:center;text-align:center}.nit b{font-size:14px}.nit small{font-size:12px;color:#c8b498}
+.nver{font-size:11px;font-weight:900;color:#ffd23a;opacity:.8;margin-top:6px;text-transform:uppercase;letter-spacing:.06em}

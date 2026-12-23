@@ -357,9 +357,9 @@ const potCost=()=>Math.round(45*(1+S.w*.8));
 const minerCost=()=>shCost(0,S.mn.sh[0].lv);
 let popAcc=0;
 function mineTick(dt){const M=S.mn,pm=prodMult();
- M.sh.forEach((x,i)=>{if(x.lv>0)x.st=Math.min(shCap(i,x.lv),x.st+shRate(i,x.lv)*pm*dt)});
- const free=laCap(M.la.lv)-laSum(),tot=M.sh.reduce((a,x)=>a+x.st,0);let mv=Math.min(elRate(M.el.lv)*dt,free,tot);
- if(mv>0){M.sh.forEach((x,i)=>{if(!x.st)return;const t=mv*x.st/tot,o=ORES[i].id;x.st-=t;const b=M.la.st[o]||0;M.la.st[o]=b+t;
+ M.sh.forEach((x,i)=>{if(x.lv>0&&!x.off)x.st=Math.min(shCap(i,x.lv),x.st+shRate(i,x.lv)*pm*dt)});
+ const free=laCap(M.la.lv)-laSum(),tot=M.sh.reduce((a,x)=>a+(x.off?0:x.st),0);let mv=Math.min(elRate(M.el.lv)*dt,free,tot);
+ if(mv>0){M.sh.forEach((x,i)=>{if(!x.st||x.off)return;const t=mv*x.st/tot,o=ORES[i].id;x.st-=t;const b=M.la.st[o]||0;M.la.st[o]=b+t;
   if(Math.floor(b+t)>Math.floor(b)&&popAcc<4){popAcc++;popOre(ORES[i])}})}popAcc=Math.max(0,popAcc-dt*4);
  if(M.mgr&&M.mgrOn!==false&&!tutOn()&&laSum()>=laCap(M.la.lv)-1){const k=collect();M.mgrN=(M.mgrN||0)+k;if(S.tab==='mine'&&!F&&document.visibilityState!=='hidden'){const now=Date.now();if(!M.mgrT||now-M.mgrT>8000){M.mgrT=now;toast('👷 Schicht-Manager hat das Lager geleert');live&&live()}}}}
 const JW={rubin:{n:'Rubin',c:'#ff3a4a',r:'kraft'},smaragd:{n:'Smaragd',c:'#3ad86a',r:'leben'},topas:{n:'Topas',c:'#ff9a2a',r:'wut'},saphir:{n:'Saphir',c:'#3a8aff',r:'gold'},diamant:{n:'Diamant',c:'#e8faff',r:null}};
@@ -436,12 +436,12 @@ function mineScene(){const n=S_minerShow();
  ${miners}${totMiners()>8?`<text x="352" y="134" text-anchor="end" fill="#fff" font-size="16" font-weight="800">+${totMiners()-8}</text>`:''}
  ${totMiners()?'':`<text x="180" y="150" text-anchor="middle" fill="#ffffffaa" font-size="15">Noch keine Miner. Kauf deinen ersten!</text>`}
  <g id="pops"></g><rect width="400" height="200" fill="url(#mvg)" pointer-events="none"/></svg>`}
-function shStat(i){const M=S.mn,x=M.sh[i],cp=shCap(i,x.lv);if(x.st<cp-.5)return `Kiste <b data-shn="${i}">${fmt(Math.floor(x.st))}</b>/${fmt(cp)}`;return laSum()>=laCap(M.la.lv)-.5?'<b class="shfull">voll – Lager leeren</b>':'<b class="shfull">voll – Aufzug ausbauen</b>'}
+function shStat(i){const M=S.mn,x=M.sh[i],cp=shCap(i,x.lv);if(x.off)return '⏸ aus';if(x.st<cp-.5)return `Kiste <b data-shn="${i}">${fmt(Math.floor(x.st))}</b>/${fmt(cp)}`;return laSum()>=laCap(M.la.lv)-.5?'<b class="shfull">voll – Lager leeren</b>':'<b class="shfull">voll – Aufzug ausbauen</b>'}
 function vMine(){const M=S.mn,cap=laCap(M.la.lv);
  const shafts=M.sh.map((x,i)=>{const o=ORES[i],lv=x.lv,c=shCost(i,lv),mn=shMin(lv),cp=shCap(i,lv),nm=shMin(lv+1)>mn;
-  return `<div class="shaft" style="--oc:${o.c}"><div class="shl"><b>${i+1}</b><small>${o.n}</small></div>
+  return `<div class="shaft${x.off?' off':''}" style="--oc:${o.c}"><div class="shl"><b>${i+1}</b><small>${o.n}</small>${lv&&M.sh.filter(y=>y.lv).length>1?`<button class="shtg" data-shtg="${i}" aria-label="${x.off?'Schacht einschalten':'Schacht ausschalten'}">${x.off?'▶ An':'⏸ Aus'}</button>`:''}</div>
   <div class="shw">${lv?Array.from({length:mn},(_,k)=>`<span class="mnr" style="animation-delay:${-k*.37}s">⛏</span>`).join(''):'<span class="mut" style="font-size:12px">Noch kein Miner</span>'}<span class="vein">${gemI(o.c)}</span></div>
-  <div class="shs"><div class="sbar"><i data-shs="${i}" style="width:${lv?x.st/cp*100:0}%"></i></div><small>${lv?`⛏ ${(shRate(i,lv)*prodMult()*60).toFixed(0)}/Min · <span data-shst="${i}">${shStat(i)}</span>`:'Hol einen Miner!'}</small></div>
+  <div class="shs"><div class="sbar"><i data-shs="${i}" style="width:${lv?x.st/cp*100:0}%"></i></div><small>${!lv?'Hol einen Miner!':x.off?'<b class="shoff">⏸ Ausgeschaltet – baut nichts ab</b>':`⛏ ${(shRate(i,lv)*prodMult()*60).toFixed(0)}/Min · <span data-shst="${i}">${shStat(i)}</span>`}</small></div>
   <button class="go shup" ${i===0&&lv===0?'id="buyMiner"':''} data-shup="${i}" data-cost="${c}"><small>${lv?`Lv ${lv}→${lv+1}`:'Miner holen'}${nm&&lv?' · +⛏':''}</small>${fmt(c)}<i class="co"></i></button></div>`}).join('');
  const nx=M.sh.length,dig=nx<ORES.length?`<div class="shaft dig" style="--oc:${ORES[nx].c}"><div class="shl"><b>${nx+1}</b><small>${ORES[nx].n}</small></div><div class="shw mut" style="font-size:13px">Neuer Schacht: hier liegt ${gemI(ORES[nx].c)} ${ORES[nx].n}</div><button class="go shup" id="dig" data-cost="${DEPTH[nx]}"><small>Graben</small>${fmt(DEPTH[nx])}<i class="co"></i></button></div>`:'';
  return `<div class="mine"><div id="m3d" class="g3d m3d${G3fail?' fail':''}" ${G3fail?'':'data-keep'}>${mineScene()}</div></div>
@@ -1790,7 +1790,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>🫲 Linkshänder (Joystick rechts)</span><button id="tLefty">${S.lefty?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
  <h3 style="margin:12px 0 4px">💾 Spielstand sichern</h3><p class="mut" style="margin:0 0 8px">Wird automatisch auf diesem Gerät gespeichert. Für ein neues Handy: Code kopieren und dort einfügen.</p>
- <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v5.7</p>`);
+ <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v5.8</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -1943,6 +1943,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(ds.pc){pcat=ds.pc;return render()}
  if(t.id==='rarList')return rarModal();
  if(ds.smelt){const k=smeltAdd(ds.smelt,ds.n);if(k){sfx.fire();toast(`${ic('fire')} ${k}× ${ORE(ds.smelt).n} in den Ofen`)}render();return tutCheck()}
+ if(t.dataset.shtg!==undefined){const x=S.mn.sh[+t.dataset.shtg];if(!x)return;x.off=!x.off;sfx.tap();buzz(20);toast(x.off?`⏸ ${ORES[+t.dataset.shtg].n}-Schacht ausgeschaltet – der Aufzug holt nur noch die anderen`:`▶ ${ORES[+t.dataset.shtg].n}-Schacht läuft wieder`);return render()}
  if(t.id==='mgrBuy'){const c=mgrCost();if(S.coins<c||S.mn.sh.length<3)return;S.coins-=c;S.mn.mgr=1;S.mn.mgrOn=true;sfx.lvl();confetti(30);toast('👷 Schicht-Manager eingestellt!');return render()}
  if(t.id==='mgrT'){S.mn.mgrOn=S.mn.mgrOn===false;sfx.tap();return render()}
  if(t.id==='furnSl'){const c=slCost();if(!c||S.coins<c)return;S.coins-=c;S.furn.sl=(S.furn.sl||1)+1;sfx.lvl();confetti(30);toast(`🔥 Ofen hat jetzt ${S.furn.sl} Plätze!`);return render()}
@@ -2046,7 +2047,23 @@ function splash(){const sp=document.createElement('button');sp.id='splash';sp.cl
  const sv=loadSave();if(sv)sp.querySelector('.tap').textContent='Tippe zum Weiterspielen';
  setTimeout(()=>g3el('g3s',()=>({skinId:'lava',skin:{b:'#3c2b26',d:'#1d1311',l:'#5c4239',core:'#ff5a1a',crack:'#ff7a2a',moss:null},lv:15,eq:{waffe:{bp:'runenklinge',c:'#f2c230',d:'#8e630a',l:'#fff3a8',gem:'#ff4d6d',el:{k:'feuer',c:'#ff6a1a'}},schild:{bp:'drachenschild',c:'#9aa7b4',d:'#4c5763',l:'#e1e8ef',gem:'#ffb020',el:null},helm:{bp:'hoerner',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null},ruestung:{bp:'platte',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null}}}),{spin:true,rotY:-.35,camZ:9.4}),30);
  sp.onclick=e=>{e.stopPropagation();ac();sfx.lvl();sp.classList.add('out');sp.disabled=true;setTimeout(()=>{sp.remove();
-  if(sv){const t=applySave(sv);nav();render();const g=offlineGain(t);if(g)welcomeBack(g);else tutHL()}else nameModal(true)},450)};document.body.append(sp)}
+  if(sv){const t=applySave(sv);nav();render();const g=offlineGain(t);if(g)welcomeBack(g);else tutHL();setTimeout(newsPopup,1800)}else{S.seenV=APPV;nameModal(true)}},450)};document.body.append(sp)}
+const APPV=58;
+const CHANGES=[
+ {v:58,t:'Schächte ausschalten & Update-Hinweise',it:[['⏸','Schächte ausschalten','Tippe bei einem Schacht auf „Aus“ – dann holt der Aufzug nur noch die wertvollen Erze'],['🔔','Update-Hinweise','Ab jetzt siehst du sofort, wenn es ein neues Update gibt – und was neu ist']]},
+ {v:57,t:'Zweite Chance & Minispiel-Ansage',it:[['❤️','Wiederbeleben','Im Dungeon gefallen? Einmal pro Lauf mit halbem Leben zurück'],['⚠','Minispiel-Ansage','Vor jedem Minispiel: Name, kurze Erklärung und Countdown']]},
+ {v:56,t:'Mine verständlicher',it:[['🛗','Engpass-Anzeige','Die Mine zeigt jetzt, ob der Aufzug zu langsam oder das Lager voll ist'],['⚡','Schnellerer Aufzug','Der Aufzug schafft deutlich mehr Erz']]},
+ {v:55,t:'Feinschliff',it:[['🍀','Glücksbonus','Jeder Fehlschlag beim Verstärken macht den nächsten Versuch leichter'],['🏆','Trophäen-Bonus','Jede Trophäe: +2 % Dungeon-Münzen'],['🔄','Aufgabe tauschen','1× am Tag eine Aufgabe der Tages-Kette tauschen']]},
+ {v:53,t:'Neuer Look & Sound',it:[['🎬','Startbildschirm','Dein Golem kämpft im Hintergrund gegen Monster'],['🔊','Bessere Sounds','Wuchtige Treffer, Golem-Stimme und Monster-Geräusche'],['🎓','Kürzeres Tutorial','Mit Joystick-Erklärung']]},
+ {v:52,t:'Wiedergeburt',it:[['♻','Prestige','Nach Dungeon 10 neu starten – mit dauerhaftem Bonus'],['📈','Diagramme','Dein Fortschritt als Kurven im Profil']]},
+ {v:51,t:'Neue Begleiter',it:[['🦔','Pieks, Uhu & Hops','Drei neue Begleiter mit eigenen Kräften'],['✨','Evolution','Entwickelte Begleiter leuchten und werden stärker']]},
+ {v:50,t:'Frostfest!',it:[['❄','Winter-Event','Schneeflocken sammeln, Event-Laden & Frostbart-Skin'],['📋','Tages-Kette','3 Aufgaben am Tag = Gold-Truhe']]}];
+function newsPopup(){if(tutOn()||$('.modal')||F)return setTimeout(()=>{if(!tutOn())newsPopup()},4000);if(S.seenV==null)S.seenV=APPV-1;if(S.seenV>=APPV)return;
+ const L=CHANGES.filter(c=>c.v>S.seenV).slice(0,3);S.seenV=APPV;saveGame(true);if(!L.length)return;
+ const d=modal(`<div class="newsw"><div class="newsb">🔔 Update ist da!</div><h2>${L[0].t}</h2><div class="nlist">${L.map((c,i)=>`${i?`<div class="nver">Davor: ${c.t}</div>`:''}${c.it.map(x=>`<div class="nit"><span>${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}`).join('')}</div><button class="go big-btn" id="nwX" style="width:100%;margin-top:10px">Super!</button></div>`,'newsm');
+ confetti(60);sfx.lvl();d.querySelector('#nwX').onclick=()=>d.remove()}
+let UPD=0;function updCheck(){if(UPD||location.protocol==='file:'||window.__TEST)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>APPV&&!UPD){UPD=1;const b=document.createElement('button');b.className='updbar';b.innerHTML='🎉 <b>Neues Update ist da!</b><small>Tippen zum Laden</small>';b.onclick=()=>{try{saveGame()}catch(e){}location.reload()};document.body.appendChild(b);sfx.lvl()}}).catch(()=>{})}
+setInterval(updCheck,4*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});setTimeout(updCheck,8000);
 function embers(){const b=$('#bgfx');if(!b)return;b.innerHTML=Array.from({length:14},()=>`<i style="left:${R(0,100).toFixed(1)}%;--x:${R(-60,60)|0}px;animation-duration:${R(9,18).toFixed(1)}s;animation-delay:-${R(0,18).toFixed(1)}s;transform:scale(${R(.5,1.3).toFixed(2)})"></i>`).join('')}
 function initHeader(){$('#qbI').innerHTML=ICO.scroll;$('#stI').innerHTML=ICO.gear;$('#coinI').innerHTML=ICO.coin;setHud()}
 (()=>{const st=document.createElement('style');let c='';
