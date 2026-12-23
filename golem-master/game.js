@@ -443,11 +443,11 @@ function vMine(){const M=S.mn,cap=laCap(M.la.lv);
   <div class="shs"><div class="sbar"><i data-shs="${i}" style="width:${lv?x.st/cp*100:0}%"></i></div><small><span data-shn="${i}">${fmt(Math.floor(x.st))}</span>/${fmt(cp)} · ${(shRate(i,lv)*prodMult()*60).toFixed(0)}/Min</small></div>
   <button class="go shup" ${i===0&&lv===0?'id="buyMiner"':''} data-shup="${i}" data-cost="${c}"><small>${lv?`Lv ${lv}→${lv+1}`:'Miner holen'}${nm&&lv?' · +⛏':''}</small>${fmt(c)}<i class="co"></i></button></div>`}).join('');
  const nx=M.sh.length,dig=nx<ORES.length?`<div class="shaft dig" style="--oc:${ORES[nx].c}"><div class="shl"><b>${nx+1}</b><small>${ORES[nx].n}</small></div><div class="shw mut" style="font-size:13px">Neuer Schacht: hier liegt ${gemI(ORES[nx].c)} ${ORES[nx].n}</div><button class="go shup" id="dig" data-cost="${DEPTH[nx]}"><small>Graben</small>${fmt(DEPTH[nx])}<i class="co"></i></button></div>`:'';
- return `${tutOn()?'':todayCard()}<div class="mine"><div id="m3d" class="g3d m3d${G3fail?' fail':''}" ${G3fail?'':'data-keep'}>${mineScene()}</div></div>
+ return `<div class="mine"><div id="m3d" class="g3d m3d${G3fail?' fail':''}" ${G3fail?'':'data-keep'}>${mineScene()}</div></div>
  <div class="card lager"><div class="lgh"><h3 style="margin:0">🏠 Lager <small class="mut">Lv ${M.la.lv}</small></h3>
   <button class="mini" id="laUp" data-cost="${laCost(M.la.lv)}">Ausbauen ${fmt(laCost(M.la.lv))}<i class="co"></i></button></div><small class="mut">Der Aufzug bringt alles hierher. Ist es voll, stoppt die Mine.</small>
   <div class="sbar big"><i data-l2="lagw" style="width:${laSum()/cap*100}%"></i><span><b data-l2="lagn">${fmt(Math.floor(laSum()))}</b> / ${fmt(cap)}</span></div>
-  <button id="collect" class="go big-btn" style="width:100%;margin-top:8px">📦 Einsammeln</button>${tutOn()?'':M.mgr?`<div class="mgr on"><span>👷</span><div><b>Schicht-Manager</b><small class="mut">leert das Lager automatisch, wenn es voll ist${M.mgrN?' · schon '+fmt(Math.floor(M.mgrN))+' Erz':''}</small></div><button class="mini" id="mgrT">${M.mgrOn===false?'Aus':'An'}</button></div>`:`<div class="mgr"><span>👷</span><div><b>Schicht-Manager</b><small class="mut">leert das Lager automatisch, wenn es voll ist</small></div><button class="go mini" id="mgrBuy" data-cost="${mgrCost()}" ${S.mn.sh.length<3?'disabled':''}>${S.mn.sh.length<3?'ab 3 Schächten':fmt(mgrCost())+'<i class="co"></i>'}</button></div>`}</div>
+  <button id="collect" class="go big-btn" style="width:100%;margin-top:8px">📦 Einsammeln</button>${tutOn()||M.sh.length<2?'':M.mgr?`<div class="mgr on"><span>👷</span><div><b>Schicht-Manager</b><small class="mut">leert das Lager automatisch, wenn es voll ist${M.mgrN?' · schon '+fmt(Math.floor(M.mgrN))+' Erz':''}</small></div><button class="mini" id="mgrT">${M.mgrOn===false?'Aus':'An'}</button></div>`:`<div class="mgr"><span>👷</span><div><b>Schicht-Manager</b><small class="mut">leert das Lager automatisch, wenn es voll ist</small></div><button class="go mini" id="mgrBuy" data-cost="${mgrCost()}" ${S.mn.sh.length<3?'disabled':''}>${S.mn.sh.length<3?'ab 3 Schächten':fmt(mgrCost())+'<i class="co"></i>'}</button></div>`}</div>${tutOn()?'':todayCard()}
  <div class="tyc"><div class="elev"><div class="eshaft"><i class="ecab" style="animation-duration:${Math.max(.8,3/Math.sqrt(M.el.lv))}s"></i></div>
   <div class="row" style="justify-content:space-between;align-items:center;flex:1"><div><b>🛗 Aufzug</b> <small class="mut">Lv ${M.el.lv}</small><div class="mut" style="font-size:12px">${(elRate(M.el.lv)*60).toFixed(0)} Erz/Min nach oben</div></div>
   <button class="mini" id="elUp" data-cost="${elCost(M.el.lv)}">Schneller ${fmt(elCost(M.el.lv))}<i class="co"></i></button></div></div>
@@ -726,7 +726,7 @@ function lockPick(A){let pin=0,ok=0,x=0,dir=1,raf=0,last=performance.now();const
   if(pin>=P){cancelAnimationFrame(raf);setTimeout(()=>{d.remove();dgFinish(A,ok)},500)}}}
 const dgPrice=A=>Math.round(60*(1+A.d*.9)*(1+A.t*.4));
 function dgShop(A,disc){const mx=stats().hp,hp=A.hp===null?mx:A.hp,c=Math.round(dgPrice(A)*(disc?.5:1)),W=WORLDS[A.d];A.bought=A.bought||{};
- const offs=[['heal','🍖','Heilmahlzeit','Heilt 50 % deines Lebens',c,hp>=mx],['pot','🧪','Heiltrank','+1 Trank für Kämpfe',Math.round(c*1.5),A.nopot],['buf','💪','Kraft-Elixier','+20 % Schaden bis zum Endboss',c*2,A.buf>0],['arm','🔨','Rüstungsbrecher','Nächste Gegner-Rüstungen −1',Math.round(c*1.2),A.armB]];
+ const offs=[['heal','🍖','Heilmahlzeit','Heilt 50 % deines Lebens',c,hp>=mx],['pot','🧪','Heiltrank','+1 Trank für Kämpfe',Math.round(c*1.5),A.nopot],['buf','💪','Kraft-Elixier','+20 % Schaden bis zum Endboss',c*2,A.buf>0],['arm','🔨','Rüstungsbrecher',(A.arm||[]).some(x=>x>=A.f)?'Entfernt alle Rüstungen vor dir':'Keine gepanzerten Gegner mehr',Math.round(c*1.2),A.armB||!(A.arm||[]).some(x=>x>=A.f)]];
  const d=modal(`<div class="shoph"><div class="shopk">${monSVG({type:'goblin',c:'#c8a050'})}</div><div><h2>${disc?'Geheimer Händler':'Wandernder Händler'}</h2><p class="mut" style="margin:0">${disc?'Psst… alles zum halben Preis!':'Frische Ware für tapfere Golems!'}</p></div></div>
  <div class="xpb hpb" style="margin:8px 0"><i style="width:${hp/mx*100}%"></i><span>${ic('heart')} ${fmt(Math.round(hp))} / ${fmt(mx)}</span></div>
  <div class="shopl">${offs.map(([k,i,n,dd,pr,dis])=>`<button data-sh="${k}" data-pr="${pr}" ${dis||A.bought[k]||S.coins<pr?'disabled':''}><span class="shi">${i}</span><span><b>${n}</b><small>${dd}</small></span><em>${A.bought[k]?'✓':fmt(pr)+'<i class="co"></i>'}</em></button>`).join('')}</div>
@@ -759,12 +759,12 @@ function doRebirth(){const pr=(S.pr||0)+1,mgr=S.mn.mgr;golSave();
  saveGame();render();go('mine');screenBurst('#7ad36a');confetti(120);sfx.lvl();
  note(`♻ Wiedergeburt ${pr}!`,`<p style="text-align:center">Dein Golem ist neu geboren und dauerhaft stärker:</p><p style="text-align:center;font-size:18px"><b>+${15*pr} % Schaden · +${10*pr} % Leben · +${25*pr} % Münzen</b></p>`,'Los geht’s!')}
 function trophyModal(){const tr=S.troph||{},n=Object.keys(tr).length;
- const d=modal(`<h2>🏆 Trophäenregal</h2><p class="mut" style="text-align:center;margin:0 0 8px">${n}/${DGN} Endbosse besiegt</p><div class="trshelf">${WORLDS.slice(0,DGN).map((W,i)=>`<div class="trs${tr[i]?' on':''}"><div class="trped">${tr[i]?monSVG({type:W.boss[1],c:W.boss[2]}):'<span>?</span>'}</div><b>${tr[i]?W.boss[0]:'???'}</b><small>${W.n}</small></div>`).join('')}</div><button class="big-btn" id="trC" style="width:100%;margin-top:10px">Schließen</button>`);
+ const d=modal(`<h2>🏆 Trophäenregal</h2><p class="mut" style="text-align:center;margin:0 0 8px">${n}/${DGN} Endbosse besiegt · jede Trophäe: <b style="color:#ffd23a">+2 % Dungeon-Münzen</b> (jetzt +${n*2} %)</p><div class="trshelf">${WORLDS.slice(0,DGN).map((W,i)=>`<div class="trs${tr[i]?' on':''}"><div class="trped">${tr[i]?monSVG({type:W.boss[1],c:W.boss[2]}):'<span>?</span>'}</div><b>${tr[i]?W.boss[0]:'???'}</b><small>${W.n}</small></div>`).join('')}</div><button class="big-btn" id="trC" style="width:100%;margin-top:10px">Schließen</button>`);
  d.querySelector('#trC').onclick=()=>d.remove()}
 function dgFinish(A,picks){const d=A.d,t=A.t,k=dk(d,t),first=!dgClr(d,t),mx=stats().hp,hp=A.hp===null?mx:A.hp,r=hp/mx,stars=r>.6?3:r>.3?2:1;
  S.dg.wins++;S.dgy.clr[k]=(S.dgy.clr[k]||0)+1;if(!A.sweep){S.golW=S.golW||{};const gi=S.golem||'granit';S.golW[gi]=Math.max(S.golW[gi]||0,t+1)}const newStar=stars>(S.dgy.st[k]||0);S.dgy.st[k]=Math.max(S.dgy.st[k]||0,stars);gainXp(100+d*40+t*30);
  const m=(1+d*.9)*(1+t*.5),its=[];const mu=A.mut,ni=A.sweep?1:1+(first?1:0)+(A.bonus?1:0)+(picks>=3?1:0)+(mu==='feuer'||mu==='stein'?1:0)+(A.dotd?1:0);for(let i=0;i<ni;i++){const it=dgItem(d,t,i===0||picks>=3&&i===ni-1?'boss':'kampf');if(it)its.push(it)}
- const coins=Math.round(R(190,270)*m*(first?2:1)*(1+picks*.15)*(mu==='gold'?2:mu==='glas'?1.6:1)*(A.dotd?1.5:1)*(A.sweep?.5:1)*(1+.25*(S.pr||0))),gems=Math.round((8+t*4+d*2)*(first?2:1)*(mu==='eile'?1.5:1)*(A.dotd?1.5:1)*(A.sweep?.5:1))+(newStar?5*stars:0),rn=1+(A.bonus?1:0)+(t>=3?1:0)+(mu==='eile'?1:0);
+ const coins=Math.round(R(190,270)*m*(first?2:1)*(1+picks*.15)*(mu==='gold'?2:mu==='glas'?1.6:1)*(A.dotd?1.5:1)*(A.sweep?.5:1)*(1+.25*(S.pr||0))*(1+.02*Object.keys(S.troph||{}).length)),gems=Math.round((8+t*4+d*2)*(first?2:1)*(mu==='eile'?1.5:1)*(A.dotd?1.5:1)*(A.sweep?.5:1))+(newStar?5*stars:0),rn=1+(A.bonus?1:0)+(t>=3?1:0)+(mu==='eile'?1:0);
  const seaN=season()?seaGive(Math.round((6+t*3+d)*(A.sweep?.5:1)+(A.seaK||0)*4)):0;
  S.coins+=coins;S.gems+=gems;for(let i=0;i<rn;i++){const r_=pick(Object.keys(RUNES))+':'+(t>=3?2:1);S.runes[r_]=(S.runes[r_]||0)+1}
  const o=ORES[dgOre(d,t,'kampf')];const bars=Math.round(R(2,4)*(1+t*.5));S.bar[o.id]+=bars;
@@ -828,6 +828,7 @@ const TIPS={jump:['Fegen am Boden!','Zeigt das Zeichen einen <b>⬆ Pfeil</b>, f
  poison:['Vergiftet!','Gift kostet dich jede halbe Sekunde Leben, mehr als Brennen. Ein <b>Heiltrank</b> heilt dich davon.'],
  drain:['Schattenhand!','Treffer aus dem Schattenschlund saugen dir Ausdauer ab. Teil sie dir gut ein!'],
  tower:['Der Abgrund','Kämpfe Raum für Raum tiefer. Deine Leben bleiben zwischen den Räumen erhalten, nach jedem Sieg heilst du nur ein bisschen. Alle 5 Räume gibt es eine Kiste.'],
+ arm:['Gepanzerter Gegner! 🛡','Leichte Schläge prallen fast ab. Knacke die <b>Rüstung</b> mit <b>schweren Schlägen</b> oder deinem <b>Spezial</b> – danach ist der Gegner kurz betäubt!'],
  elite:['Elite-Gegner!','Goldene Gegner sind viel stärker, geben aber doppelte Beute und eine Kiste.']};
 function tip(k){S.tips.add(k);if(!F||F.auto)return;F.paused=true;const el=$('#ftip');el.hidden=false;el.innerHTML=`<div><b class="t">${TIPS[k][0]}</b>${TIPS[k][1]}<button class="go" id="tipOk" style="width:100%;margin-top:12px">Verstanden</button></div>`}
 function bgScene(w){const W=WORLDS[w];const deco=[
@@ -1016,7 +1017,7 @@ function step(dt){const T=F.t,P=F.P,E=F.E,en=F.en;
  P.kb*=.85;E.kb*=.85;F.shake*=.85;F.flash*=.9;
  const meet=en.arena?224:212;
  if(F.phase==='walk'){const ws=F.tower?.45:.17;P.x=Math.min(88,P.x+dt*ws);E.x=Math.max(meet,E.x-dt*ws);if(P.x>=88&&E.x<=meet){F.phase='fight';E.st='idle';E.t=T+1000;
-   if(en.boss&&!F.farm){big(en.n.toUpperCase(),'#ff4b3b');F.shake=14;sfx.boss();buzz(120);E.t=T+1600}else if(en.elite){big('ELITE!','#ffd23a');sfx.boss();if(!S.tips.has('elite'))tip('elite')}}return}
+   if(en.boss&&!F.farm){big(en.n.toUpperCase(),'#ff4b3b');F.shake=14;sfx.boss();buzz(120);E.t=T+1600}else if(en.elite){big('ELITE!','#ffd23a');sfx.boss();if(!S.tips.has('elite'))tip('elite')}if(en.arm){fxT(ecx(),40,'🛡 Gepanzert!','#9fd8ff',18);if(!S.tips.has('arm'))setTimeout(()=>F&&tip('arm'),700)}}return}
  if(F.phase!=='fight')return;
  // Statuseffekte
  if(T>=P.tick){P.tick=T+500;
@@ -1366,21 +1367,21 @@ function runePick(it,i){const have=Object.entries(S.runes).filter(([k,n])=>n>0).
 function runeCard(){const all=Object.keys(RUNES);return `<div class="card"><div class="sec"><h3>🔮 Runen</h3><span class="mut">3 gleiche verschmelzen von selbst</span></div>
  <div class="rgrid">${all.map(k=>[1,2,3].map(l=>{const key=k+':'+l,n=S.runes[key]||0;return `<div class="rcell ${n?'':'no'}">${runeI(key,30)}<b>${n}</b></div>`}).join('')).join('')}</div>
  <p class="mut" style="font-size:12px;margin:6px 0 0">Runen setzt du in die Sockel deiner Ausrüstung (Teil antippen). Ab Selten 1 Sockel, sehr seltene Teile 2.</p>
- <div class="sec" style="margin-top:12px"><b>💎 Edelsteine</b><span class="mut" style="font-size:12px">findest du beim Einsammeln in der Mine</span></div><div class="jwl">${Object.keys(JW).map(k=>{const n=(S.jw||{})[k]||0;return `<button data-jw="${k}" ${n?'':'disabled'}>${jwI(k,26)}<b>${n}</b><small>${JW[k].r?'→ '+RUNES[JW[k].r].n:'→ Rune II'}</small></button>`}).join('')}</div><p class="mut" style="font-size:12px;margin:4px 0 0">Antippen = zu einer Rune schleifen.</p></div>`}
+ <div class="sec" style="margin-top:12px"><b>💎 Edelsteine</b><span class="mut" style="font-size:12px">findest du beim Einsammeln in der Mine</span></div><div class="jwl">${Object.keys(JW).map(k=>{const n=(S.jw||{})[k]||0;return `<button data-jw="${k}" ${n?'':'disabled'}>${jwI(k,26)}<b>${n}</b><small>${JW[k].r?'→ '+RUNES[JW[k].r].n:'→ Rune II'}</small></button>`}).join('')}</div><div class="row" style="justify-content:space-between;align-items:center;margin-top:4px"><p class="mut" style="font-size:12px;margin:0">Antippen = zu einer Rune schleifen.</p>${Object.values(S.jw||{}).reduce((a,b)=>a+b,0)>1?'<button class="mini go" id="jwAll">Alle schleifen</button>':''}</div></div>`}
 const UPCH=[1,1,1,1,1,.85,.7,.55,.4,.3];
 const upCost=it=>{const u=it.up||0;return{c:Math.round(120*Math.pow(1.55,u)*(1+it.rar*.25)*(1+ORES.findIndex(o=>o.id===it.mat)*.35)),b:2+u*2}};
 function upBase(it){if(it.base===undefined)it.base=Math.round((it.dmg||it.hp||0)/(1+.08*(it.up||0)))}
-function upModal(it){upBase(it);const u=it.up||0,full=u>=10,c=upCost(it),o=ORE(it.mat),ch=full?0:UPCH[u],can=!full&&S.coins>=c.c&&S.bar[it.mat]>=c.b,k=it.dmg?'Schaden':'Leben',cur=it.dmg||it.hp,nxt=Math.round(it.base*(1+.08*(u+1)));
+function upModal(it){upBase(it);const u=it.up||0,full=u>=10,c=upCost(it),o=ORE(it.mat),ch=full?0:Math.min(1,UPCH[u]+(it.upF||0)*.05),can=!full&&S.coins>=c.c&&S.bar[it.mat]>=c.b,k=it.dmg?'Schaden':'Leben',cur=it.dmg||it.hp,nxt=Math.round(it.base*(1+.08*(u+1)));
  const d=modal(`<h2>⬆ Verstärken</h2><div class="upbox r${it.rar}"><div class="uppic">${itemSVG(it)}</div><div class="uplv">+${u}</div></div>
  <div class="upstat"><span>${k}</span><b>${fmt(cur)}</b>${full?'':`<i>→</i><b class="g">${fmt(nxt)}</b>`}</div>
  <div class="uptrack">${Array.from({length:10},(_,i)=>`<i class="${i<u?'ok':''}${i>=5?' rk':''}"></i>`).join('')}</div>
  ${full?'<p style="text-align:center">Maximal verstärkt! 💪</p>':`<div class="upinfo"><span>Kosten</span><b>${fmt(c.c)}<i class="co"></i> + ${c.b}× ${barI(o.c)} ${o.n}</b><span class="mut">(du hast ${S.bar[it.mat]})</span></div>
- <div class="upinfo"><span>Erfolgschance</span><b style="color:${ch>=1?'#7ad36a':ch>=.55?'#ffd23a':'#ff6a5a'}">${Math.round(ch*100)} %</b><span class="mut">${ch<1?'Misslingt es, sind Münzen und Barren weg, das Teil bleibt aber gleich.':'Sicher!'}</span></div>`}
+ <div class="upinfo"><span>Erfolgschance</span><b style="color:${ch>=1?'#7ad36a':ch>=.55?'#ffd23a':'#ff6a5a'}">${Math.round(ch*100)} %</b><span class="mut">${ch<1?'Misslingt es, sind Münzen und Barren weg, das Teil bleibt aber gleich. Jeder Fehlschlag gibt +5 % Glücksbonus.':'Sicher!'}${it.upF?` <b style="color:#7ad36a">🍀 Glücksbonus +${it.upF*5} %</b>`:''}</span></div>`}
  <div class="row" style="gap:8px;margin-top:10px"><button id="upB" style="flex:1">Zurück</button>${full?'':`<button id="upGo" class="go" style="flex:2" ${can?'':'disabled'}>⬆ Verstärken</button>`}</div>`);
  d.querySelector('#upB').onclick=()=>{d.remove();itemModal(it)};const g=d.querySelector('#upGo');
  if(g)g.onclick=()=>{if(!(S.coins>=c.c&&S.bar[it.mat]>=c.b))return;S.coins-=c.c;S.bar[it.mat]-=c.b;g.disabled=true;sfx.riser(.8);const bx=d.querySelector('.upbox');bx.classList.add('shk');
-  setTimeout(()=>{bx.classList.remove('shk');const ok=Math.random()<ch;if(ok){it.up=u+1;const v=Math.round(it.base*(1+.08*it.up));if(it.dmg)it.dmg=v;else it.hp=v;it.val=Math.round(it.val*1.12);trk('upgrade');bx.classList.add('okfx');sfx.reveal(Math.min(8,3+it.up/2));confetti(it.up>=6?50:20);buzz(60)}
-   else{bx.classList.add('failfx');sfx.bounce();buzz([30,40,30])}
+  setTimeout(()=>{bx.classList.remove('shk');const ok=Math.random()<ch;if(ok){it.up=u+1;it.upF=0;const v=Math.round(it.base*(1+.08*it.up));if(it.dmg)it.dmg=v;else it.hp=v;it.val=Math.round(it.val*1.12);trk('upgrade');bx.classList.add('okfx');sfx.reveal(Math.min(8,3+it.up/2));confetti(it.up>=6?50:20);buzz(60)}
+   else{it.upF=(it.upF||0)+1;bx.classList.add('failfx');sfx.bounce();buzz([30,40,30])}
    d.querySelector('.uplv').textContent='+'+(it.up||0);setTimeout(()=>{d.remove();upModal(it);toast(ok?`⬆ Verstärkt auf +${it.up}!`:'💥 Misslungen! Versuch es nochmal.')},900)},900)}}
 const GLY='ᔑʖᓵ↸ᒷ⎓⊣⍑╎⋮ꖌꖎᒲリ𝙹!¡ᑑ∷ᓭℸ⚍⍊∴ ̇/||⨅';
 function elOffer(it){if(it.slot!=='waffe')return null;if(!it.ofE){const k=pick(Object.keys(EL)),l=Math.max(1,Math.min(enMax(),1+Math.floor(Math.random()*enMax())));it.ofE={k,l,c:Math.round(400*Math.pow(l,1.8)*(1+it.rar*.15)*(1+S.w*.7))}}return it.ofE}
@@ -1441,12 +1442,13 @@ function colModal(){const best=S.cnt.bestR0??-1;
  d.querySelectorAll('[data-colget]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.colget,i=+k.slice(1),m=(k[0]==='c'?COLM:RARM)[i];if(S.colGot[k])return;S.colGot[k]=1;sfx.quest();confetti(40);d.remove();if(!giveRw(m[2],'Sammelbuch-Kiste')){toast(`📖 ${rwName(m[2])}`);colModal()}})}
 const SEAS=[{id:'winter',n:'Frostfest',ic:'❄',cur:'Schneeflocken',c:'#bfe8ff',from:[11,1],to:[0,6],foe:['Schneemann-Schleim','schleim','#f4fbff'],skin:'frostbart'},
  {id:'halloween',n:'Gruselnacht',ic:'🎃',cur:'Kürbisse',c:'#ff9a2a',from:[9,15],to:[10,2],foe:['Kürbis-Goblin','goblin','#ff8a1a'],skin:'kuerbis'}];
+function seaLeft(){const z=season();if(!z)return 0;const d=new Date(),y=d.getFullYear()+(z.to[0]<d.getMonth()?1:0),e=new Date(y,z.to[0],z.to[1],23,59);return Math.max(0,Math.ceil((e-d)/864e5))}
 function season(){const d=new Date(),m=d.getMonth(),day=d.getDate(),v=m*40+day;for(const z of SEAS){const a=z.from[0]*40+z.from[1],b=z.to[0]*40+z.to[1];if(a<=b?v>=a&&v<=b:v>=a||v<=b)return z}return null}
 function seaGive(n){const z=season();if(!z||tutOn())return 0;if(!S.sea||S.sea.k!==z.id)S.sea={k:z.id,n:0,b:{}};S.sea.n+=n;cnt('sea',n);return n}
 const SEAOFF=z=>[['skin',`${z.ic} Event-Skin`,'Exklusiver Golem-Skin',150],['chest','Event-Truhe','Kristall-Truhe',80],['gems','50 Kristalle','',60],['pot','3 Heiltränke','',30]];
 function seasonCard(){const z=season();if(!z||tutOn())return'';const n=(S.sea&&S.sea.k===z.id)?S.sea.n:0;
  return `<div class="card seac" style="--sc:${z.c}"><div class="seasnow">${Array.from({length:14},(_,i)=>`<i style="--x:${(i*7.3)%100}%;--d:${(i*.61)%4}s;--t:${5+(i*.7)%4}s">${z.ic==='❄'?'❄':'🦇'}</i>`).join('')}</div>
- <div class="sec"><h3>${z.ic} Event: ${z.n}</h3><b style="color:var(--sc)">${z.ic} ${fmt(Math.floor(n))}</b></div>
+ <div class="sec"><h3>${z.ic} Event: ${z.n}</h3><b style="color:var(--sc)">${z.ic} ${fmt(Math.floor(n))}</b></div><div class="mut" style="font-size:12px;margin-top:-2px">⏳ noch ${seaLeft()} ${seaLeft()===1?'Tag':'Tage'}</div>
  <p class="mut" style="margin:2px 0 8px;font-size:13px">${z.cur} bekommst du für Dungeon-Siege und Abgrund-Tiefen. Spezial-Gegner geben extra!</p>
  <button class="big-btn go" id="seaShop" style="width:100%">${z.ic} Event-Laden</button></div>`}
 function seaShop(){const z=season();if(!z)return;const n=S.sea&&S.sea.k===z.id?S.sea.n:0,b=(S.sea&&S.sea.b)||{};
@@ -1486,7 +1488,7 @@ function statTable(){const c=S.cnt,h=Math.floor((c.time||0)/3600),m=Math.floor((
 function profModal(){const d=modal(`<h2>Profil</h2><div class="pframe fr-${S.prof.f}"><div class="pfg">${golemSVG()}</div></div><div class="pname">${esc(GN())}</div><div class="ptitle">${titleN()}</div>
  <h3 style="margin:10px 0 6px">Titel</h3><div class="plist">${TITLES.map(([id,n,ok,how])=>{const u=ok();return `<button data-pt="${id}" class="${S.prof.t===id?'on':''}" ${u?'':'disabled'}><b>${n}</b><small>${u?(S.prof.t===id?'gewählt':'wählen'):'🔒 '+how}</small></button>`}).join('')}</div>
  <h3 style="margin:10px 0 6px">Rahmen</h3><div class="plist fr">${FRAMES.map(([id,n,c,ok,how])=>{const u=ok();return `<button data-pf="${id}" class="${S.prof.f===id?'on':''}" ${u?'':'disabled'} style="--fc:${c}"><i class="fdot fr-${id}"></i><b>${n}</b><small>${u?(S.prof.f===id?'gewählt':'wählen'):'🔒 '+how}</small></button>`}).join('')}</div>
- ${histCard()}<h3 style="margin:12px 0 6px">📊 Statistik</h3>${statTable()}
+ ${S.pr?`<div class="prb">♻ Wiedergeburt ${S.pr}: <b>+${15*S.pr} % Schaden · +${10*S.pr} % Leben · +${25*S.pr} % Münzen</b></div>`:''}${histCard()}<h3 style="margin:12px 0 6px">📊 Statistik</h3>${statTable()}
  <button class="big-btn" id="pfX" style="margin-top:10px">Schließen</button>`);
  d.querySelector('#pfX').onclick=()=>{d.remove();render()};
  d.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{S.prof.t=b.dataset.pt;sfx.tap();d.remove();profModal()});
@@ -1715,7 +1717,7 @@ const DQP=[['win',3,'Gewinne 3 Kämpfe'],['dgwin',1,'Schaffe einen Dungeon'],['f
 function dqRoll(){const t=dStr();if(S.dq&&S.dq.day===t)return S.dq;const pool=DQP.filter(q=>q[0]!=='tower'||towerOpen()),out=[];while(out.length<3){const q=pick(pool);if(!out.some(x=>x.k===q[0]))out.push({k:q[0],n:q[1],p:0,t:q[2]})}S.dq={day:t,l:out,got:false};return S.dq}
 function dqCard(){if(tutOn())return'';const D=dqRoll(),n=D.l.filter(q=>q.p>=q.n).length,all=n===3;
  return `<div class="card dqc${all&&!D.got?' rdy':''}"><div class="sec"><h3>📋 Tages-Kette</h3><span class="mut">${D.got?'✓ erledigt · morgen neu':n+'/3'}</span></div>
- <div class="dql">${D.l.map((q,i)=>`<div class="dqi${q.p>=q.n?' ok':''}"><span class="dqn">${q.p>=q.n?'✓':i+1}</span><span>${q.t}</span><small>${Math.min(q.p,q.n)}/${q.n}</small></div>${i<2?'<i class="dqlink"></i>':''}`).join('')}</div>
+ <div class="dql">${D.l.map((q,i)=>`<div class="dqi${q.p>=q.n?' ok':''}"><span class="dqn">${q.p>=q.n?'✓':i+1}</span><span>${q.t}</span><small>${Math.min(q.p,q.n)}/${q.n}${!D.sw&&q.p<q.n&&!D.got?` <button class="dqsw" data-dqsw="${i}" aria-label="Aufgabe tauschen">🔄</button>`:''}</small></div>${i<2?'<i class="dqlink"></i>':''}`).join('')}</div>
  ${D.got?'':`<button class="${all?'go ':''}big-btn" id="dqGo" style="width:100%;margin-top:8px" ${all?'':'disabled'}>${all?'🎁 Bonus-Truhe öffnen!':'🎁 Alle 3 = Gold-Truhe'}</button>`}</div>`}
 function initQuests(){if(!S.quests.length){for(let i=0;i<3;i++)S.quests.push(newQuest())}}
 function trk(k,v=1){if(tutOn())return;{const D=dqRoll();for(const q of D.l)if(q.k===k&&q.p<q.n){q.p=Math.min(q.n,q.p+v);if(q.p>=q.n)setTimeout(()=>{toast(`📋 Tages-Kette: ${q.t} ✓`);if(D.l.every(x=>x.p>=x.n))setTimeout(()=>toast('🎁 Tages-Kette komplett! Truhe wartet.'),900)},600)}}for(const q of S.quests){if(q.k!==k||q.p>=q.n)continue;const d=QP.find(x=>x.k===k);q.p=d.max?Math.max(q.p,v):Math.min(q.n,q.p+v);
@@ -1767,7 +1769,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>🫲 Linkshänder (Joystick rechts)</span><button id="tLefty">${S.lefty?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
  <h3 style="margin:12px 0 4px">💾 Spielstand sichern</h3><p class="mut" style="margin:0 0 8px">Wird automatisch auf diesem Gerät gespeichert. Für ein neues Handy: Code kopieren und dort einfügen.</p>
- <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v5.4</p>`);
+ <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v5.5</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -1923,6 +1925,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.id==='mgrBuy'){const c=mgrCost();if(S.coins<c||S.mn.sh.length<3)return;S.coins-=c;S.mn.mgr=1;S.mn.mgrOn=true;sfx.lvl();confetti(30);toast('👷 Schicht-Manager eingestellt!');return render()}
  if(t.id==='mgrT'){S.mn.mgrOn=S.mn.mgrOn===false;sfx.tap();return render()}
  if(t.id==='furnSl'){const c=slCost();if(!c||S.coins<c)return;S.coins-=c;S.furn.sl=(S.furn.sl||1)+1;sfx.lvl();confetti(30);toast(`🔥 Ofen hat jetzt ${S.furn.sl} Plätze!`);return render()}
+ if(t.id==='jwAll'){let n=0;for(const k in S.jw||{})while(S.jw[k]>0){S.jw[k]--;const r=JW[k].r?JW[k].r+':1':pick(Object.keys(RUNES))+':2';S.runes[r]=(S.runes[r]||0)+1;n++}sfx.reveal(6);confetti(25);toast(`🔮 ${n} Edelsteine zu Runen geschliffen!`);return render()}
  if(t.dataset.jw){const k=t.dataset.jw;if(!(S.jw&&S.jw[k]>0))return;S.jw[k]--;const r=JW[k].r?JW[k].r+':1':pick(Object.keys(RUNES))+':2';S.runes[r]=(S.runes[r]||0)+1;sfx.reveal(4);buzz(30);toast(`🔮 ${JW[k].n} geschliffen: ${RUNES[r.split(':')[0]].n}-Rune ${'I'.repeat(+r.split(':')[1])}`);return render()}
  if(t.id==='furnUp'){const c=furnCost();if(S.coins<c)return;S.coins-=c;S.furn.lv++;sfx.lvl();toast(`${ic('fire')} Ofen Stufe ${S.furn.lv}!`);return render()}
  if(t.id==='fClr'){fm=emptyM();return render()}
@@ -1949,7 +1952,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.classList.contains('minus')){fm[ds.o]--;return render()}
  if(t.id==='forgeGo')return forgeGame();
   if(t.id==='tipOk'){if(F){F.paused=false;F.last=performance.now()}const ft=$('#ftip');ft.hidden=true;ft.innerHTML='';return}
- if(t.id==='lvlUp'){S.coins-=lvlCost();S.lvl++;sfx.lvl();confetti(30);screenBurst();buzz([20,30,50]);toast(`⬆ ${GN()} ist jetzt Level ${S.lvl}! +1 Talentpunkt`);if(S.lvl===20||S.lvl===40){setTimeout(()=>{confetti(140);sfx.reveal(15);buzz([60,40,120]);note(`EVOLUTION! 🧬`,`<div class="evob">${golemSVG()}</div><p><b>${GN()}</b> ist jetzt ein <b style="color:var(--glow)">${EVOS[evo()]}</b>!</p><p>+${evo()===1?10:25} % Leben und Schaden, neues Aussehen.</p>`,'Mächtig!')},300)}return render()}
+ if(t.id==='lvlUp'){S.coins-=lvlCost();S.lvl++;sfx.lvl();confetti(30);screenBurst();buzz([20,30,50]);toast(`⬆ ${GN()} ist jetzt Level ${S.lvl}! +1 Talentpunkt`);{const sk=SKINS.find(x=>x.gt===(S.golem||'granit')&&x.un.gl===S.lvl);if(sk)setTimeout(()=>{confetti(60);sfx.reveal(8);note('Neuer Skin! 🎨',`<div class="evob">${golemSVG(sk.id,{})}</div><p><b>${sk.n}</b> ist jetzt für ${GOLS[S.golem||'granit'].n} freigeschaltet.</p>`,'Anziehen!',()=>{S.skin=sk.id;render()})},S.lvl===20||S.lvl===40?2600:400)}if(S.lvl===20||S.lvl===40){setTimeout(()=>{confetti(140);sfx.reveal(15);buzz([60,40,120]);note(`EVOLUTION! 🧬`,`<div class="evob">${golemSVG()}</div><p><b>${GN()}</b> ist jetzt ein <b style="color:var(--glow)">${EVOS[evo()]}</b>!</p><p>+${evo()===1?10:25} % Leben und Schaden, neues Aussehen.</p>`,'Mächtig!')},300)}return render()}
  if(ds.f){invF=ds.f;return render()}
  if(ds.item){itemModal(item(+ds.item));return}
  if(S.tab==='shop'&&shopClick(t,ds))return;
@@ -1971,6 +1974,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.id==='tFree'){if(S.free.n<1)return toast('Die nächste Gratis-Kiste lädt noch.');freeClaim();return render()}
  if(t.id==='tCol')return colModal();
  if(t.id==='seaShop')return seaShop();
+ if(t.dataset.dqsw!==undefined){const D=dqRoll();if(D.sw)return;const i=+t.dataset.dqsw,pool=DQP.filter(q=>(q[0]!=='tower'||towerOpen())&&!D.l.some(x=>x.k===q[0]));if(!pool.length)return;const q=pick(pool);D.l[i]={k:q[0],n:q[1],p:0,t:q[2]};D.sw=1;sfx.tap();toast('🔄 Aufgabe getauscht (1× am Tag)');return render()}
  if(t.id==='dqGo'){const D=dqRoll();if(D.got||!D.l.every(q=>q.p>=q.n))return;D.got=true;cnt('dq');S.gems+=10;render();return chest('Tages-Kette','gold')}
  if(false){note('Tagesgeschenk 🎁','<p>+25<i class="co"></i> und eine Kiste!</p><p class="mut">Im echten Spiel gibt es jeden Tag ein Geschenk, das mit jedem Tag in Folge besser wird.</p>','Kiste öffnen',()=>chest('Tages-Kiste'))}
 });

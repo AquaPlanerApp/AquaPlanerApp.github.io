@@ -882,3 +882,5 @@ body[data-sea=halloween]:not(.infight)::after{content:'';position:fixed;inset:0;
 .sbat .sboom{bottom:25%;left:30%}
 .sbat .sfloor{height:16%}
 .pass .pr{min-height:44px!important}
+.dqsw{min-height:30px;min-width:34px;padding:0 6px;margin-left:4px;font-size:14px;background:#3a2e22}
+.prb{background:linear-gradient(90deg,#1e3a1a,#2a2018);border:1px solid #7ad36a;border-radius:12px;padding:8px 10px;font-size:13px;margin:10px 0 0}
