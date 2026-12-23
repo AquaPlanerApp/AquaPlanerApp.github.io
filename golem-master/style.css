@@ -1122,3 +1122,9 @@ nav button svg{width:30px;height:30px}
 main.enter>*{animation-duration:.42s}
 @media (prefers-reduced-motion:reduce){body::before,button.go,.qbar i,.xpb i{animation:none!important}}
 .lowfx body::before{animation:none}
+/* kompaktere Beute-Karten */
+.loot{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+.lcard{padding:6px 4px;border-width:2px;border-radius:12px;gap:2px;font-size:13px}
+.lcard .lic{height:40px;width:40px;font-size:28px}.lcard .gem{width:34px;height:34px}
+.lcard small{font-size:11px;line-height:1.15}
+.cmodal .loot .lcard .lic{height:52px;width:52px}
