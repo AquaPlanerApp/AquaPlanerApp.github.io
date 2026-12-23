@@ -1792,7 +1792,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>🫲 Knöpfe links</span><button id="tLefty">${S.lefty?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
  <h3 style="margin:12px 0 4px">💾 Spielstand sichern</h3><p class="mut" style="margin:0 0 8px">Wird automatisch auf diesem Gerät gespeichert. Für ein neues Handy: Code kopieren und dort einfügen.</p>
- <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v6.0</p>`);
+ <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v6.1</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -1805,7 +1805,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
   if(t.id==='tLefty'){S.lefty=!S.lefty;t.textContent=S.lefty?'An':'Aus';document.body.classList.toggle('lefty',!!S.lefty);saveGame(true)}
   if(t.id==='svCopy'){saveGame(true);const c=saveCode();const done=()=>toast('📋 Speicher-Code kopiert! Gut aufbewahren.');try{navigator.clipboard.writeText(c).then(done,()=>codeModal(c))}catch(e){codeModal(c)}}
   if(t.id==='svPaste'){d.remove();loadCodeModal()}
-  if(t.id==='svShare'){saveGame(true);navigator.share({title:'Golem Crawler Spielstand',text:saveCode()}).catch(()=>{})}
+  if(t.id==='svShare'){saveGame(true);navigator.share({title:'Golem Master Spielstand',text:saveCode()}).catch(()=>{})}
   if(t.id==='newGame'){d.remove();const c=modal(`<h2>Neues Spiel?</h2><p>Dein ganzer Fortschritt wird gelöscht: Golem, Ausrüstung, Erze und Münzen. Das kann man nicht rückgängig machen.</p><div class="row" style="justify-content:center"><button id="ngNo">Abbrechen</button><button class="go" id="ngYes">Ja, alles löschen</button></div>`);
    c.querySelector('#ngNo').onclick=()=>{c.remove();render()};c.querySelector('#ngYes').onclick=()=>{try{localStorage.removeItem(SAVE)}catch(e){}S.name='';location.reload()}}
   if(t.id==='sClose'){d.remove();render()}})}
@@ -2031,7 +2031,7 @@ setInterval(()=>{const n=performance.now();{let dt=(n-lastT)/1000*((window.__TES
 document.body.classList.add('booting');nav();render();
 const IDEAS=['Granitor','Kraxx','Steinbart','Magmor','Felsi','Titanus','Rumbel','Kolossus','Obsidor','Krachbumm','Ambosso','Gromm'];
 function nameModal(first){
- const d=modal(`${first?'<h2>Willkommen bei Golem Crawler! ⚒</h2>':'<h2>Neuer Name</h2>'}<div style="width:140px;margin:0 auto">${golemSVG()}</div>
+ const d=modal(`${first?'<h2>Willkommen bei Golem Master! ⚒</h2>':'<h2>Neuer Name</h2>'}<div style="width:140px;margin:0 auto">${golemSVG()}</div>
  <p>${first?'Das ist <b>dein Golem</b>. Noch ist er schwach und hat nichts in der Hand. <b>Wie soll er heißen?</b>':'Wie soll dein Golem heißen?'}</p>
  <div class="row" style="flex-wrap:nowrap"><input id="gName" maxlength="16" autocomplete="off" placeholder="Name eingeben" value="${esc(S.name)}" style="flex:1;font:inherit;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:0"><button id="dice" aria-label="Namen vorschlagen" style="font-size:22px">🎲</button></div>
  <p class="mut" style="margin:6px 0 0">Max. 16 Zeichen. Kein Plan? Tipp auf den Würfel.</p>
@@ -2046,13 +2046,14 @@ function nameModal(first){
  if(!first)setTimeout(()=>inp.focus(),50)}
 document.addEventListener('click',e=>{if(e.target.closest('#rename'))nameModal(false)});
 function splash(){const sp=document.createElement('button');sp.id='splash';sp.className='splashbtn';sp.setAttribute('aria-label','Spiel starten');
- sp.innerHTML=`<div><div class="logo">GOLEM<b>CRAWLER</b></div><div class="sgolem"><div id="g3s" class="g3d">${golemSVG('lava',{})}</div></div><div class="tap">Tippe zum Starten</div><div class="sub">Steig hinab. Kämpfe. Werde zur Legende.</div></div><div class="sbat" aria-hidden="true"><div class="sbg">${golemSVG('granit',{})}</div><div class="smon m1">${monSVG({type:'schleim',c:'#7fcf5a'})}</div><div class="smon m2">${monSVG({type:'bat',c:'#8a7a9a'})}</div><div class="smon m3">${monSVG({type:'goblin',c:'#6aa84f'})}</div><div class="sboom"></div><div class="sfloor"></div></div>`;
+ sp.innerHTML=`<div><div class="logo">GOLEM<b>MASTER</b></div><div class="sgolem"><div id="g3s" class="g3d">${golemSVG('lava',{})}</div></div><div class="tap">Tippe zum Starten</div><div class="sub">Steig hinab. Kämpfe. Werde zur Legende.</div></div><div class="sbat" aria-hidden="true"><div class="sbg">${golemSVG('granit',{})}</div><div class="smon m1">${monSVG({type:'schleim',c:'#7fcf5a'})}</div><div class="smon m2">${monSVG({type:'bat',c:'#8a7a9a'})}</div><div class="smon m3">${monSVG({type:'goblin',c:'#6aa84f'})}</div><div class="sboom"></div><div class="sfloor"></div></div>`;
  const sv=loadSave();if(sv)sp.querySelector('.tap').textContent='Tippe zum Weiterspielen';
  setTimeout(()=>g3el('g3s',()=>({skinId:'lava',skin:{b:'#3c2b26',d:'#1d1311',l:'#5c4239',core:'#ff5a1a',crack:'#ff7a2a',moss:null},lv:15,eq:{waffe:{bp:'runenklinge',c:'#f2c230',d:'#8e630a',l:'#fff3a8',gem:'#ff4d6d',el:{k:'feuer',c:'#ff6a1a'}},schild:{bp:'drachenschild',c:'#9aa7b4',d:'#4c5763',l:'#e1e8ef',gem:'#ffb020',el:null},helm:{bp:'hoerner',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null},ruestung:{bp:'platte',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null}}}),{spin:true,rotY:-.35,camZ:9.4}),30);
  sp.onclick=e=>{e.stopPropagation();ac();sfx.lvl();sp.disabled=true;let t=null;if(sv){t=applySave(sv);nav();render();tutHL()}document.body.classList.remove('booting');sp.classList.add('out');setTimeout(()=>{sp.remove();
   if(sv){const g=offlineGain(t);if(g)welcomeBack(g);else tutHL();setTimeout(newsPopup,1800)}else{S.seenV=APPV;nameModal(true)}},450)};document.body.append(sp)}
-const APPV=60;
+const APPV=61;
 const CHANGES=[
+ {v:61,t:'Wieder Golem Master!',it:[['🗿','Alter Name zurück','Das Spiel heißt wieder Golem Master – Dungeons, Mine & alles andere bleiben gleich']]},
  {v:60,t:'Fehler behoben',it:[['🐞','Kein Tutorial-Blitzen','Beim Öffnen des Spiels taucht das Tutorial nicht mehr kurz auf'],['⚡','Schnellerer Start','Dein Spielstand ist schon geladen, wenn der Startbildschirm verschwindet']]},
  {v:59,t:'Ein-Finger-Steuerung',it:[['👆','Alles auf einer Seite','Angriff, Block, Ausweichen & Springen liegen im Bogen um den Daumen'],['⇄','Seite wechseln','Tippe im Kampf auf „Seite“ – die Knöpfe springen nach links oder rechts'],['⚙','Lieber Joystick?','In den Einstellungen kannst du die alte Steuerung zurückholen']]},
  {v:58,t:'Schächte ausschalten & Update-Hinweise',it:[['⏸','Schächte ausschalten','Tippe bei einem Schacht auf „Aus“ – dann holt der Aufzug nur noch die wertvollen Erze'],['🔔','Update-Hinweise','Ab jetzt siehst du sofort, wenn es ein neues Update gibt – und was neu ist']]},
