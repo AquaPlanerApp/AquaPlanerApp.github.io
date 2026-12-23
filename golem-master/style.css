@@ -1070,3 +1070,55 @@ body[data-sea=sommer]:not(.infight)::after{content:'';position:fixed;inset:0;poi
 .bf-thron{font-size:44px}.bgol{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);width:120px;height:150px}.bgol img,.bgol svg{width:100%;height:100%;object-fit:contain}
 .bshop{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.bshop button{display:flex;flex-direction:column;align-items:center;padding:6px 2px;min-height:0;gap:1px}.bshop span{font-size:24px}.bshop b{font-size:10px;line-height:1.1;text-align:center}.bshop small{font-size:10px}
 .bshop button.own{border-color:#7ad36a;opacity:.75}
+/* ================= DESIGN 3.0 ================= */
+:root{--gold:#ffc85a;--gold2:#c8873a;--stone1:#3c3128;--stone2:#251d17}
+html{background:#080605}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(60% 40% at 0% 55%,#ff8a2a1a,transparent 70%),radial-gradient(60% 40% at 100% 45%,#ff8a2a1a,transparent 70%),
+ radial-gradient(120% 70% at 50% 0%,#3a2414 0%,transparent 60%),radial-gradient(140% 90% at 50% 120%,#1a0f08,transparent 60%),
+ repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 46px),repeating-linear-gradient(90deg,#00000030 0 2px,transparent 2px 92px),
+ linear-gradient(#140e0a,#0a0705);animation:torch 3.2s ease-in-out infinite alternate}
+@keyframes torch{0%{filter:brightness(1)}40%{filter:brightness(1.12)}70%{filter:brightness(.95)}100%{filter:brightness(1.08)}}
+/* Karten: gemeißelte Steinplatten mit Goldkante */
+.card{border:2px solid #6a5240;border-radius:22px;box-shadow:0 6px 0 #0e0a08,0 14px 30px #000a,inset 0 1px 0 #ffffff24,inset 0 0 0 1px #ffc85a14,inset 0 -3px 0 #0005,inset 0 18px 30px -18px #ffd08a22}
+.card::before{content:'';position:absolute;left:50%;top:-7px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,#ffe08a,#b8762a);border:2px solid #2a1c10;border-radius:3px;box-shadow:0 0 10px #ffb03a66;pointer-events:none;opacity:.9}
+.card h3{color:#ffe7bf;text-shadow:0 2px 0 #000,0 0 14px #ffb03a40}
+.card .sec{padding-bottom:6px;border-bottom:1px solid #ffffff10;margin-bottom:6px}
+/* Knöpfe */
+button{background:linear-gradient(#4c3c2e,#2c231b);border-color:#6a5442;box-shadow:0 4px 0 #100b08,inset 0 1px 0 #ffffff2a,inset 0 -2px 0 #0005}
+button:disabled{filter:saturate(.4) brightness(.8)}
+button.go{background:linear-gradient(#ffc060 0%,#ff9a2a 35%,#ec5f10 100%);border:2px solid #ffdc94;box-shadow:0 5px 0 #8a3004,0 8px 18px #ff6a1a40,inset 0 2px 0 #fff0c0,inset 0 -3px 0 #b8400844}
+button.go:not(:disabled){animation:goGlow 2.6s ease-in-out infinite}
+@keyframes goGlow{50%{box-shadow:0 5px 0 #8a3004,0 8px 26px #ff8a2a88,inset 0 2px 0 #fff0c0,inset 0 -3px 0 #b8400844}}
+.big-btn{border-radius:18px}
+/* Kopfzeile & Leisten */
+header{background:linear-gradient(#241a12,#0d0907);box-shadow:0 8px 24px #000c}
+.ore{background:linear-gradient(#ffffff12,#0000 60%),#000a;border:1px solid #6a5442;box-shadow:inset 0 1px 0 #ffffff1a,0 2px 6px #0008}
+#coins{background:linear-gradient(#ffffff14,#0000 55%),#000c;border-color:#c8873a}
+nav{background:linear-gradient(#2a1f15f2,#0c0907f8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 -8px 24px #000c}
+nav button{border-radius:18px;background:linear-gradient(#3a2e22,#211912);border:1px solid #5a4636}
+nav button.on{background:linear-gradient(#ffb44a,#e2600f);border-color:#ffe0a0;color:#2a1203}
+nav button svg{width:30px;height:30px}
+/* Balken mit Bewegung */
+.qbar,.xpb,.lbar,.hp{box-shadow:inset 0 2px 4px #000a}
+.qbar i,.xpb i{background-image:linear-gradient(#ffffff40,#ffffff00 55%),repeating-linear-gradient(-45deg,#ffffff1a 0 8px,transparent 8px 16px),linear-gradient(90deg,var(--hot),var(--glow));background-size:auto,32px 32px,auto;animation:bstripe 1.2s linear infinite}
+.xpb i{background-image:linear-gradient(#ffffff40,#ffffff00 55%),repeating-linear-gradient(-45deg,#ffffff1a 0 8px,transparent 8px 16px),linear-gradient(90deg,#7a3aff,#c87aff)}
+.xpb.hpb i{background-image:linear-gradient(#ffffff40,#ffffff00 55%),repeating-linear-gradient(-45deg,#ffffff1a 0 8px,transparent 8px 16px),linear-gradient(90deg,#2a9a3a,#7ad36a)}
+@keyframes bstripe{to{background-position:0 0,32px 0,0 0}}
+/* Fenster */
+.modal{background:radial-gradient(80% 60% at 50% 40%,#3a1e0a99,#000d 70%)}
+.box{background:radial-gradient(120% 60% at 50% 0%,#4a3a2c,transparent 70%),repeating-linear-gradient(115deg,#ffffff04 0 2px,transparent 2px 8px),linear-gradient(#352a21,#221a14)}
+.box>h2:first-child{background:linear-gradient(#ffc060,#ff8a2a 45%,#d9480f);border:2px solid #ffe0a0;box-shadow:0 5px 0 #7a2c05,0 10px 24px #000a,0 0 24px #ff8a2a55;letter-spacing:.5px}
+.box>h2:first-child::before,.box>h2:first-child::after{content:'✦';color:#fff3c8;font-size:14px;margin:0 8px;vertical-align:middle;text-shadow:0 0 8px #fff}
+.toast{border:2px solid #ffd27a;background:linear-gradient(#4a3420f5,#24180ef5);box-shadow:0 6px 22px #000c,0 0 18px #ffb03a44,inset 0 1px 0 #ffffff2a;border-radius:16px}
+/* 2D-Grafiken plastischer */
+.lcard svg,.inv svg,.slot svg,.bpic svg,.mon svg,.foe svg,.dgfoe svg,.rushl svg,.trped svg,.papic svg,.kimg svg,.cgimg svg{filter:drop-shadow(0 3px 2px #0009) drop-shadow(0 0 1px #000) saturate(1.12)}
+.inv button,.lcard{background-image:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--rc,var(--lc,#5e4a39)) 30%,transparent),transparent 70%)}
+.inv button{box-shadow:0 3px 0 #0a0705,inset 0 1px 0 #ffffff1c}
+/* Mine */
+.shl{min-width:52px}.shtg{font-size:10px;padding:2px 5px;min-height:28px}
+.mevc,.mgr,.asc,.ordc{backdrop-filter:none}
+/* Tab-Wechsel: weiches Einblenden */
+main.enter>*{animation-duration:.42s}
+@media (prefers-reduced-motion:reduce){body::before,button.go,.qbar i,.xpb i{animation:none!important}}
+.lowfx body::before{animation:none}

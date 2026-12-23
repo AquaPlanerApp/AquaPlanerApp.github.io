@@ -474,6 +474,7 @@ export function mount(el, cfg, opts = {}) {
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const cv = renderer.domElement; cv.className = 'g3dc'; el.appendChild(cv);
+  const bloom = makeBloom(renderer, { alpha: true, strength: .35, threshold: 1.25 });
   const scene = new THREE.Scene(); scene.environment = envMap(renderer);
   const cam = new THREE.PerspectiveCamera(opts.fov || 32, 1, 0.1, 60);
   scene.add(new THREE.HemisphereLight('#ffe6cc', '#2a1a10', 0.7));
@@ -582,7 +583,7 @@ export function mount(el, cfg, opts = {}) {
       fitZ = Math.max(opts.camZ ? opts.camZ * .8 : 7, need); if (!czS) czS = fitZ; }
     czS += (fitZ - czS) * Math.min(1, dt * 3); const cz = czS, cy = opts.camY || 2.6;
     cam.position.set((Math.random() - 0.5) * shake * 0.08, cy + (Math.random() - 0.5) * shake * 0.08, cz); cam.lookAt(0, opts.lookY || 1.85, 0);
-    renderer.render(scene, cam);
+    bloom.render(scene, cam);
   }
   requestAnimationFrame(frame);
   function destroy() { if (!alive) return; alive = false; ro.disconnect(); io.disconnect(); renderer.dispose(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cv.remove(); }
@@ -635,13 +636,14 @@ export function mountItem(el, it, opts = {}) {
   cv.addEventListener('pointerup', () => { drag = null; });
   function size() { const w = el.clientWidth || 200, h = el.clientHeight || 200; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   size(); const ro = new ResizeObserver(size); ro.observe(el);
+  let bloomP = null;
   function frame(now) {
     if (!alive) return; if (!el.isConnected) { destroy(); return; } requestAnimationFrame(frame);
     const t = (now - t0) / 1000; if (!drag) { rot += vel; vel += (0.012 - vel) * 0.02; }
     const intro = Math.min(1, t / 0.6); piv.scale.setScalar(0.3 + 0.7 * (1 - Math.pow(1 - intro, 3))); piv.rotation.set(Math.sin(t * 0.9) * 0.15, rot + (1 - intro) * 4, 0); piv.position.y = Math.sin(t * 1.6) * 0.06;
     for (let i = 0; i < n; i++) { const p = sd[i], ph = (t * 0.3 + p[2]) % 1; pos[i * 3] = Math.cos(p[0] + t * 0.6) * p[1]; pos[i * 3 + 1] = -1.2 + ph * 2.6; pos[i * 3 + 2] = Math.sin(p[0] + t * 0.6) * p[1]; }
     geo.attributes.position.needsUpdate = true; halo.material.opacity = 0.28 + Math.sin(t * 2) * 0.1;
-    renderer.render(scene, cam);
+    (bloomP || (bloomP = makeBloom(renderer, { alpha: true, strength: .4, threshold: 1.2 }))).render(scene, cam);
   }
   requestAnimationFrame(frame);
   function destroy() { if (!alive) return; alive = false; ro.disconnect(); renderer.dispose(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cv.remove(); }
@@ -697,10 +699,40 @@ export function mountChest(el, c) {
   };
 }
 
+/* ---------- Bloom (Leuchten) ---------- */
+export function makeBloom(renderer, opt = {}) {
+  const vs = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+  const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), qs = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; qs.add(quad);
+  const bright = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, th: { value: opt.threshold ?? .9 } }, vertexShader: vs, toneMapped: false, depthTest: false,
+    fragmentShader: 'uniform sampler2D t;uniform float th;varying vec2 vUv;void main(){vec4 c=texture2D(t,vUv);float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c.rgb*smoothstep(th,th+.5,l),1.);}' });
+  const blur = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, d: { value: new THREE.Vector2() } }, vertexShader: vs, toneMapped: false, depthTest: false,
+    fragmentShader: 'uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb*.227;c+=(texture2D(t,vUv+d*1.384).rgb+texture2D(t,vUv-d*1.384).rgb)*.316;c+=(texture2D(t,vUv+d*3.23).rgb+texture2D(t,vUv-d*3.23).rgb)*.07;gl_FragColor=vec4(c,1.);}' });
+  const comp = new THREE.ShaderMaterial({ uniforms: { s: { value: null }, b: { value: null }, b2: { value: null }, k: { value: opt.strength ?? .75 }, vg: { value: opt.vignette ?? 0 }, sat: { value: opt.sat ?? 1.08 } }, vertexShader: vs, depthTest: false, transparent: !!opt.alpha,
+    fragmentShader: 'uniform sampler2D s,b,b2;uniform float k,vg,sat;varying vec2 vUv;void main(){vec4 c=texture2D(s,vUv);float L=dot(c.rgb,vec3(.299,.587,.114));c.rgb=mix(vec3(L),c.rgb,sat);c.rgb*=mix(1.,smoothstep(.85,.3,length(vUv-.5)),vg);vec3 bl=(texture2D(b,vUv).rgb+texture2D(b2,vUv).rgb*.8)*k;float a=clamp(c.a+max(bl.r,max(bl.g,bl.b))*.6,0.,1.);gl_FragColor=vec4(c.rgb+bl,a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
+  if (opt.alpha) comp.blending = THREE.NoBlending;
+  let W = 0, H = 0, rtS, rA, rB, qA, qB; const v2 = new THREE.Vector2();
+  const mk = (w, h, ms) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: ms || 0 });
+  function ensure() { renderer.getDrawingBufferSize(v2); const w = Math.max(2, v2.x | 0), h = Math.max(2, v2.y | 0); if (w === W && h === H) return; W = w; H = h; [rtS, rA, rB, qA, qB].forEach(r => r && r.dispose());
+    rtS = mk(w, h, 4); rA = mk(w >> 1, h >> 1); rB = mk(w >> 1, h >> 1); qA = mk(w >> 2, h >> 2); qB = mk(w >> 2, h >> 2); }
+  function pass(mat, out) { quad.material = mat; renderer.setRenderTarget(out); renderer.render(qs, ortho); }
+  function blurTo(src, a, b, w, h) { blur.uniforms.t.value = src.texture; blur.uniforms.d.value.set(1 / w, 0); pass(blur, b); blur.uniforms.t.value = b.texture; blur.uniforms.d.value.set(0, 1 / h); pass(blur, a); }
+  return {
+    render(scene, cam) {
+      ensure(); const ac = renderer.autoClear; renderer.autoClear = true;
+      renderer.setRenderTarget(rtS); renderer.clear(); renderer.render(scene, cam);
+      bright.uniforms.t.value = rtS.texture; pass(bright, rA); blurTo(rA, rA, rB, W >> 1, H >> 1);
+      blur.uniforms.t.value = rA.texture; blur.uniforms.d.value.set(0, 0); pass(blur, qA); blurTo(qA, qA, qB, W >> 2, H >> 2); blurTo(qA, qA, qB, W >> 2, H >> 2);
+      comp.uniforms.s.value = rtS.texture; comp.uniforms.b.value = rA.texture; comp.uniforms.b2.value = qA.texture; renderer.setRenderTarget(null); if (opt.alpha) renderer.clear(); pass(comp, null); renderer.autoClear = ac;
+    },
+    set strength(v) { comp.uniforms.k.value = v; }
+  };
+}
+
 /* ---------- 3D-Mine ---------- */
 export function mountMine(el, cfg) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const bloomM = makeBloom(renderer, { strength: .7, threshold: .95, vignette: .35 });
   const cv = renderer.domElement; cv.className = 'm3dc'; el.prepend(cv);
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#120c08'); scene.fog = new THREE.Fog('#120c08', 9, 22); scene.environment = envMap(renderer);
   const cam = new THREE.PerspectiveCamera(34, 2, .1, 50); cam.position.set(0, 2.5, 6.6); cam.lookAt(0, 1.25, -.4);
@@ -760,7 +792,7 @@ export function mountMine(el, cfg) {
     const cx = 2.4 + Math.sin(t * .25) * 2.6; const dx = cx - cart.position.x; cart.position.x = cx; wheels.forEach(w => { w.rotation.y += dx * 6; });
     for (let i = flying.length - 1; i >= 0; i--) { const f = flying[i]; f.t += dt / .7; const p = Math.min(1, f.t); f.m.position.lerpVectors(f.a, cart.position.clone().add(new THREE.Vector3(0, .9, 0)), p); f.m.position.y += Math.sin(p * Math.PI) * 1.6; f.m.rotation.x += dt * 8; if (p >= 1) { scene.remove(f.m); if (load.children.length < 14) { const c = mesh(new THREE.OctahedronGeometry(.1), f.m.material, (Math.random() - .5) * .8, Math.random() * .1, (Math.random() - .5) * .5, load); } else load.remove(load.children[0]); flying.splice(i, 1); } }
     fxTick(dt);
-    renderer.render(scene, cam);
+    bloomM.render(scene, cam);
   }
   requestAnimationFrame(frame);
   function destroy() { if (!alive) return; alive = false; ro.disconnect(); io.disconnect(); renderer.dispose(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cv.remove(); }

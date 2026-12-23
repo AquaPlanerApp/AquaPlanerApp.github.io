@@ -1,5 +1,5 @@
 // Golem Master – 3D-Kampfszene. Die Kampflogik bleibt in game.js, hier wird nur gezeichnet.
-import { THREE, buildGolem, buildPet, fitTo, fxRing, fxBurst, fxTick, Trail, weaponEnds, rockGeo, M, mesh, glow, envMap, glowTex } from './golem3d.js';
+import { THREE, makeBloom, buildGolem, buildPet, fitTo, fxRing, fxBurst, fxTick, Trail, weaponEnds, rockGeo, M, mesh, glow, envMap, glowTex } from './golem3d.js';
 
 const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a);
 // Abbildung SVG (400×240) -> Welt (Ebene z=0)
@@ -300,6 +300,7 @@ export function mountFight(el, cfg) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const bloom = makeBloom(renderer, { strength: .6, threshold: 1, vignette: .45, sat: 1.12 });
   const cv = renderer.domElement; cv.className = 'f3dc'; el.prepend(cv);
   const scene = new THREE.Scene(); scene.environment = envMap(renderer);
   const cam = new THREE.PerspectiveCamera(FOV, 400 / 240, .1, 80);
@@ -379,7 +380,7 @@ export function mountFight(el, cfg) {
     const z = s.zoom, zxS = s.zx, zyS = 150;
     const cx = (wx(zxS)) * (1 - 1 / z) - s.shx / PX / z, cy = YC + (wy(zyS) - YC) * (1 - 1 / z) + s.shy / PX / z;
     cam.position.set(cx, cy, DIST); cam.zoom = z; cam.updateProjectionMatrix(); cam.lookAt(cx, cy, 0);
-    renderer.render(scene, cam);
+    bloom.render(scene, cam);
   }
   function size() { const w = el.clientWidth || 360, h = el.clientHeight || Math.round(w * 240 / 400); renderer.setSize(w, h, false); const a = w / h; cam.aspect = a; cam.fov = Math.atan(Math.tan(FOV / 2 * Math.PI / 180) * (400 / 240) / a) * 360 / Math.PI; cam.updateProjectionMatrix(); }
   size(); const ro = new ResizeObserver(size); ro.observe(el);
