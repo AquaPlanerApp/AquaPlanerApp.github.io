@@ -379,7 +379,7 @@ function smeltTick(dt){const f=S.furn;let got=0;dt*=(f.sl||1);
   if(dt>=need){dt-=need;f.p=0;S.bar[j.o]++;got++;S.xp+=1+Math.floor(ORES.indexOf(ORE(j.o))/3);j.n--;if(j.n<=0)f.q.shift()}else{f.p+=dt;dt=0}}
  if(!f.q.length)f.p=0;if(got&&S.tab==='forge'&&ftab==='ofen'&&!F){const fe=$('.fdrop');if(fe){fe.classList.remove('go');void fe.offsetWidth;fe.classList.add('go')}}return got}
 function smeltAdd(id,n){const have=Math.floor(S.ore[id]/2),k=Math.min(have,n==='all'?have:+n);if(k<1)return 0;
- const f=S.furn,last=f.q[f.q.length-1];if(last&&last.o===id)last.n+=k;else{if(f.q.length>=4+2*(S.furn.sl||1))return 0;f.q.push({o:id,n:k})}
+ const f=S.furn,same=f.q.find(j=>j.o===id);if(same)same.n+=k;else f.q.push({o:id,n:k});
  S.ore[id]-=k*2;return k}
 function mineLive(){if(S.tab!=='mine')return;const M=S.mn,cap=laCap(M.la.lv),ls=laSum();const w=$('[data-l2=lagw]');if(w){w.style.width=Math.min(100,ls/cap*100)+'%';w.parentNode.classList.toggle('full',ls>=cap-.5)}const n=$('[data-l2=lagn]');if(n)n.textContent=fmt(Math.floor(ls));
  M.sh.forEach((x,i)=>{const e=$(`[data-shs="${i}"]`);if(e)e.style.width=(x.lv?x.st/shCap(i,x.lv)*100:0)+'%';const t=$(`[data-shst="${i}"]`);if(t){const h=shStat(i);if(t.dataset.h!==h){t.dataset.h=h;t.innerHTML=h}}});{const el=$('.elev'),nk=M.sh.some((x,i)=>x.lv&&x.st>=shCap(i,x.lv)-.5)&&ls<cap-.5;if(el)el.classList.toggle('neck',nk);const lg=$('.card.lager');if(lg)lg.classList.toggle('lfull',ls>=cap-.5)}}
@@ -403,7 +403,7 @@ function live(){
  $$('button.plus').forEach(b=>{const o=b.dataset.o;b.disabled=fm[o]>=S.bar[o]||sum(fm)>=BP(fsel).max});
  {const ft=$('[data-l="freeT"]');if(ft){const n0=S.free.n;freeTick();if(S.free.n!==n0&&!F)render();else ft.textContent=tLeft(S.free.t-Date.now())}}
  for(const o of ORES)$$(`[data-l="bar-${o.id}"]`).forEach(e=>e.textContent=fmt(S.bar[o.id]));
- $$('[data-smelt]').forEach(b=>{const o=b.dataset.smelt,n=b.dataset.n;b.disabled=S.ore[o]<(n==='all'?2:2*n)||(S.furn.q.length>=6&&!(S.furn.q.length&&S.furn.q[S.furn.q.length-1].o===o))});
+ $$('[data-smelt]').forEach(b=>{const o=b.dataset.smelt,n=b.dataset.n;b.disabled=S.ore[o]<(n==='all'?2:2*n)});
  {const fb=$('#fbar');if(fb){const j=S.furn.q[0];fb.style.width=j?Math.min(100,S.furn.p/barTime(ORE(j.o))*100)+'%':'0%';const ft=$('#ftxt');const tot=S.furn.q.reduce((a,x)=>a+x.n,0);const txt=j?`${ORE(j.o).n}-Barren · noch ${tot}`:'Ofen ist leer';if(ft.textContent!==txt)ft.textContent=txt;
   const fq=$('#fq'),qh=S.furn.q.map(x=>`<span>${barI(ORE(x.o).c)}${x.n}×</span>`).join('');if(fq&&fq.dataset.h!==qh){fq.dataset.h=qh;fq.innerHTML=qh}
   const fu=$('.furnace');if(fu)fu.classList.toggle('on',!!j);const mc=$('#fmelt');if(mc&&j)mc.setAttribute('fill',ORE(j.o).c)}}
@@ -1846,7 +1846,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>🫲 Knöpfe links</span><button id="tLefty">${S.lefty?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
  <h3 style="margin:12px 0 4px">💾 Spielstand sichern</h3><p class="mut" style="margin:0 0 8px">Wird automatisch auf diesem Gerät gespeichert. Für ein neues Handy: Code kopieren und dort einfügen.</p>
- <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v6.5</p>`);
+ <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v6.6</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -2104,8 +2104,9 @@ function splash(){const sp=document.createElement('button');sp.id='splash';sp.cl
  setTimeout(()=>g3el('g3s',()=>({skinId:'lava',skin:{b:'#3c2b26',d:'#1d1311',l:'#5c4239',core:'#ff5a1a',crack:'#ff7a2a',moss:null},lv:15,eq:{waffe:{bp:'runenklinge',c:'#f2c230',d:'#8e630a',l:'#fff3a8',gem:'#ff4d6d',el:{k:'feuer',c:'#ff6a1a'}},schild:{bp:'drachenschild',c:'#9aa7b4',d:'#4c5763',l:'#e1e8ef',gem:'#ffb020',el:null},helm:{bp:'hoerner',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null},ruestung:{bp:'platte',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null}}}),{spin:true,rotY:-.35,camZ:9.4}),30);
  sp.onclick=e=>{e.stopPropagation();ac();sfx.lvl();sp.disabled=true;let t=null;if(sv){t=applySave(sv);nav();render();tutHL()}document.body.classList.remove('booting');sp.classList.add('out');setTimeout(()=>{sp.remove();
   if(sv){const g=offlineGain(t);if(g)welcomeBack(g);else tutHL();setTimeout(newsPopup,1800)}else{S.seenV=APPV;nameModal(true)}},450)};document.body.append(sp)}
-const APPV=65;
+const APPV=66;
 const CHANGES=[
+ {v:66,t:'Ofen ohne Grenze',it:[['🔥','Alles rein!','Du kannst jetzt jedes Erz in den Ofen packen – die Warteschlange ist nie mehr voll'],['💰','Barren lohnen sich','1 Barren bringt beim Verkauf so viel wie 2,5 Erz']]},
  {v:64,t:'Miner finden Edelsteine',it:[['💎','Automatische Funde','Deine Miner finden von selbst seltene Edelsteine – kein Antippen mehr nötig'],['✨','Einzigartige Ausrüstung','Beim Schmieden einsetzen: Farbe, Glanz-Effekt & kleiner Bonus']]},
  {v:63,t:'Ofen läuft immer',it:[['🔥','Auch offline','Der Ofen schmilzt weiter, wenn das Spiel zu ist – in voller Geschwindigkeit'],['⏹','Ofen stoppen','Wer stoppt, verbrennt das Erz im Ofen – also gut überlegen!']]},
  {v:62,t:'Kisten wie im Monsterfänger',it:[['📦','Kisten-Lager','Kisten jetzt öffnen oder für später aufheben – alle im Shop'],['🎰','Glücks-Streifen','Beim Öffnen rollt ein Streifen und landet auf deinem Hauptgewinn'],['🐉','3 neue Kisten','Smaragd-, Drachen- und Sternenkiste'],['💎','Edelstein-Funde','Deine Miner finden ab und zu seltene Edelsteine – beim Schmieden einsetzen für Farbe, Glanz & Bonus'],['💰','Barren verkaufen','1 Barren bringt so viel wie 2,5 Erz – Schmelzen lohnt sich'],['🔥','Schmiede öffnet den Ofen','Ein Tipp auf „Schmiede“ bringt dich direkt zum Ofen']]},
