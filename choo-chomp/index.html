@@ -1038,7 +1038,7 @@ function rebuild(){ // Zug in der Halle neu aufbauen
  const l=loco3(skinNow(),4,S.loco,lookNow());let z=-1;l.position.set(0,.02,z);yard.add(l);veh3.push(l);z+=3.5;
  for(const v of t){fit(v);const w=wagon3(v,{xm:XMAS});z+=.3+SZ[v.s].L/2;w.position.set(0,.02,z);z+=SZ[v.s].L/2;yard.add(w);veh3.push(w)}
  attachTail(veh3.at(-1),skinNow());mirr.clear();mprs=[];for(const v of veh3)mirr.add(mirrorOf(v));
- crews=[];S.crew.forEach((k,i)=>{const p=person(k),q=i%3?1:-1;p.position.set(q*rnd(5,6.2),0,-6+i*3.3);p.rotation.y=q*PI/2+rnd(-.5,.5);p.userData={y:0,t:rnd(6)};yard.add(p);crews.push(p)});
+ crews=[];S.crew.forEach((k,i)=>{const p=person(k),q=i%3?1:-1;p.position.set(q*rnd(5,6.2),0,-6+i*3.3);p.rotation.y=q*PI/2+rnd(-.5,.5);p.userData={y:0,t:rnd(6),z:p.position.z};yard.add(p);crews.push(p)});
  if(sel>=t.length)sel=t.length-1}
 const focus=(i=sel)=>veh3[i+1]?.position.z??0;
 function view(){const z=focus(),l=sel<0?9:SZ[train()[sel]?.s||'S'].L;orT.x=0;
@@ -1124,8 +1124,8 @@ function shopTick(dt,t){decoTick(dt,t);kstTick(dt,t);
   anim(u,t,o,{tongue:tg});if(kst.on){L.position.z=-1-kLun;if(mirr.visible&&mirr.children[0])mirr.children[0].position.z=L.position.z}else if(L.position.z!==-1)L.position.z=-1;wag2(veh3.at(-1).userData.tail,t,SK[mixOf(skinNow()).t].k);for(const w of veh3)if(w.userData.ball)w.userData.ball.rotation.y+=dt;if(look){lookT+=dt;if(!pts.size&&lookT>1.2)orT.a+=dt*.22};if(Math.random()<dt*7)chim(0,3.95+L.position.y,L.position.z-1.25+yard.position.z,0)}
  if(mirr.visible){mirr.position.z=yard.position.z;for(const[a,b]of mprs){b.rotation.copy(a.rotation);b.scale.copy(a.scale)}}
  for(const p of crews){p.userData.t+=dt;p.position.y=Math.abs(Math.sin(p.userData.t*3))*.07;p.rotation.z=Math.sin(p.userData.t*2)*.05}
- if(leaving){leaving+=dt;gate.position.y=Math.min(8.2,Math.max(0,(leaving-.2)*7));const s=Math.max(0,leaving-.9),ze=veh3.at(-1).position.z+9-cam.position.z;yard.position.z=-(s*s*5.4+s*1.4);if(s>0){shk0=Math.min(1,s)*.035;if(Math.random()<dt*14)chim(0,3.95,veh3[0].position.z-1.25+yard.position.z,2)}for(const p of crews)p.position.y=Math.abs(Math.sin(leaving*9+p.userData.t))*.5;
-  if(!lvT&&(-yard.position.z>ze||leaving>4.2)){lvT=leaving;$('fade').classList.add('on')}if(lvT&&leaving>lvT+.42){leaving=lvT=0;shk0=0;yard.position.z=0;gate.position.y=0;for(const p of crews)p.position.y=0;departEnd()}}
+ if(leaving){leaving+=dt;gate.position.y=Math.min(8.2,Math.max(0,(leaving-.2)*7));const s=Math.max(0,leaving-.9),ze=veh3.at(-1).position.z+9-cam.position.z;yard.position.z=-(s*s*5.4+s*1.4);if(s>0){shk0=Math.min(1,s)*.035;if(Math.random()<dt*14)chim(0,3.95,veh3[0].position.z-1.25+yard.position.z,2)}for(const p of crews){p.position.y=0;p.rotation.z=0;p.position.z=p.userData.z-yard.position.z}
+  if(!lvT&&(-yard.position.z>ze||leaving>4.2)){lvT=leaving;$('fade').classList.add('on')}if(lvT&&leaving>lvT+.42){leaving=lvT=0;shk0=0;yard.position.z=0;gate.position.y=0;for(const p of crews)p.position.z=p.userData.z;departEnd()}}
  // Panel verdeckt rechts, Zug etwas nach links schieben
  for(const p of crews)p.visible=look||p.position.x*cam.position.x<0||tab==='lok';const c=Math.cos(orb.p)*orb.d,sh=mode==='shop'&&!look&&!kst.on?.16:0;fork.visible=cam.position.x<4;{const sx=Math.abs(Math.sin(orb.a))*Math.cos(orb.p),lim=11.6/Math.max(.05,sx),up=(9.4-orb.y)/Math.max(.05,Math.sin(orb.p)),d=Math.min(orb.d,lim,up),cc=Math.cos(orb.p)*d;cam.position.set(orb.x+Math.sin(orb.a)*cc,Math.max(.5,orb.y+Math.sin(orb.p)*d),orb.z-Math.cos(orb.a)*cc)}cam.position.y+=rnd(-shk0,shk0);cam.lookAt(orb.x,orb.y,orb.z);
  cam.setViewOffset(W,H,W*sh*.9,mode==='title'?-H*.06:kst.on?H*.13:0,W,H);sun.target.position.set(0,0,orb.z);sun.position.set(-8,14,orb.z-9);key.position.set(-7,5.5,orb.z-9);rim.position.set(9,8,orb.z+9);rim.target.position.set(0,1.5,orb.z)}
