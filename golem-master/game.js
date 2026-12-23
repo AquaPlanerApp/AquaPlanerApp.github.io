@@ -683,7 +683,15 @@ function dungeonFoe(kind){const A=S.dg.act,d=A.d,t=A.t,W=WORLDS[d],boss=kind==='
  const e={sea:sf,n:(boss?'Wächter: ':kind==='elite'?'Elite-':'')+fz[0],bn:fz[0],type:fz[1],c:fz[2],boss,idx,hp:Math.round(eHP(idx)*(boss?(d||t?2.1:1.6):1)*(d||t?1:.72)),dmg:Math.round(eDMG(idx)*(boss?1.2:1)*(d||t?1:.75)),sc:boss?1.05:.8,dung:true,tw:d};
  if(kind==='elite'){e.hp=Math.round(e.hp*1.45);e.dmg=Math.round(e.dmg*1.15);e.elite=true}
  const mu=A.mut;if(mu==='feuer')e.dmg=Math.round(e.dmg*1.25);if(mu==='glas')e.dmg=Math.round(e.dmg*1.5);if(mu==='stein')e.hp=Math.round(e.hp*1.4);if(mu==='blut')e.hp=Math.round(e.hp*1.15);if(mu==='eile')e.spdM=.82;if((A.arm||[]).includes(boss?DGF:A.f)){e.arm=e.armMax=boss?4:kind==='elite'?3:2}return e}
+function dgRevive(A,f){const mx=stats().hp,eh=f.en.hp;sfx.bounce();
+ const d=modal(`<div class="revw"><div class="revg">${golemSVG()}</div><h2>💥 Besiegt!</h2><p>Dein Golem liegt am Boden… aber noch ist nicht alles verloren!</p>
+ <div class="revinfo">❤️ Wiederbeleben mit <b>halbem Leben</b> (${fmt(Math.round(mx/2))})<br>👹 Der Gegner behält seinen Schaden (${fmt(Math.max(1,Math.round(eh)))} Leben übrig)</div></div>
+ <button class="go big-btn" id="rvAd" style="width:100%">${S.noAds?'❤️ Wiederbeleben':'▶ Werbung ansehen & wiederbeleben'}</button>
+ <button class="big-btn" id="rvNo" style="width:100%;margin-top:8px">Aufgeben</button><p class="mut" style="text-align:center;font-size:12px;margin:6px 0 0">Geht einmal pro Dungeon-Lauf.</p>`,'revm');
+ d.querySelector('#rvNo').onclick=()=>{d.remove();A.rev=1;dgResult(f)};
+ d.querySelector('#rvAd').onclick=()=>{d.remove();adWatch(()=>{A.rev=1;A.hp=Math.round(mx/2);A.enHp=Math.max(1,eh);cnt('revive');sfx.lvl();screenBurst('#7ad36a');toast('❤️ Wiederbelebt mit halbem Leben!');startFight(false,false,false,false,true)})}}
 function dgResult(f){const A=S.dg.act;if(!A)return;if(f.win&&f.en&&f.en.sea)A.seaK=(A.seaK||0)+1;A.hp=Math.max(0,f.P.hp);S.dg.lastF=A.f;
+ if(!f.win&&!A.rev&&!A.auto&&f.en&&f.en.hp>0)return dgRevive(A,f);
  if(!f.win){S.dg.act=null;trk('dgfail',1);const tp=Math.round((A.f-1)*25*(1+A.d*.9)*(1+A.t*.5));S.coins+=tp;note('Im Dungeon gefallen 💥',`<p>${WORLDS[A.d].n} (${tierN(A.t)}) war zu stark. Die Beute ist verloren.</p>${tp?`<p>Trostpreis für ${A.f-1} geschaffte Räume: +${fmt(tp)}<i class="co"></i></p>`:''}<p class="mut">Tipp: bessere Ausrüstung schmieden, Golem leveln oder eine leichtere Stufe farmen.</p>`,'Okay',()=>render());return}
  if(A.kind==='boss')return A.auto?dgFinish(A,1):lockPick(A);
  A.f++;
@@ -693,8 +701,19 @@ function dgResult(f){const A=S.dg.act;if(!A)return;if(f.win&&f.en&&f.en.sea)A.se
  if(!A.auto&&A.f===A.shop&&!A.shopD){A.shopD=1;return dgShop(A)}
  dgModal(A.kind==='elite'?'💀 Elite besiegt!':'⚔ Sieg! Weiter geht’s.')}
 /* ---- Minigame: Fallen-Gang ---- */
-function trapGame(A){const mx=stats().hp;let r=0,hits=0,lane=1,busy=false;const R_=5;
- const d=modal(`<h2>⚠ Fallen-Gang</h2><p class="mut" style="margin-top:-4px">Ein Gang voller Fallen! Tippe auf eine <b>sichere Spur</b>, bevor die Falle zuschnappt.</p>
+const MGS={
+ trap:{ic:'⚙',n:'Fallen-Gang',c:'#ff8a3a',st:[['👆','Tippe auf eine der 3 Spuren, um dorthin zu gehen.'],['🔴','Rot leuchtende Spuren schnappen gleich zu – weg da!'],['⏱','Bevor der Balken leer ist, musst du sicher stehen.']],win:'5 Runden überstehen. Jeder Treffer kostet Leben.'},
+ rune:{ic:'ᚱ',n:'Runen-Rätsel',c:'#4ab8ff',st:[['👀','Erst leuchten Runen nacheinander auf – gut merken!'],['👆','Dann tippst du sie in genau der gleichen Reihenfolge.'],['❌','Ein Fehler und die Tür bleibt zu.']],win:'Geschafft = Bonus-Beute am Ende des Dungeons.'},
+ lock:{ic:'🔒',n:'Schloss knacken',c:'#7ad36a',st:[['↔','Eine Nadel wandert hin und her.'],['🟩','Tippe „Jetzt!“, wenn sie im grünen Bereich ist.'],['🔑','3 Versuche – jeder Treffer öffnet ein Schloss.']],win:'Mehr Treffer = mehr Beute aus der Schatzkammer.'}};
+function mgIntro(k,cb){const g=MGS[k];sfx.warnH&&sfx.warnH();buzz([40,60,40]);
+ const d=modal(`<div class="mgi" style="--mc:${g.c}"><div class="mgwarn">⚠ ACHTUNG – MINISPIEL! ⚠</div><div class="mgic">${g.ic}</div><h2>${g.n}</h2>
+ <div class="mgst">${g.st.map(([i,t],n)=>`<div><span>${n+1}</span><b>${i}</b><p>${t}</p></div>`).join('')}</div><div class="mgwin">🏆 ${g.win}</div>
+ <button class="go big-btn" id="mgGo" style="width:100%">Verstanden – Los!</button></div>`,'mgim');
+ d.querySelector('#mgGo').onclick=()=>{const b=d.querySelector('.mgi');let n=3;b.innerHTML=`<div class="mgcd">${n}</div><p class="mut" style="text-align:center">${g.n}</p>`;sfx.tap();
+  const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);d.remove();cb();return}b.querySelector('.mgcd').textContent=n;b.querySelector('.mgcd').style.animation='none';void b.offsetWidth;b.querySelector('.mgcd').style.animation='';sfx.tap()},(window.__TEST&&window.__TEST.ad)||650)}}
+const trapGame=A=>mgIntro('trap',()=>trapGame0(A)),runeGame=A=>mgIntro('rune',()=>runeGame0(A)),lockPick=A=>mgIntro('lock',()=>lockPick0(A));
+function trapGame0(A){const mx=stats().hp;let r=0,hits=0,lane=1,busy=false;const R_=5;
+ const d=modal(`<h2>⚙ Fallen-Gang</h2><p class="mut" style="margin-top:-4px">Weg von den <b style="color:#ff6a5a">roten</b> Spuren!</p>
  <div class="trap"><div class="tlanes">${[0,1,2].map(i=>`<button class="tl" data-l="${i}"><span class="tw">⚙</span></button>`).join('')}</div><div class="tbar"><i></i></div></div><div class="mut" id="tInfo" style="text-align:center;margin-top:6px">Runde 1/${R_}</div>`);
  const ls=[...d.querySelectorAll('.tl')],bar=d.querySelector('.tbar i'),inf=d.querySelector('#tInfo');let danger=[],tm=null;
  const mark=()=>ls.forEach((b,i)=>{b.classList.toggle('me',i===lane);b.classList.toggle('dz',danger.includes(i))});
@@ -707,8 +726,8 @@ function trapGame(A){const mx=stats().hp;let r=0,hits=0,lane=1,busy=false;const 
  function end(){const loss=mx*.08*hits;A.hp=Math.max(1,(A.hp===null?mx:A.hp)-loss);d.remove();dgModal(hits?`⚠ Fallen-Gang: ${hits}× getroffen, −${fmt(Math.round(loss))} Leben.`:'⚠ Fallen-Gang ohne Kratzer geschafft! 💪')}
  lane=1;mark();setTimeout(round,600)}
 /* ---- Minigame: Runen-Rätsel ---- */
-function runeGame(A){const n=4+Math.min(2,Math.floor(A.t/2)),seq=Array.from({length:n},()=>Math.floor(Math.random()*4)),RC=['#ff6a3a','#4ab8ff','#7ad36a','#ffd23a'];let pos=0,show=true;
- const d=modal(`<h2>❓ Geheimtür</h2><p class="mut" style="margin-top:-4px">Merk dir die Reihenfolge der leuchtenden Runen und tippe sie nach. Geschafft = Bonus-Beute am Ende.</p>
+function runeGame0(A){const n=4+Math.min(2,Math.floor(A.t/2)),seq=Array.from({length:n},()=>Math.floor(Math.random()*4)),RC=['#ff6a3a','#4ab8ff','#7ad36a','#ffd23a'];let pos=0,show=true;
+ const d=modal(`<h2>ᚱ Runen-Rätsel</h2><p class="mut" style="margin-top:-4px">Merken – dann nachtippen.</p>
  <div class="rpz">${RC.map((c,i)=>`<button class="rg" data-r="${i}" style="--rc:${c}">${['ᚠ','ᚱ','ᛟ','ᛉ'][i]}</button>`).join('')}</div><div class="mut" id="rInfo" style="text-align:center;margin-top:8px">Pass auf…</div>
  <button id="rSkip" style="width:100%;margin-top:8px">Überspringen</button>`);
  const bs=[...d.querySelectorAll('.rg')],inf=d.querySelector('#rInfo');
@@ -718,8 +737,8 @@ function runeGame(A){const n=4+Math.min(2,Math.floor(A.t/2)),seq=Array.from({len
  bs.forEach((b,i)=>b.onclick=()=>{if(show)return;fl(i,200);if(i!==seq[pos])return fin(false);pos++;inf.textContent=`${pos}/${n}`;if(pos>=n)setTimeout(()=>fin(true),300)});
  d.querySelector('#rSkip').onclick=()=>{d.remove();dgModal()}}
 /* ---- Minigame: Schloss knacken (nach dem Boss) ---- */
-function lockPick(A){let pin=0,ok=0,x=0,dir=1,raf=0,last=performance.now();const P=3,zw=Math.max(.1,.2-A.t*.02);let zs=R(.2,.75-zw);
- const d=modal(`<h2>🔒 Schatzkammer</h2><p class="mut" style="margin-top:-4px">Der Wächter ist besiegt! Knacke das Schloss: Tippe, wenn die Nadel im <b style="color:#7ad36a">grünen Bereich</b> ist.</p>
+function lockPick0(A){let pin=0,ok=0,x=0,dir=1,raf=0,last=performance.now();const P=3,zw=Math.max(.1,.2-A.t*.02);let zs=R(.2,.75-zw);
+ const d=modal(`<h2>🔒 Schloss knacken</h2><p class="mut" style="margin-top:-4px">Tippe im <b style="color:#7ad36a">grünen Bereich</b>!</p>
  <div class="lock"><div class="lz"></div><div class="ln"></div></div><div class="pins">${Array.from({length:P},(_,i)=>`<i data-p="${i}"></i>`).join('')}</div>
  <button id="lTap" class="go big-btn" style="width:100%;margin-top:10px">Jetzt!</button>`);
  const z=d.querySelector('.lz'),nd=d.querySelector('.ln'),pins=[...d.querySelectorAll('.pins i')];const place=()=>{z.style.left=zs*100+'%';z.style.width=zw*100+'%'};place();
@@ -939,9 +958,9 @@ function startFight(arena,farm,tower,daily,dung){
   en={n:pick(NAMES),arena:true,skin:sk,eq,lvl,type:'arena',idx:99,hp:Math.round(ps.dmg*R(40,52)),dmg:Math.round(ps.hp*R(.09,.12)),sc:.8}}
  else if(tower){en=towerFoe(S.tw.floor);en.n=`Tiefe ${S.tw.floor}: ${en.n}`}
  else if(daily){en=dailyFoe()}
- else if(dung){en=dungeonFoe(S.dg.act.kind)}
+ else if(dung){en=dungeonFoe(S.dg.act.kind);if(S.dg.act.enHp){en.hpLeft=S.dg.act.enHp;delete S.dg.act.enHp}}
  else{en=farm?foe(...prevStage()):foe();if(!en.boss&&en.idx>=3&&!tutOn()&&Math.random()<.15){en.elite=true;en.n='Elite-'+en.n;en.hp=Math.round(en.hp*1.8);en.dmg=Math.round(en.dmg*1.3)}}
- en.max=en.hp;en.moves=en.train?{n:3,c:2,h:4,m:1,d:1}:moveSet(en.type,en.idx);if(en.boss)en.moves.x=2;en.spd=SPD[en.type]*(en.spdM||1);
+ en.max=en.hp;if(en.hpLeft){en.hp=Math.min(en.max,en.hpLeft);delete en.hpLeft}en.moves=en.train?{n:3,c:2,h:4,m:1,d:1}:moveSet(en.type,en.idx);if(en.boss)en.moves.x=2;en.spd=SPD[en.type]*(en.spdM||1);
  const wi=tower?en.tower:dung?en.tw:F0w(arena,farm);
  F={arena,farm,tower,daily:!!daily,dung:!!dung,ps,en,wi,t:0,paused:false,ev:[],shake:0,flash:0,hurt:0,hold:0,bigT:-1e9,pet:S.pet?{id:S.pet,lv:petLv(S.pet),next:2500,act:-1e9}:null,pots:0,slowU:0,zoom:1,zt:1,zx:200,chain:0,finT:-1e9,stat:{perf:0,dodge:0,maxC:0,taken:0,crit:0,ko:0},phase:'walk',last:performance.now(),
   P:{x:-80,hp:ps.hp,max:ps.hp,sta:100,spent:-1e9,busy:0,stag:0,cdL:0,cdH:0,cdB:0,cdD:0,blockT:-1e9,dodgeT:-1e9,swingT:-1e9,heavyT:-1e9,spinT:-1e9,kb:0,meter:0,combo:0,ko:0,burn:0,frost:0,poison:0,web:null,tick:0,potT:-1e9},
@@ -1771,7 +1790,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>🫲 Linkshänder (Joystick rechts)</span><button id="tLefty">${S.lefty?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
  <h3 style="margin:12px 0 4px">💾 Spielstand sichern</h3><p class="mut" style="margin:0 0 8px">Wird automatisch auf diesem Gerät gespeichert. Für ein neues Handy: Code kopieren und dort einfügen.</p>
- <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v5.6</p>`);
+ <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Crawler v5.7</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
