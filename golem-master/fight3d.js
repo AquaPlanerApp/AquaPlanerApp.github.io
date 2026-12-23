@@ -225,7 +225,12 @@ const WTH = [
   { fog: '#7aa8d8', fl: '#c8d4e2', wall: '#b8c8dc', light: '#ffffff', amb: '#ffffff', prop: 'sky' },
   { fog: '#04202c', fl: '#0e3440', wall: '#08242e', light: '#3affd8', amb: '#9ffff0', prop: 'sea' },
   { fog: '#2a0600', fl: '#2a0a04', wall: '#1a0502', light: '#ffb020', amb: '#ffb04a', prop: 'lava' },
-  { fog: '#000006', fl: '#0a0614', wall: '#05030c', light: '#c8d8ff', amb: '#ffffff', prop: 'void' }];
+  { fog: '#000006', fl: '#0a0614', wall: '#05030c', light: '#c8d8ff', amb: '#ffffff', prop: 'void' },
+  { fog: '#241a08', fl: '#3a2c14', wall: '#2a200c', light: '#e8b84a', amb: '#ffe0a0', prop: 'rocks' },
+  { fog: '#0e1a08', fl: '#1e2e10', wall: '#14200a', light: '#aaff3a', amb: '#d8ff9a', prop: 'shroom' },
+  { fog: '#141210', fl: '#2a2620', wall: '#1a1814', light: '#f0e8d0', amb: '#e8e0c8', prop: 'shadow' },
+  { fog: '#5a3a18', fl: '#8a6a3a', wall: '#7a5a2e', light: '#ffd890', amb: '#fff0c8', prop: 'rocks' },
+  { fog: '#2a0600', fl: '#3a1206', wall: '#240802', light: '#ffd23a', amb: '#ffc84a', prop: 'lava' }];
 function buildArena(scene, w) {
   const T = WTH[w % WTH.length], g = new THREE.Group(); scene.add(g); const anim = [];
   scene.fog = new THREE.Fog(T.fog, 14, 34); scene.background = new THREE.Color(T.fog);

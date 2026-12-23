@@ -1052,3 +1052,21 @@ body[data-sea=sommer]:not(.infight)::after{content:'';position:fixed;inset:0;poi
 .rushrw{background:#2a2010;border:1px solid #c8962a;border-radius:12px;padding:8px 10px;font-size:13px;text-align:center}
 .rushnx{display:flex;flex-direction:column;align-items:center;margin:6px 0}.rushnx svg{width:100px;height:110px}.rushnx small{color:#c8b498}
 .htile.hot{border-color:#ffd23a;box-shadow:0 0 12px #ffd23a66}
+.gquick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.gquick button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;min-height:62px;background:linear-gradient(#3a2a1a,#241810);border:2px solid #6a5030}
+.gquick b{font-size:14px}.gquick small{font-size:11px;color:#c8b498}
+.palg{text-align:center;background:#1a120c;border:2px solid var(--lc);border-radius:14px;padding:8px;box-shadow:0 0 12px color-mix(in srgb,var(--lc) 40%,transparent)}.palg b{color:var(--lc);display:block;font-size:17px}.palg small{font-size:12px}.palg .qbar{margin-top:6px}
+.papick{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.papick button{display:flex;flex-direction:column;align-items:center;padding:6px;min-height:0;gap:2px}.papick .pp{width:64px;height:64px}.papick .pp img,.papick .pp svg{width:100%;height:100%;object-fit:contain}.papick b{font-size:13px}.papick small{font-size:11px;color:#c8b498}
+.pafield{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;margin:8px 0}.pavs{font-family:var(--disp);font-size:22px;color:#ffd23a}
+.paf{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}.paf b{font-size:11px;text-align:center}.papic{width:96px;height:96px}.papic svg{width:100%;height:100%}.paf.op .papic{transform:scaleX(-1)}
+.pahp{position:relative;width:100%;height:14px;background:#0008;border-radius:7px;overflow:hidden}.pahp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#7ad36a,#3a9a2a);transition:width .3s}.paf.op .pahp i{background:linear-gradient(#ff7a5a,#c03a1a)}.pahp span{position:relative;font-size:10px;font-weight:800;display:block;text-align:center;line-height:14px}
+.paf.me.lunge .papic{animation:palm .4s}.paf.op.lunge .papic{animation:palo .4s}@keyframes palm{50%{transform:translateX(30px) scale(1.1)}}@keyframes palo{50%{transform:scaleX(-1) translateX(30px) scale(1.1)}}
+.paf.hurt .papic{animation:pahu .35s}@keyframes pahu{30%{filter:brightness(3) saturate(0)}}
+.padmg{position:absolute;top:20%;font-family:var(--disp);font-size:20px;color:#fff;text-shadow:0 2px 0 #000;animation:phf .9s ease-out forwards}.padmg.cr{color:#ffd23a;font-size:24px}
+.palog{text-align:center;font-size:13px;min-height:20px;color:#d8c8b0}.pares{text-align:center;padding:8px;border-radius:12px;background:#1e2a18;border:1px solid #7ad36a;display:flex;flex-direction:column;gap:4px}.pares.l{background:#2a1814;border-color:#ff6a5a}
+.base{position:relative;height:260px;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#5a3a20,#2a1a10 60%,#120a06);border:3px solid #5a4630}
+.bwall2{position:absolute;inset:0 0 40% 0;background:repeating-linear-gradient(90deg,#3a2a1c 0 38px,#32241a 38px 76px);opacity:.7;border-bottom:4px solid #2a1c10}
+.bshelf{position:absolute;left:6%;right:6%;top:6%;height:44px;display:flex;gap:2px;justify-content:center;align-items:flex-end;border-bottom:5px solid #7a5230;flex-wrap:nowrap;overflow:hidden}.bshelf span{width:34px;height:40px;flex:none}.bshelf svg{width:100%;height:100%}
+.bf{position:absolute;transform:translate(-50%,-50%);font-size:34px;filter:drop-shadow(0 4px 4px #000a);animation:mgpop .4s}.bf-teppich{font-size:0;width:150px;height:30px;background:radial-gradient(ellipse,#b83a2a,#7a1a10);border-radius:50%;border:3px solid #ffd23a}
+.bf-thron{font-size:44px}.bgol{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);width:120px;height:150px}.bgol img,.bgol svg{width:100%;height:100%;object-fit:contain}
+.bshop{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.bshop button{display:flex;flex-direction:column;align-items:center;padding:6px 2px;min-height:0;gap:1px}.bshop span{font-size:24px}.bshop b{font-size:10px;line-height:1.1;text-align:center}.bshop small{font-size:10px}
+.bshop button.own{border-color:#7ad36a;opacity:.75}

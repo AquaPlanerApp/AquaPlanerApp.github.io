@@ -210,6 +210,12 @@ function buildGolem(cfg) {
     const orb = new THREE.Group(); orb.name = 'runenOrb'; orb.position.y = 1.0; torso.add(orb);
     for (let i = 0; i < 4; i++) { const a = i / 4 * TAU, r = mesh(new THREE.OctahedronGeometry(0.16), M.emis(k.core, 2.2), Math.cos(a) * 1.55, Math.sin(a * 2) * 0.25, Math.sin(a) * 1.0, orb); r.userData.i = i; }
     const og = glow(k.core, 3, 0.25); og.position.set(0, 0, 0); orb.add(og);
+  } else if (body === 'kristall') { // Spiegel: Kristallzacken, gläserne Brust
+    const cr = new THREE.MeshPhysicalMaterial({ color: '#bff4ff', roughness: .05, metalness: 0, transmission: .6, thickness: .5, transparent: true, opacity: .85, emissive: '#3ad8ff', emissiveIntensity: .35 });
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const c = mesh(new THREE.OctahedronGeometry(.22 - i * .04), cr, s * (1.0 + i * .18), 1.7 + i * .18, -.1, torso); c.scale.y = 2.2; c.rotation.z = -s * (.4 + i * .2); }
+    for (let i = 0; i < 4; i++) { const c = mesh(new THREE.OctahedronGeometry(.2), cr, -.45 + i * .3, 1.1 + (i % 2) * .3, -.6, torso); c.scale.y = 2.6; c.rotation.x = -.6; }
+    const mir = mesh(new THREE.CircleGeometry(.42, 6), new THREE.MeshStandardMaterial({ color: '#e8fbff', metalness: 1, roughness: .02, envMapIntensity: 2 }), 0, .95, .64, torso);
+    const mg = glow('#7ae8ff', 2.2, .35); mg.position.set(0, .95, .7); torso.add(mg);
   } else if (body === 'titan') { // Berserker: riesige Fäuste, Lavarisse, Stacheln
     const lava = M.emis('#ff5a1a', 2.4);
     for (const a of arms) { mScale(a.fore, 1.25, 1.1, 1.25); mScale(a.fist, 1.55, 1.35, 1.55); a.sh.position.x = a.s * 1.25; }
@@ -272,6 +278,8 @@ function buildGolem(cfg) {
     } else if (body === 'runen') { // zweiter Runenring
       const orb2 = new THREE.Group(); orb2.name = 'runenOrb2'; orb2.position.y = 1.8; torso.add(orb2);
       for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .4; mesh(new THREE.OctahedronGeometry(.12), M.emis(k.crack || k.core, 2.4), Math.cos(a) * 1.1, 0, Math.sin(a) * 1.1, orb2); }
+    } else if (body === 'kristall') { // Kristallkrone
+      for (let i = 0; i < 5; i++) { const c = mesh(new THREE.OctahedronGeometry(.11), M.emis('#7ae8ff', 2), -.36 + i * .18, .62 + (i === 2 ? .12 : 0), 0, head); c.scale.y = 2.4; }
     } else if (body === 'titan') { // Hörner + Schulterflammen
       for (const s of [-1, 1]) { const h = mesh(new THREE.ConeGeometry(.16, 1.0, 6), M.stone('#2a1a14'), s * .55, .85, -.05, head); h.rotation.z = -s * .9; h.rotation.x = -.3;
         const fl = mesh(new THREE.ConeGeometry(.22, .7, 7), M.emis('#ff7a1a', 2.6), s * 1.25, 1.95, 0, torso); fl.name = 'flame'; }
