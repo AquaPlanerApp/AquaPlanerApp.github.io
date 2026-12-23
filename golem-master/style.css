@@ -1046,3 +1046,9 @@ svg.gm-diamant{animation:gmglow .9s ease-in-out infinite}
 @keyframes phf{from{transform:translateY(0) scale(.5);opacity:1}to{transform:translateY(-60px) scale(1.3);opacity:0}}
 body[data-sea=fruehling]:not(.infight)::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.45;background-image:radial-gradient(4px 3px at 30px 40px,#ffb0e0,transparent),radial-gradient(3px 4px at 160px 120px,#ff9ad8,transparent),radial-gradient(4px 3px at 260px 60px,#ffd0ec,transparent),radial-gradient(3px 3px at 90px 210px,#ffb0e0,transparent);background-size:320px 260px;animation:snowbg 18s linear infinite}
 body[data-sea=sommer]:not(.infight)::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at 80% -10%,#ffd23a22,transparent 55%)}
+.rushh{text-align:center}.rushc{font-size:52px;filter:drop-shadow(0 0 16px #ffd23a);animation:gvp 1s ease-in-out infinite alternate}.rushh h2{margin:0}
+.rushl{display:flex;gap:6px;overflow-x:auto;padding:6px 2px;margin:6px 0}.rushl>div{flex:0 0 72px;display:flex;flex-direction:column;align-items:center;background:#1a120c;border:1px solid #5a4630;border-radius:12px;padding:4px;position:relative}
+.rushl>div span{position:absolute;top:2px;left:4px;font-weight:900;color:#ffd23a;font-size:12px}.rushl svg{width:56px;height:64px}.rushl small{font-size:10px;text-align:center;line-height:1.1}
+.rushrw{background:#2a2010;border:1px solid #c8962a;border-radius:12px;padding:8px 10px;font-size:13px;text-align:center}
+.rushnx{display:flex;flex-direction:column;align-items:center;margin:6px 0}.rushnx svg{width:100px;height:110px}.rushnx small{color:#c8b498}
+.htile.hot{border-color:#ffd23a;box-shadow:0 0 12px #ffd23a66}
