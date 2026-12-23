@@ -956,3 +956,45 @@ body.lefty .fside{left:auto;right:4px}
 @media (max-width:350px){.fctl.one .abtns{transform:scale(.88);transform-origin:bottom right}body.lefty .fctl.one .abtns{transform-origin:bottom left}}
 .fctl.one .act.dge small{font-size:9px!important;letter-spacing:-.3px;white-space:nowrap;overflow:visible}
 body.booting>*:not(#splash):not(script){visibility:hidden!important}
+/* Edelstein-Ader */
+#gemev{position:absolute;bottom:20%;width:26%;max-width:120px;min-height:0;padding:0;background:none;box-shadow:none;z-index:3;animation:wup .4s cubic-bezier(.3,1.6,.5,1)}
+#gemev .gvrock{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:40% 46% 38% 50%;background:radial-gradient(circle at 40% 35%,#6a5a4a,#2a2018);border:3px solid #1a120c;box-shadow:0 0 22px var(--gc),inset 0 0 18px #000}
+#gemev .gvrock svg{filter:drop-shadow(0 0 8px var(--gc));animation:gvp 1s ease-in-out infinite alternate}
+@keyframes gvp{to{transform:scale(1.12) rotate(6deg)}}
+#gemev .gcr{position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(calc(var(--cr,0)*40deg),transparent 0 14px,#000a 14px 16px);opacity:calc(var(--cr,0)*.25)}
+#gemev .gvr{position:absolute;inset:-20%;pointer-events:none}
+#gemev .gvr i{position:absolute;width:6px;height:6px;background:#fff;border-radius:50%;box-shadow:0 0 8px var(--gc);animation:gvs 1.4s ease-in-out infinite}
+#gemev .gvr i:nth-child(1){left:10%;top:20%}#gemev .gvr i:nth-child(2){left:80%;top:15%;animation-delay:.3s}#gemev .gvr i:nth-child(3){left:85%;top:70%;animation-delay:.6s}#gemev .gvr i:nth-child(4){left:5%;top:75%;animation-delay:.9s}#gemev .gvr i:nth-child(5){left:45%;top:0;animation-delay:.2s}#gemev .gvr i:nth-child(6){left:50%;top:95%;animation-delay:1.1s}
+@keyframes gvs{0%,100%{transform:scale(0);opacity:0}50%{transform:scale(1.4);opacity:1}}
+#gemev .wtime{position:absolute;top:-22px;right:0;font-family:var(--disp);color:#fff;text-shadow:0 2px 0 #000}
+#gemev.hit{animation:whit .15s}#gemev.dead,#gemev.flee{animation:wdie .5s forwards}
+.gemfound{width:110px;margin:0 auto;filter:drop-shadow(0 0 18px var(--gc));animation:gvp 1s ease-in-out infinite alternate}
+/* Edelstein beim Schmieden */
+.fgem{margin:8px 0;padding:10px}.fgl{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.fgl button{min-height:44px;min-width:54px;padding:4px 8px;display:flex;align-items:center;gap:4px;border:2px solid #4a3a2a}
+.fgl button.on{border-color:var(--gc,#ffd23a);box-shadow:0 0 10px var(--gc,#ffd23a)}.fgl small{font-size:11px}
+svg.gm{filter:drop-shadow(0 0 6px var(--gc));animation:gmglow 2.2s ease-in-out infinite}
+@keyframes gmglow{50%{filter:drop-shadow(0 0 12px var(--gc)) brightness(1.15)}}
+svg.gm-diamant{animation:gmglow .9s ease-in-out infinite}
+/* Kisten */
+.cget{text-align:center}.cgetb{display:inline-block;background:var(--cc);color:#1a1008;font-weight:900;padding:4px 12px;border-radius:10px;font-size:13px}
+.cgimg{width:170px;margin:6px auto;filter:drop-shadow(0 0 20px var(--cc));animation:mgpop .5s cubic-bezier(.3,1.6,.5,1)}.cgimg svg{width:100%;height:auto}
+.cget h2{margin:0}
+.codds{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0}
+.codds span{display:flex;align-items:center;gap:4px;background:#0006;border-radius:8px;padding:2px 6px;font-size:11px}.codds span i{display:inline-flex;width:18px;height:18px}.codds span i svg,.codds span i .rune{width:18px!important;height:18px!important}
+.codds.big{display:grid;grid-template-columns:1fr;gap:4px}.codds.big span{font-size:13px;padding:6px 10px;justify-content:space-between}.codds.big span i{width:24px;height:24px}
+.reel{position:relative;height:118px;overflow:hidden;border-radius:14px;background:#0a0705;border:2px solid var(--cc,#ffd23a);box-shadow:inset 0 0 24px #000}
+.reel .strip{display:flex;height:100%;will-change:transform}
+.reel .ci{flex:0 0 92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-right:1px solid #ffffff10;background:linear-gradient(transparent 60%,color-mix(in srgb,var(--rc) 35%,transparent))}
+.reel .ci .cii{width:56px;height:56px;display:grid;place-items:center}.reel .ci .cii svg{width:100%;height:100%}.reel .ci span{font-size:11px;font-weight:800;color:var(--rc);text-align:center;line-height:1.1}
+.reel .ci.win{background:radial-gradient(circle,color-mix(in srgb,var(--rc) 60%,transparent),transparent 70%);animation:mgpop .5s}
+.reel .mark{position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#ffd23a;box-shadow:0 0 12px #ffd23a}
+.unk{font-size:36px;font-weight:900;color:#ffd23a}
+.loot.many{max-height:55vh;overflow-y:auto}
+.kgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
+.kc,.kt{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--rc) 22%,#2a2018),#1a120c);border:2px solid color-mix(in srgb,var(--rc) 50%,#3a2e22);border-radius:14px;padding:8px}
+.kimg{background:none;border:0;box-shadow:none;padding:0;min-height:0;width:84px}.kimg svg{width:100%;height:auto;filter:drop-shadow(0 0 10px var(--rc))}
+.kc b,.kt b{font-size:13px}.kc .kn{position:absolute;top:6px;right:8px;background:#ffd23a;color:#2a1400;font-weight:900;border-radius:8px;padding:0 6px}
+.kc>.go,.kt>.go{width:100%;min-height:40px}.kmore{display:flex;gap:4px;width:100%}.kmore button{flex:1;min-height:36px;font-size:12px;padding:2px 4px}
+.kgrid2{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.kt small{font-size:10px;color:#c8b498;text-align:center;min-height:24px}.kt .kimg{width:64px}
+.kpill{font-size:10px;background:#0006;border-radius:8px;padding:6px 4px;text-align:center}
