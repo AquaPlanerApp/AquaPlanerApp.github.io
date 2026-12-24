@@ -1163,3 +1163,16 @@ body.lefty .fctl.one .fside{order:2}
 .shaft.mdone{background:linear-gradient(90deg,#2a3a1e,#1e2a16)!important;border-color:#6bdc6f!important}
 .mb{height:auto!important;min-height:80px;align-content:start}
 .shl small{overflow-wrap:anywhere;hyphens:auto;line-height:1.05}
+/* v8.2 Feinschliff */
+.kt [data-kbuy]{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:3px;padding-left:6px;padding-right:6px;font-size:14px}
+#elUp,.mini[data-cost]{white-space:nowrap}
+.toast{max-width:86vw}
+.seg button{gap:4px;padding:4px 3px;font-size:13.5px;letter-spacing:-.2px}
+.seg button svg{width:18px;height:18px;flex:none}
+.seg button span{white-space:nowrap}
+@media (max-width:370px){.seg button svg{display:none}}
+body:has(.modal.dgfull) #toasts{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
+@media (pointer:coarse){.keys{display:none!important}}
+.deta{font-size:12px;color:#ffd9a0;margin-top:3px}.deta:empty{display:none}.deta b{color:#ffd23a}
+.shaft.dig .shw{display:block!important;line-height:1.25}
+.shaft.dig .deta{display:block}
