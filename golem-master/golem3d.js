@@ -756,6 +756,7 @@ export function mountMine(el, cfg) {
   const load = new THREE.Group(); load.position.y = .8; cart.add(load);
   // Laternen
   const lamps = []; for (const x of [-4.4, -.2, 4.2]) { const lp = new THREE.Group(); lp.position.set(x, 3.3, -1.2); g.add(lp); mesh(new THREE.BoxGeometry(.25, .35, .25), M.metal('#3a2a1a', .5), 0, 0, 0, lp); const gl = glow('#ffc26a', 1.6, .9); lp.add(gl); const L = new THREE.PointLight('#ffb35a', 9, 7, 2); L.position.y = -.2; lp.add(L); lamps.push([L, gl, x]); }
+  const envMats = []; g.traverse(o => { if (o.isMesh && o.material && o.material.color) envMats.push([o.material, o.material.color.clone()]); });
   anim.push(t => lamps.forEach(([L, gl, x]) => { const k = .85 + Math.sin(t * 13 + x) * .08 + Math.sin(t * 5.1 + x) * .07; L.intensity = 9 * k; gl.scale.setScalar(1.6 * k); }));
   // Miner
   const miners = new THREE.Group(); g.add(miners); let mlist = [];
@@ -777,8 +778,10 @@ export function mountMine(el, cfg) {
   const flying = [];
   let key_ = '', alive = true, last = performance.now(); const t0 = last;
   let fxK = '', spd = 1; const hemi = scene.children.find(o => o.isHemisphereLight);
-  function setFx(k) { if (k === fxK) return; fxK = k; const col = { gold: '#ffd23a', glut: '#ff6a1a' }[k]; lamps.forEach(([L, gl]) => { L.color.set(col || '#ffc26a'); }); if (hemi) hemi.color.set(col ? col : '#ffd8b0'); hemi && (hemi.intensity = col ? 1.15 : .75); spd = k === 'gold' ? 2 : 1; }
-  function update(c) { setFx(c.fx || ''); const c2 = { ...c }; delete c2.fx; const k = JSON.stringify(c2); if (k === key_) return; key_ = k; cfg = c; buildVeins(c.ores); buildMiners(c.miners); }
+  let TH = null, thK = 'x';
+  function setTheme(th) { const k = JSON.stringify(th || null); if (k === thK) return; thK = k; TH = th || null; const bg = TH ? TH.bg : '#120c08'; scene.background.set(bg); scene.fog.color.set(bg); const tc = TH ? new THREE.Color(TH.rock).multiplyScalar(.24) : null; envMats.forEach(([m, b]) => { m.color.copy(b); if (tc) m.color.lerp(tc, .62); }); lamps.forEach(([L, gl]) => { if (gl.material && gl.material.color) gl.material.color.set(TH ? TH.lamp : '#ffffff'); }); dust.material.color.set(TH ? TH.lamp : '#ffd8a0'); const f = fxK; fxK = '_'; setFx(f); }
+  function setFx(k) { if (k === fxK) return; fxK = k; const col = { gold: '#ffd23a', glut: '#ff6a1a' }[k]; lamps.forEach(([L, gl]) => { L.color.set(col || (TH ? TH.lamp : '#ffc26a')); }); if (hemi) hemi.color.set(col ? col : (TH ? TH.sky : '#ffd8b0')); hemi && (hemi.intensity = col ? 1.15 : .75); spd = k === 'gold' ? 2 : 1; }
+  function update(c) { setTheme(c.th); setFx(c.fx || ''); const c2 = { ...c }; delete c2.fx; const k = JSON.stringify(c2); if (k === key_) return; key_ = k; cfg = c; buildVeins(c.ores); buildMiners(c.miners); }
   update(cfg);
   function size() { const w = el.clientWidth || 360, h = el.clientHeight || 180; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   size(); const ro = new ResizeObserver(size); ro.observe(el);
