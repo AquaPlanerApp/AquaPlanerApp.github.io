@@ -158,13 +158,13 @@ function petG(id,p=''){if(['wolki','blubb','sternchen','drachi'].includes(id)){c
 const petSVG=id=>`<svg viewBox="-4 0 88 72" aria-hidden="true">${petG(id,'v'+(U++))}</svg>`;
 const PICKS=[['Holz',1,0],['Stein',1.5,150],['Eisen',2.2,700],['Gold',3.2,2800],['Diamant',4.6,10000],['Mithril',6.5,40000],['Drachen',9,160000],['Leere',13,650000],['Götter',18,2.6e6]];
 const DEPTH=[0,120,400,1200,3500,8000,15000,35000,70000,140000,280000,550000,1.1e6,2.5e6];
-const depthC=g=>g<DEPTH.length?DEPTH[g]:Math.round(Number((2.5e6*Math.pow(2.3,g-13)).toPrecision(2)));
+const depthC=g=>g<3?DEPTH[g]:Number((300*Math.pow(3,Math.min(g,14)-1)*Math.pow(1.6,Math.max(0,g-14))).toPrecision(2));
 const MINES=[{id:'alt',n:'Alte Mine',ic:'⛏',o:0,len:14,d:'Kupfer bis Ätherium'},
  {id:'frost',n:'Frostgrube',ic:'❄️',o:14,len:6,d:'Eisige Erze tief im Gletscher',th:{bg:'#0b1424',sky:'#bfe2ff',rock:'#8eb4dc',lamp:'#9fe6ff'}},
  {id:'vulkan',n:'Vulkanschlund',ic:'🌋',o:20,len:6,d:'Glühende Erze direkt an der Lava',th:{bg:'#220a04',sky:'#ffa070',rock:'#d07050',lamp:'#ff7a2a'}},
  {id:'kristall',n:'Kristallhöhle',ic:'💎',o:26,len:6,d:'Funkelnde Erze in leuchtenden Kristallen',th:{bg:'#170b26',sky:'#e6b8ff',rock:'#b08ae0',lamp:'#e08aff'}},
  {id:'stern',n:'Sternengrube',ic:'🌌',o:32,len:6,d:'Erze aus gefallenen Sternen',th:{bg:'#05051c',sky:'#a8b8ff',rock:'#7080c0',lamp:'#fff0a0'}}];
-MINES.forEach(m=>{m.cm=m.o?Math.round(depthC(m.o)/1500):1;m.cost=depthC(m.o)});
+MINES.forEach(m=>{m.cm=m.o?Math.round(ORES[m.o].v/2):1;m.cost=depthC(m.o)});
 const oresOpen=()=>MINES.flatMap(m=>{const M=S.mines&&S.mines[m.id];return M?ORES.slice(m.o,m.o+M.sh.length):[]});
 const MI=()=>MINES.find(m=>m.id===(S.mi||'alt'))||MINES[0],mo=()=>MI().o,cmul=()=>MI().cm;
 const mineObj=()=>({sh:[{lv:1,st:0}],el:{lv:1},la:{lv:1,st:{}},mgr:0,mgrOn:true});
@@ -1970,7 +1970,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>🫲 Knöpfe links</span><button id="tLefty">${S.lefty?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
  <h3 style="margin:12px 0 4px">💾 Spielstand sichern</h3><p class="mut" style="margin:0 0 8px">Wird automatisch auf diesem Gerät gespeichert. Für ein neues Handy: Code kopieren und dort einfügen.</p>
- <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v8.0</p>`);
+ <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v8.1</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -2276,8 +2276,9 @@ function splash(){const sp=document.createElement('button');sp.id='splash';sp.cl
  setTimeout(()=>g3el('g3s',()=>({skinId:'lava',skin:{b:'#3c2b26',d:'#1d1311',l:'#5c4239',core:'#ff5a1a',crack:'#ff7a2a',moss:null},lv:15,eq:{waffe:{bp:'runenklinge',c:'#f2c230',d:'#8e630a',l:'#fff3a8',gem:'#ff4d6d',el:{k:'feuer',c:'#ff6a1a'}},schild:{bp:'drachenschild',c:'#9aa7b4',d:'#4c5763',l:'#e1e8ef',gem:'#ffb020',el:null},helm:{bp:'hoerner',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null},ruestung:{bp:'platte',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null}}}),{spin:true,rotY:-.35,camZ:9.4}),30);
  sp.onclick=e=>{e.stopPropagation();ac();sfx.lvl();sp.disabled=true;let t=null;if(sv){t=applySave(sv);nav();render();tutHL()}document.body.classList.remove('booting');sp.classList.add('out');setTimeout(()=>{sp.remove();
   if(sv){const g=offlineGain(t);if(g)welcomeBack(g);else tutHL();setTimeout(newsPopup,1800)}else{S.seenV=APPV;nameModal(true)}},450)};document.body.append(sp)}
-const APPV=80;
+const APPV=81;
 const CHANGES=[
+ {v:81,t:'Längeres Abenteuer',it:[['⛏','Tiefer wird es teurer','Neue Schächte kosten jetzt deutlich mehr – jede Tiefe ist ein echtes Ziel'],['🏔','Neue Minen sind große Meilensteine','Die Frostgrube kostet 480 Mio. Münzen – spar und bau deine Mine voll aus!']]},
  {v:80,t:'4 neue Minen & 24 neue Erze!',it:[['❄️','Frostgrube','Gletscher-Erze wie Frostquarz und Nordlichterz'],['🌋','Vulkanschlund','Glühende Erze wie Magmastein und Phönixerz'],['💎','Kristallhöhle','Funkelnde Erze wie Mondopal und Regenbogenerz'],['🌌','Sternengrube','Erze aus dem All – bis zum Urknall-Kristall'],['⛏','Alle Minen arbeiten gleichzeitig','Jede Mine hat eigene Schächte, Aufzug, Lager und Schicht-Manager. Neue Mine öffnet sich, wenn alle Schächte der vorigen offen sind.']]},
  {v:79,t:'Ofen-Restzeit',it:[['⏱','Wie lange noch?','Der Ofen zeigt jetzt an, wann alle Barren fertig geschmolzen sind']]},
  {v:78,t:'Übersichtlicher & neue Kampf-Knöpfe',it:[['💨','Nur noch EIN Ausweich-Knopf','Dein Golem springt oder weicht zurück, ganz von allein – kein Springen-Knopf mehr'],['🎮','Aufgeräumte Kampf-Knöpfe','Alle Knöpfe in einem klaren Raster, nichts überlappt mehr'],['📑','Unter-Reiter','Mine, Golem und Shop sind in Bereiche aufgeteilt – viel weniger Scrollen']]},
