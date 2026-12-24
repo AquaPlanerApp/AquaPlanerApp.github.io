@@ -314,7 +314,7 @@ export function mountFight(el, cfg) {
   const gol = buildGolem(cfg.golem); const plS = 4.1 / 3.6; gol.root.scale.setScalar(plS); pl.add(gol.root);
   const plMats = []; gol.root.traverse(o => { if (o.isMesh && o.material && 'emissive' in o.material && !o.material.emissiveIntensity) { o.material = o.material.clone(); plMats.push(o.material); } });
   // Gegner
-  let wonT = -1;
+  let wonT = -1, dance = 0;
   const en = new THREE.Group(); scene.add(en); let enRig = null, enAnim = () => { }, fly = false;
   const HF = { mimic: .5, imp: .74, crab: .5, schleim: .55, goblin: .78, bat: .55, skel: .95, troll: .92, spider: .62, colossus: .95, dragon: .8, pilz: .78, geist: .85, mycel: 1, shadow: 1 };
   const tgtH = cfg.enemy.sc * 164 / PX * (cfg.enemy.arena ? .8 : (HF[cfg.enemy.type] || .85));
@@ -345,7 +345,7 @@ export function mountFight(el, cfg) {
     const walkB = s.walk ? Math.abs(Math.sin(s.wv * Math.PI / 2)) : 0;
     pl.position.set(wx(s.px), wy(s.pfeet) + walkB * .12, 0);
     pl.rotation.set(0, .95 + k * .22 - wu * .12 - s.dg * .35 - (s.hurt ? .12 : 0), s.dead ? -Math.min(1.4, s.deadK * 1.6) : s.dg * .25 + (s.hurt ? .08 : 0) + Math.sin(t * 1.1) * .015);
-    if (s.won) { if (wonT < 0) { wonT = t; try { fxBurst(scene, pl.position.x, 3, .3, '#ffd23a', 40, 4, 1.1, .14); fxRing(scene, pl.position.x, .08, 0, '#ffd23a', 3, .8); } catch (e) { } } const wk = t - wonT; pl.position.y += Math.abs(Math.sin(Math.min(wk, 1.6) * 5.9)) * .7 * Math.max(0, 1 - wk / 1.8); pl.rotation.y = .95 + (0 - .95) * Math.min(1, wk * 1.5) + (wk < 1 ? wk * Math.PI * 2 : 0); } else wonT = -1;
+    if (s.won) { if (wonT < 0) { wonT = t; dance = Math.floor(Math.random() * 5); try { fxBurst(scene, pl.position.x, 3, .3, '#ffd23a', 40, 4, 1.1, .14); fxRing(scene, pl.position.x, .08, 0, '#ffd23a', 3, .8); } catch (e) { } } const wk = t - wonT; if (dance === 0 || dance === 4) { pl.position.y += Math.abs(Math.sin(Math.min(wk, 1.6) * 5.9)) * .7 * Math.max(0, 1 - wk / 1.8); pl.rotation.y = .95 + (0 - .95) * Math.min(1, wk * 1.5) + (dance === 0 && wk < 1 ? wk * Math.PI * 2 : 0); if (dance === 4) pl.rotation.x = wk < .9 ? -Math.sin(wk / .9 * Math.PI / 2) * Math.PI * 2 : 0; } else { pl.rotation.x = 0; pl.rotation.y = .95 + (0 - .95) * Math.min(1, wk * 1.5) + (dance === 2 ? Math.sin(wk * 6) * .5 : 0); if (dance === 2) pl.position.y += Math.abs(Math.sin(wk * 6)) * .25; } } else { wonT = -1; pl.rotation.x = 0; }
     plSh.position.x = pl.position.x; plSh.scale.setScalar(Math.max(.4, 1 - (pl.position.y) * .15));
     for (const [i, leg] of R.legs.entries()) leg.rotation.x = s.walk ? Math.sin(s.wv * Math.PI / 2 + i * Math.PI) * .55 : (i ? -1 : 1) * k * .25;
     const rx = a < 0 ? -.35 + a / 110 * 2.4 : -.35 - a / 95 * .9;
@@ -353,6 +353,10 @@ export function mountFight(el, cfg) {
     L.sh.rotation.set(s.block ? -1.35 : s.won ? -2.6 : s.walk ? Math.sin(s.wv * Math.PI / 2) * .5 - .2 : -.2 - k * .3, 0, s.block ? .5 : .15); L.fore.rotation.x = s.block ? -1.2 : -.4;
     R.torso.rotation.set(k * .2 - wu * .14 + (s.hurt ? -.12 : 0), (s.block ? -.45 : 0) + k * .5 - wu * .4, Math.sin(t * 1.3) * .02);
     R.head.rotation.set(s.won ? -.35 : (s.hurt ? -.2 : 0), .2 - k * .3 + wu * .2, 0);
+    if (s.won && wonT >= 0) { const wk = t - wonT;
+      if (dance === 1) { const f = Math.sin(wk * 5); Ar.sh.rotation.set(-1.6, 0, -.9 - f * .3); L.sh.rotation.set(-1.6, 0, .9 + f * .3); Ar.fore.rotation.x = -1.8; L.fore.rotation.x = -1.8; R.torso.rotation.z = f * .06; R.head.rotation.x = -.2 + Math.abs(f) * .15; }
+      else if (dance === 2) { const f = Math.sin(wk * 6); Ar.sh.rotation.set(f > 0 ? -2.6 : -.6, 0, -.2); L.sh.rotation.set(f > 0 ? -.6 : -2.6, 0, .2); R.torso.rotation.z = f * .12; for (const [i, leg] of R.legs.entries()) leg.rotation.x = (i ? 1 : -1) * Math.max(0, f * (i ? 1 : -1)) * .6; }
+      else if (dance === 3) { Ar.sh.rotation.set(-2.9, 0, -.3 + Math.sin(wk * 9) * .45); Ar.fore.rotation.x = -.3; L.sh.rotation.set(-.3, 0, .9); L.fore.rotation.x = -1.6; R.head.rotation.set(-.25, Math.sin(wk * 2) * .3, Math.sin(wk * 3) * .12); } }
     const br = Math.sin(t * 2.1); R.torso.position.y = 1.32 + br * .02 - wu * .06 + walkB * .05;
     if (s.walk && walkB > .95 && t - lastWalk > .25) { lastWalk = t; fxBurst(scene, pl.position.x, .1, .2, '#b8a890', 6, 1, .5, .18); }
     const pk = s.hurt ? 1 : 0, fz = s.frozen ? .55 : 0;
