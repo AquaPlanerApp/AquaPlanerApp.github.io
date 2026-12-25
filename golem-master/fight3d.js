@@ -1,5 +1,5 @@
 // Golem Master – 3D-Kampfszene. Die Kampflogik bleibt in game.js, hier wird nur gezeichnet.
-import { THREE, makeBloom, buildGolem, buildPet, fitTo, fxRing, fxBurst, fxTick, Trail, weaponEnds, rockGeo, M, mesh, glow, envMap, glowTex } from './golem3d.js';
+import { THREE, makeBloom, perfFrame, buildGolem, buildPet, fitTo, fxRing, fxBurst, fxTick, Trail, weaponEnds, rockGeo, M, mesh, glow, envMap, glowTex } from './golem3d.js';
 
 const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a);
 // Abbildung SVG (400×240) -> Welt (Ebene z=0)
@@ -334,9 +334,11 @@ export function mountFight(el, cfg) {
   const wl = cfg.golem.eq.waffe && cfg.golem.eq.waffe.el ? new THREE.PointLight(cfg.golem.eq.waffe.el.c, 10, 6, 2) : null; if (wl) scene.add(wl);
   const t0 = performance.now(); let alive = true;
   const red = new THREE.Color('#ff2a1a'), white = new THREE.Color('#ffffff'), ice = new THREE.Color('#6fd0ff'), blk = new THREE.Color('#000');
+  const pst = { max: 1.75 };
   function sync(s) {
     if (!alive) return; if (!el.isConnected) { destroy(); return; }
-    const t = (performance.now() - t0) / 1000;
+    const pn = performance.now(); perfFrame(pn - (pst.l || pn), renderer, pst); pst.l = pn;
+    const t = (pn - t0) / 1000;
     for (const a of arena.anim) a(t);
     // Golem
     const R = gol.R, [L, Ar] = R.arms;

@@ -165,6 +165,7 @@ const MINES=[{id:'alt',n:'Alte Mine',ic:'⛏',o:0,len:14,d:'Kupfer bis Ätherium
  {id:'kristall',n:'Kristallhöhle',ic:'💎',o:26,len:6,d:'Funkelnde Erze in leuchtenden Kristallen',th:{bg:'#170b26',sky:'#e6b8ff',rock:'#b08ae0',lamp:'#e08aff',helm:'#c07aff'}},
  {id:'stern',n:'Sternengrube',ic:'🌌',o:32,len:6,d:'Erze aus gefallenen Sternen',th:{bg:'#05051c',sky:'#a8b8ff',rock:'#7080c0',lamp:'#fff0a0',helm:'#f4f0ff'}}];
 MINES.forEach(m=>{m.cm=m.o?Math.round(ORES[m.o].v/2):1;m.cost=depthC(m.o)});
+const perfLv=()=>{try{return +(localStorage.getItem('gm-perf')||0)}catch(e){return 0}};
 const nightF=()=>{if(window.__TEST&&window.__TEST.night!=null)return window.__TEST.night;const d=new Date(),h=d.getHours()+d.getMinutes()/60;return h>=21||h<5?1:h>=19?(h-19)/2:h<7?(7-h)/2:0};
 const dur=sec=>{sec=Math.max(1,Math.round(sec));const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60);return d?d+' Tg. '+h+' Std.':h?h+' Std. '+m+' Min.':m?m+' Min.':sec+' Sek.'};
 const incPS=()=>{let s=0;for(const m of MINES){const M=S.mines&&S.mines[m.id];if(!M)continue;let r=0,v=0;M.sh.forEach((x,i)=>{if(x.off||x.lv<=0)return;const q=shRate(i,x.lv,m.o);r+=q;v+=q*ORES[m.o+i].v});const e=elRate(M.el.lv)/prodMult();s+=r>0?v*Math.min(1,e/r):0}return s*prodMult()};
@@ -2000,12 +2001,12 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>🎶 Musik-Lautstärke</span><input type="range" id="vM" min="0" max="100" value="${Math.round(SND.mvol*100)}" aria-label="Musik-Lautstärke"></div>
  <div><span>🔔 Benachrichtigungen<br><small class="mut">Ofen fertig, Lager voll, Mine-Ereignisse – solange die App im Hintergrund läuft</small></span><button id="tNtf">${S.ntf&&typeof Notification!=='undefined'&&Notification.permission==='granted'?'An':'Aus'}</button></div>
  <div><span>📳 Vibration</span><button id="tVib">${S.vib?'An':'Aus'}</button></div>
- <div><span>🖥 Grafik<br><small class="mut">Niedrig: ohne 3D, weniger Effekte – für ältere Handys, spart Akku</small></span><button id="tGfx">${gfxLow()?'Niedrig':'Hoch'}</button></div>
+ <div><span>🖥 Grafik<br><small class="mut">Ruckelt es, stellt sich das Spiel selbst auf Mittel. Niedrig: ohne 3D, spart Akku</small></span><button id="tGfx">${gfxLow()?'Niedrig':perfLv()>=1?'Mittel':'Hoch'}</button></div>
  <div><span>👆 Ein-Finger-Steuerung (alle Knöpfe auf einer Seite)</span><button id="tOne">${S.one!==false?'An':'Aus'}</button></div>
  <div><span>🫲 Knöpfe links</span><button id="tLefty">${S.lefty?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
  <h3 style="margin:12px 0 4px">💾 Spielstand sichern</h3><p class="mut" style="margin:0 0 8px">Wird automatisch auf diesem Gerät gespeichert. Für ein neues Handy: Code kopieren und dort einfügen.</p>
- <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v8.3</p>`);
+ <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v8.4</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -2015,7 +2016,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
   if(t.id==='tName'){d.remove();nameModal(false)}
   if(t.id==='helpB'){d.remove();helpModal()}
   if(t.id==='tNtf'){if(S.ntf){S.ntf=false;t.textContent='Aus';saveGame(true);return}if(typeof Notification==='undefined'){toast('Dein Browser kann keine Benachrichtigungen');return}Notification.requestPermission().then(p=>{S.ntf=p==='granted';t.textContent=S.ntf?'An':'Aus';if(!S.ntf)toast('Benachrichtigungen wurden nicht erlaubt');else toast('🔔 Benachrichtigungen an!');saveGame(true)});return}
-  if(t.id==='tGfx'){try{localStorage.setItem('gm-gfx',gfxLow()?'high':'low')}catch(e){}saveGame(true);t.textContent='Lädt neu …';setTimeout(()=>location.reload(),400);return}
+  if(t.id==='tGfx'){try{if(gfxLow()){localStorage.setItem('gm-gfx','high');localStorage.setItem('gm-perf','0')}else if(perfLv()>=1)localStorage.setItem('gm-gfx','low');else localStorage.setItem('gm-perf','2')}catch(e){}saveGame(true);t.textContent='Lädt neu …';setTimeout(()=>location.reload(),400);return}
   if(t.id==='tOne'){S.one=S.one===false;t.textContent=S.one!==false?'An':'Aus';saveGame(true)}
   if(t.id==='tLefty'){S.lefty=!S.lefty;t.textContent=S.lefty?'An':'Aus';document.body.classList.toggle('lefty',!!S.lefty);saveGame(true)}
   if(t.id==='svCopy'){saveGame(true);const c=saveCode();const done=()=>toast('📋 Speicher-Code kopiert! Gut aufbewahren.');try{navigator.clipboard.writeText(c).then(done,()=>codeModal(c))}catch(e){codeModal(c)}}
@@ -2270,7 +2271,7 @@ document.addEventListener('keydown',e=>{if(!F||e.repeat)return;const k={a:'l',d:
 /* ================= Speichern ================= */
 const SAVE='golemmaster-save-v1';let lastSave=0;
 const canSave=()=>!window.__TEST||window.__TEST.save;
-function saveGame(force){if(window.__noSave||!canSave()||!S.name)return;S.snd={on:SND.on,mus:SND.mus,vol:SND.vol,mvol:SND.mvol};const n=Date.now();if(!force&&n-lastSave<3000)return;lastSave=n;
+function saveGame(force){if(window.__noSave||!canSave()||!S.name)return;S.snd={on:SND.on,mus:SND.mus,vol:SND.vol,mvol:SND.mvol};const n=Date.now();if(!force&&n-lastSave<8000)return;lastSave=n;
  try{localStorage.setItem(SAVE,JSON.stringify({...S,bps:[...S.bps],skins:[...S.skins],tips:[...S.tips],t:n}))}catch(e){}}
 function loadSave(){if(!canSave())return null;try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.name?o:null}catch(e){return null}}
 function applySave(o){const t=o.t||Date.now();delete o.t;Object.assign(S,o,{bps:new Set(o.bps||[]),skins:new Set(o.skins||['granit']),tips:new Set(o.tips||[])});
@@ -2313,8 +2314,9 @@ function splash(){const sp=document.createElement('button');sp.id='splash';sp.cl
  setTimeout(()=>g3el('g3s',()=>({skinId:'lava',skin:{b:'#3c2b26',d:'#1d1311',l:'#5c4239',core:'#ff5a1a',crack:'#ff7a2a',moss:null},lv:15,eq:{waffe:{bp:'runenklinge',c:'#f2c230',d:'#8e630a',l:'#fff3a8',gem:'#ff4d6d',el:{k:'feuer',c:'#ff6a1a'}},schild:{bp:'drachenschild',c:'#9aa7b4',d:'#4c5763',l:'#e1e8ef',gem:'#ffb020',el:null},helm:{bp:'hoerner',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null},ruestung:{bp:'platte',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null}}}),{spin:true,rotY:-.35,camZ:9.4}),30);
  sp.onclick=e=>{e.stopPropagation();ac();sfx.lvl();sp.disabled=true;let t=null;if(sv){t=applySave(sv);nav();render();tutHL()}document.body.classList.remove('booting');sp.classList.add('out');setTimeout(()=>{sp.remove();
   if(sv){const g=offlineGain(t);if(g)welcomeBack(g);else tutHL();setTimeout(newsPopup,1800)}else{S.seenV=APPV;nameModal(true)}},450)};document.body.append(sp)}
-const APPV=83;
+const APPV=84;
 const CHANGES=[
+ {v:84,t:'Läuft viel flüssiger',it:[['⚡','Weniger Ruckeln','Hintergrund, Knöpfe und Mine brauchen viel weniger Leistung'],['🖥','Automatische Grafik','Ruckelt dein Handy, stellt sich die Grafik selbst auf „Mittel“. Ändern kannst du das in den Einstellungen']]},
  {v:83,t:'Expeditionen & viel Komfort!',it:[['🧭','Golem-Expeditionen','Schick deinen Golem auf Reisen (15 Min. bis 8 Std.) – er bringt Münzen, Erz, Kisten und Edelsteine mit. Klappt auch offline!'],['🤖','Auto-Kampf','Schon geschaffte Dungeons kann dein Golem allein durchspielen'],['🔥','Auto-Ofen','Ist der Ofen leer, füllt er sich selbst mit Erz'],['📦','Alle Minen einsammeln','Ein Knopf für alle Minen'],['⛏','Schacht-Meldung','Du bekommst Bescheid, sobald du dir den nächsten Schacht leisten kannst'],['🎵','Eigene Musik pro Mine','Jede Mine hat ihre eigene ruhige Melodie'],['🌙','Tag & Nacht','Das Licht in der Mine passt sich der echten Uhrzeit an'],['👷','Neue Miner','Helme in der Farbe der Mine, Rucksäcke, Jubel-Sprünge'],['💃','Siegestänze','Nach dem Sieg tanzt dein Golem – 5 verschiedene Tänze']]},
  {v:82,t:'Feinschliff',it:[['⏱','Wie lange bis zum nächsten Schacht?','Beim Graben steht jetzt, wann du dir den neuen Schacht leisten kannst'],['✨','Viele kleine Design-Verbesserungen','Saubere Reiter, Preise ohne Umbruch, Meldungen verdecken keine Knöpfe mehr']]},
  {v:81,t:'Längeres Abenteuer',it:[['⛏','Tiefer wird es teurer','Neue Schächte kosten jetzt deutlich mehr – jede Tiefe ist ein echtes Ziel'],['🏔','Neue Minen sind große Meilensteine','Die Frostgrube kostet 480 Mio. Münzen – spar und bau deine Mine voll aus!']]},

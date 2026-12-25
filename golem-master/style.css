@@ -1195,3 +1195,14 @@ body:has(.modal.dgfull) #toasts{bottom:auto;top:calc(64px + env(safe-area-inset-
 .dgwin .wgol svg,.dgwin .wgol img{max-height:150px}
 @media (max-height:760px){.dgwin .wgol{height:120px}.dgwin .wsieg{font-size:46px}}
 .loot{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.lcard b{font-size:12.5px;line-height:1.15;word-break:break-word}
+/* v8.4 Performance: nur noch GPU-freundliche Animationen */
+body::before{animation:none!important;filter:none!important}
+html::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 40% at 0% 55%,#ff8a2a14,transparent 70%),radial-gradient(60% 40% at 100% 45%,#ff8a2a14,transparent 70%);will-change:opacity;animation:torchO 3.2s ease-in-out infinite alternate}
+@keyframes torchO{0%{opacity:.55}45%{opacity:1}75%{opacity:.7}100%{opacity:.9}}
+button.go:not(:disabled){animation:none!important}
+button.go::after{left:0!important;width:40%;transform:translateX(-160%) skewX(-20deg);will-change:transform;animation:shineT 4.5s ease-in-out infinite!important}
+@keyframes shineT{0%,70%{transform:translateX(-160%) skewX(-20deg)}100%{transform:translateX(330%) skewX(-20deg)}}
+.qbar i,.xpb i{animation:none!important}
+nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.lowfx::after,.lowfx button.go::after{animation:none!important;display:none}
+@media (prefers-reduced-motion:reduce){html::after,button.go::after{animation:none!important}}

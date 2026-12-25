@@ -521,11 +521,13 @@ export function mount(el, cfg, opts = {}) {
   const up = () => { if (!drag) return; if (!drag.moved && performance.now() - drag.t < 350) { const a = ['roar', 'swing', 'flex', 'swing'][Math.floor(Math.random() * 4)]; play(a); opts.onTap && opts.onTap(a); } drag = null; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 
+  const pst = { max: 2 };
   function frame(now) {
     if (!alive) return;
     if (!el.isConnected) { destroy(); return; }
     requestAnimationFrame(frame);
     if (!visible || document.hidden) { last = now; return; }
+    perfFrame(now - last, renderer, pst);
     const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = (now - t0) / 1000;
     if (!drag) { rotY += vel; vel *= 0.92; if (Math.abs(vel) < 0.0005) rotY += ((opts.rotY ?? -0.45) + (opts.spin ? Math.sin(t * 0.35) * 0.6 : 0) - rotY) * 0.01; }
     pivot.rotation.y = rotY;
@@ -700,6 +702,13 @@ export function mountChest(el, c) {
 }
 
 /* ---------- Bloom (Leuchten) ---------- */
+
+// Automatische Grafik-Anpassung
+export const PERF = { lvl: (() => { try { return Math.min(2, +(localStorage.getItem('gm-perf') || 0)); } catch (e) { return 0; } })(), v: 0, n: 0, acc: 0, slow: 0 };
+export function perfFrame(ms, renderer, st) {
+  if (ms > 0 && ms < 400 && !document.hidden) { PERF.acc += ms; PERF.n++; if (PERF.acc > 2500) { const fps = PERF.n * 1000 / PERF.acc; PERF.acc = 0; PERF.n = 0; if (fps < 42 && PERF.lvl < 2) { if (++PERF.slow >= 2) { PERF.slow = 0; PERF.lvl++; PERF.v++; try { localStorage.setItem('gm-perf', PERF.lvl); } catch (e) { } } } else PERF.slow = 0; } }
+  if (st.v !== PERF.v) { st.v = PERF.v; const dpr = window.devicePixelRatio || 1; renderer.setPixelRatio(Math.min(dpr, [st.max || 2, 1.3, 1][PERF.lvl])); if (st.onLvl) st.onLvl(PERF.lvl); }
+}
 export function makeBloom(renderer, opt = {}) {
   const vs = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
   const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), qs = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; qs.add(quad);
@@ -713,11 +722,12 @@ export function makeBloom(renderer, opt = {}) {
   let W = 0, H = 0, rtS, rA, rB, qA, qB; const v2 = new THREE.Vector2();
   const mk = (w, h, ms) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: ms || 0 });
   function ensure() { renderer.getDrawingBufferSize(v2); const w = Math.max(2, v2.x | 0), h = Math.max(2, v2.y | 0); if (w === W && h === H) return; W = w; H = h; [rtS, rA, rB, qA, qB].forEach(r => r && r.dispose());
-    rtS = mk(w, h, 4); rA = mk(w >> 1, h >> 1); rB = mk(w >> 1, h >> 1); qA = mk(w >> 2, h >> 2); qB = mk(w >> 2, h >> 2); }
+    rtS = mk(w, h, 2); rA = mk(w >> 1, h >> 1); rB = mk(w >> 1, h >> 1); qA = mk(w >> 2, h >> 2); qB = mk(w >> 2, h >> 2); }
   function pass(mat, out) { quad.material = mat; renderer.setRenderTarget(out); renderer.render(qs, ortho); }
   function blurTo(src, a, b, w, h) { blur.uniforms.t.value = src.texture; blur.uniforms.d.value.set(1 / w, 0); pass(blur, b); blur.uniforms.t.value = b.texture; blur.uniforms.d.value.set(0, 1 / h); pass(blur, a); }
   return {
     render(scene, cam) {
+      if (PERF.lvl >= 1) { renderer.setRenderTarget(null); renderer.render(scene, cam); return; }
       ensure(); const ac = renderer.autoClear; renderer.autoClear = true;
       renderer.setRenderTarget(rtS); renderer.clear(); renderer.render(scene, cam);
       bright.uniforms.t.value = rtS.texture; pass(bright, rA); blurTo(rA, rA, rB, W >> 1, H >> 1);
@@ -760,7 +770,7 @@ export function mountMine(el, cfg) {
   let todN = 0;
   anim.push(t => lamps.forEach(([L, gl, x]) => { const k = .85 + Math.sin(t * 13 + x) * .08 + Math.sin(t * 5.1 + x) * .07; L.intensity = 9 * k * (1 + todN * .35); gl.scale.setScalar(1.6 * k * (1 + todN * .2)); }));
   // Miner
-  const miners = new THREE.Group(); g.add(miners); let mlist = [], clock_t = 0;
+  const miners = new THREE.Group(); g.add(miners); let mlist = [], clock_t = 0; const pstM = { max: 1.75 };
   function buildMiner(i) {
     const th = cfg.th || null, tint = th ? new THREE.Color(th.rock) : null;
     const m = new THREE.Group(); const skinC = ['#f0c9a0', '#d9a77a', '#f5d6b8', '#b98a62'][i % 4], skin = M.stone(skinC);
@@ -785,6 +795,7 @@ export function mountMine(el, cfg) {
     const arm = new THREE.Group(); arm.position.set(.25, .8, 0); body.add(arm); mesh(new THREE.CylinderGeometry(.06, .06, .4, 8), shirt, 0, -.15, -.1, arm); mesh(new THREE.SphereGeometry(.06, 8, 8), skin, 0, -.34, -.12, arm);
     const arm2 = new THREE.Group(); arm2.position.set(-.25, .8, 0); body.add(arm2); mesh(new THREE.CylinderGeometry(.06, .06, .4, 8), shirt, 0, -.17, 0, arm2); mesh(new THREE.SphereGeometry(.06, 8, 8), skin, 0, -.36, 0, arm2);
     const pk = new THREE.Group(); pk.position.set(0, -.3, -.15); arm.add(pk); mesh(new THREE.CylinderGeometry(.03, .03, .6, 6), M.leather('#6b4426'), 0, .2, 0, pk); const hd = mesh(new THREE.TorusGeometry(.2, .035, 5, 10, Math.PI), M.metal(cfg.pickC || '#9aa7b4', .3), 0, .48, 0, pk); hd.rotation.z = Math.PI / 2;
+    m.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
     m.position.set(-4.1 + i * 1.12, 0, -.8); m.rotation.y = Math.PI; m.scale.setScalar(1.35); m.userData = { arm, arm2, head, body, legs, hl, ph: Math.random() * TAU, sp: .9 + Math.random() * .25, ch: -9 };
     return m;
   }
@@ -793,6 +804,8 @@ export function mountMine(el, cfg) {
   const dn = 60, dgeo = new THREE.BufferGeometry(), dpos = new Float32Array(dn * 3), dsd = []; for (let i = 0; i < dn; i++) dsd.push([Math.random() * 24 - 12, Math.random() * 5, Math.random() * 3 - 1.5, Math.random()]);
   dgeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3)); const dust = new THREE.Points(dgeo, new THREE.PointsMaterial({ color: '#ffd8a0', size: .05, map: (GLOW = GLOW || glowTex()), transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false })); dust.frustumCulled = false; g.add(dust);
   anim.push(t => { for (let i = 0; i < dn; i++) { const s = dsd[i]; dpos[i * 3] = s[0] + Math.sin(t * .3 + i) * .3; dpos[i * 3 + 1] = (s[1] + t * .1 * s[3]) % 5; dpos[i * 3 + 2] = s[2]; } dgeo.attributes.position.needsUpdate = true; });
+  cart.traverse(o => { if (o.isMesh) o.castShadow = false; });
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const flying = [];
   let key_ = '', alive = true, last = performance.now(); const t0 = last;
   let fxK = '', spd = 1; const hemi = scene.children.find(o => o.isHemisphereLight);
@@ -801,7 +814,7 @@ export function mountMine(el, cfg) {
   function setFx(k) { if (k === fxK) return; fxK = k; const col = { gold: '#ffd23a', glut: '#ff6a1a' }[k]; lamps.forEach(([L, gl]) => { L.color.set(col || (TH ? TH.lamp : '#ffc26a')); }); if (hemi) hemi.color.set(col ? col : (TH ? TH.sky : '#ffd8b0')); hemi && (hemi.intensity = col ? 1.15 : .75); spd = k === 'gold' ? 2 : 1; }
   let todK = -1;
   function setTod(n) { n = Math.round((n || 0) * 20) / 20; if (n === todK) return; todK = n; todN = n; if (hemi) hemi.intensity = .75 * (1 - n * .5); const bg = new THREE.Color(TH ? TH.bg : '#120c08').lerp(new THREE.Color('#03040c'), n * .7); scene.background.copy(bg); scene.fog.color.copy(bg); }
-  function update(c) { setTheme(c.th); setTod(c.night); setFx(c.fx || ''); const c2 = { ...c }; delete c2.fx; const k = JSON.stringify(c2); if (k === key_) return; key_ = k; cfg = c; buildVeins(c.ores); buildMiners(c.miners); }
+  function update(c) { renderer.shadowMap.needsUpdate = true; setTheme(c.th); setTod(c.night); setFx(c.fx || ''); const c2 = { ...c }; delete c2.fx; const k = JSON.stringify(c2); if (k === key_) return; key_ = k; cfg = c; buildVeins(c.ores); buildMiners(c.miners); }
   update(cfg);
   function size() { const w = el.clientWidth || 360, h = el.clientHeight || 180; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   size(); const ro = new ResizeObserver(size); ro.observe(el);
@@ -809,6 +822,7 @@ export function mountMine(el, cfg) {
   function frame(now) {
     if (!alive) return; if (!el.isConnected) { destroy(); return; } requestAnimationFrame(frame);
     if (!visible || document.hidden) { last = now; return; }
+    perfFrame(now - last, renderer, pstM);
     const dt = Math.min(.05, (now - last) / 1000); last = now; const t = (now - t0) / 1000; clock_t = t;
     for (const a of anim) a(t);
     mlist.forEach((m, i) => { const u = m.userData, ce = t - u.ch; if (ce < 1.1) { const j = Math.sin(Math.min(1, ce / 1.1) * Math.PI); m.position.y = j * .45; u.arm.rotation.x = -2.8; u.arm2.rotation.x = -2.8; u.arm2.rotation.z = .3; u.head.rotation.x = -.3; u.legs.forEach((l, k) => l.rotation.x = (k ? 1 : -1) * j * .4); return; } u.arm2.rotation.z = 0; u.head.rotation.x = 0; const p = (t * 1.6 * spd * u.sp + u.ph) % 1, sw = p < .55 ? -2.2 * (p / .55) : -2.2 + 2.6 * Math.min(1, (p - .55) / .12); u.arm.rotation.x = sw; u.arm2.rotation.x = -.5 + sw * .25; u.body.rotation.x = p > .55 && p < .7 ? .12 : 0; u.head.rotation.y = Math.sin(t * .7 + u.ph) * .35; u.legs.forEach((l, k) => l.rotation.x = 0); u.hl.scale.setScalar(.22 * (1 + todN * .6)); m.position.y = Math.abs(Math.sin(t * 3 + i)) * .02; if (p > .66 && p < .7 && !m.userData.hit) { m.userData.hit = 1; fxBurst(scene, m.position.x, .9, -1.6, '#c8a07a', 5, 1.2, .4, .07); } if (p < .5) m.userData.hit = 0; });
