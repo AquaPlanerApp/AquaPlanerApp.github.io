@@ -488,6 +488,11 @@ export function mount(el, cfg, opts = {}) {
   const top = mesh(new THREE.CylinderGeometry(2.05, 2.1, 0.04, 10), M.stone('#4a3c31'), 0, 0.01, 0, base); top.castShadow = false;
   const rimL = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.035, 6, 40), M.emis('#ff8a2a', 2)); rimL.rotation.x = Math.PI / 2; rimL.position.y = -0.02; base.add(rimL);
   for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; mesh(rockGeo(0.35, 0.3 + (i % 3) * 0.12, 0.3, 0.25, 1, i), M.stone('#2e241d'), Math.cos(a) * 2.25, 0.02, Math.sin(a) * 2.25, base); }
+  const runeR = new THREE.Group(); runeR.position.y = 0.035; base.add(runeR); const rMat = M.emis('#ffb347', 1.1);
+  const rr = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.5, 48), rMat); rr.rotation.x = -Math.PI / 2; runeR.add(rr);
+  const rr2 = new THREE.Mesh(new THREE.RingGeometry(1.78, 1.81, 48), rMat); rr2.rotation.x = -Math.PI / 2; runeR.add(rr2);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, gl = new THREE.Mesh(new THREE.BoxGeometry(.16, .012, i % 2 ? .06 : .16), rMat); gl.position.set(Math.cos(a) * 1.64, 0, Math.sin(a) * 1.64); gl.rotation.y = -a + (i % 2 ? 0 : Math.PI / 4); runeR.add(gl); }
+  runeR.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
   // Funken
   const fn = 40, fgeo = new THREE.BufferGeometry(), fpos = new Float32Array(fn * 3), fsd = [];
   for (let i = 0; i < fn; i++) { fsd.push([Math.random() * TAU, 1.6 + Math.random() * 2, Math.random()]); }
@@ -576,7 +581,7 @@ export function mount(el, cfg, opts = {}) {
     // Funken vom Sockel
     for (let i = 0; i < fn; i++) { const s = fsd[i], ph = (t * 0.25 + s[2]) % 1; fpos[i * 3] = Math.cos(s[0] + t * 0.2) * s[1]; fpos[i * 3 + 1] = ph * 4; fpos[i * 3 + 2] = Math.sin(s[0] + t * 0.2) * s[1]; }
     fgeo.attributes.position.needsUpdate = true; sparks.material.opacity = 0.8;
-    rimL.material.emissiveIntensity = 1.6 + Math.sin(t * 2) * 0.5;
+    rimL.material.emissiveIntensity = 1.6 + Math.sin(t * 2) * 0.5; runeR.rotation.y = t * .15; rMat.emissiveIntensity = .8 + Math.sin(t * 1.3) * .3; if (G && G.R.core) rMat.emissive.copy(G.R.core.material.color);
     // Kamera
     shake = Math.max(0, shake - dt * 1.5);
     const asp = cam.aspect || 1, tn = Math.tan(cam.fov / 2 * Math.PI / 180), ff = typeof opts.fitFrac === 'function' ? opts.fitFrac() : (opts.fitFrac || .92);
@@ -767,6 +772,41 @@ export function mountMine(el, cfg) {
   // Laternen
   const lamps = []; for (const x of [-4.4, -.2, 4.2]) { const lp = new THREE.Group(); lp.position.set(x, 3.3, -1.2); g.add(lp); mesh(new THREE.BoxGeometry(.25, .35, .25), M.metal('#3a2a1a', .5), 0, 0, 0, lp); const gl = glow('#ffc26a', 1.6, .9); lp.add(gl); const L = new THREE.PointLight('#ffb35a', 9, 7, 2); L.position.y = -.2; lp.add(L); lamps.push([L, gl, x]); }
   const envMats = []; g.traverse(o => { if (o.isMesh && o.material && o.material.color) envMats.push([o.material, o.material.color.clone()]); });
+  // Minen-Deko je nach Mine
+  const acc = new THREE.Group(); g.add(acc); let accAnim = [];
+  function buildAcc(th) {
+    while (acc.children.length) acc.remove(acc.children[0]); accAnim = [];
+    const id = th ? th.id : 'alt', R = (k) => { const x = Math.sin(k * 127.1) * 43758.5453; return x - Math.floor(x); };
+    const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, sc = 1) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.scale.setScalar(sc); acc.add(m); return m; };
+    if (id === 'alt') {
+      const wood = M.leather('#7a5030'), gold = M.emis('#ffc23a', .9);
+      for (const [x, z, r] of [[-4.7, .2, .2], [4.75, .35, -.25]]) { const c = add(new THREE.BoxGeometry(.7, .55, .6), wood, x, .28, z, 0, r); add(new THREE.BoxGeometry(.72, .06, .62), M.metal('#6a5a4a', .4), x, .5, z, 0, r); }
+      for (let k = 0; k < 6; k++) add(new THREE.DodecahedronGeometry(.09 + R(k) * .06), gold, -3.9 + R(k + 9) * 7.8, .07, .55 + R(k + 3) * .4, R(k) * 3, R(k + 1) * 3);
+      add(new THREE.CylinderGeometry(.2, .16, .4, 10), M.metal('#5a6470', .5), 3.95, .2, .5);
+    } else if (id === 'frost') {
+      const ice = M.emis('#bfeaff', .45), snow = M.stone('#e8f4ff');
+      for (let k = 0; k < 14; k++) { const h = .25 + R(k) * .5; add(new THREE.ConeGeometry(.05 + R(k + 2) * .05, h, 6), ice, -4.6 + k * .7 + R(k + 5) * .3, 3.45 - h / 2, -1.25 + R(k + 7) * .3, Math.PI); }
+      for (let k = 0; k < 5; k++) { const m = add(new THREE.SphereGeometry(.5, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), snow, -4.2 + k * 2.1 + R(k) * .4, -.02, .55 + R(k + 4) * .3); m.scale.set(1.3, .18, .7); }
+      for (let k = 0; k < 4; k++) add(new THREE.OctahedronGeometry(.18 + R(k) * .1), ice, (k < 2 ? -4.4 : 4.4) + R(k + 2) * .3, .2, .3 + k * .1, 0, R(k) * 3, .3).scale.y = 2;
+    } else if (id === 'vulkan') {
+      const lava = M.emis('#ff5a1a', 2.2), dark = M.stone('#1a0c08');
+      for (let k = 0; k < 6; k++) { const l = add(new THREE.BoxGeometry(.9 + R(k) * .8, .02, .07), lava, -4 + k * 1.6 + R(k + 3) * .4, .015, .4 + R(k + 6) * .6, 0, R(k) * 1.5 - .75); }
+      for (const x of [-4.5, 4.5]) { add(new THREE.ConeGeometry(.45, .7, 8), dark, x, .35, .3); add(new THREE.SphereGeometry(.13, 8, 6), lava, x, .7, .3); }
+      const emb = []; for (let k = 0; k < 10; k++) { const e = add(new THREE.SphereGeometry(.03, 5, 4), lava, -4 + R(k) * 8, R(k + 1) * 3, .2 + R(k + 2)); emb.push([e, R(k + 3)]); }
+      accAnim.push(t => emb.forEach(([e, p]) => { const y = ((t * .35 + p * 3) % 3); e.position.y = y; e.scale.setScalar(1 - y / 3.2); }));
+    } else if (id === 'kristall') {
+      const cs = [M.emis('#d78aff', 1.4), M.emis('#8ad8ff', 1.2), M.emis('#ff8ad0', 1.2)];
+      for (let k = 0; k < 7; k++) { const cl = new THREE.Group(); cl.position.set(k < 4 ? -4.6 + R(k) * .6 : 3.9 + R(k) * .6, 0, .1 + R(k + 2) * .8); acc.add(cl); for (let j = 0; j < 3; j++) { const m = new THREE.Mesh(new THREE.OctahedronGeometry(.12 + R(k * 3 + j) * .12), cs[(k + j) % 3]); m.scale.y = 2.6; m.position.set((j - 1) * .12, .2, R(j + k) * .1); m.rotation.z = (j - 1) * .35; cl.add(m); } }
+      for (let k = 0; k < 5; k++) add(new THREE.OctahedronGeometry(.1), cs[k % 3], -3 + k * 1.5, 2.6 + R(k) * .5, -1.7, 0, 0, .4).scale.y = 2.2;
+    } else if (id === 'stern') {
+      const st = M.emis('#fff4c0', 2.4), met = M.stone('#2a2440');
+      const stars = []; for (let k = 0; k < 16; k++) { const e = add(new THREE.OctahedronGeometry(.035 + R(k) * .03), st, -4.6 + R(k + 1) * 9.2, .6 + R(k + 2) * 2.6, -1.4 + R(k + 3) * 2); stars.push([e, R(k + 4) * 6]); }
+      accAnim.push(t => stars.forEach(([e, p]) => { e.scale.setScalar(.6 + Math.abs(Math.sin(t * 1.8 + p)) * .9); e.rotation.y = t + p; }));
+      for (const x of [-4.4, 4.4]) { add(new THREE.DodecahedronGeometry(.42), met, x, .3, .35, .3, .5); add(new THREE.SphereGeometry(.08, 6, 6), M.emis('#8a9aff', 2), x + .25, .5, .6); }
+    }
+    acc.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+  }
+  anim.push(t => { for (const f of accAnim) f(t); });
   let todN = 0;
   anim.push(t => lamps.forEach(([L, gl, x]) => { const k = .85 + Math.sin(t * 13 + x) * .08 + Math.sin(t * 5.1 + x) * .07; L.intensity = 9 * k * (1 + todN * .35); gl.scale.setScalar(1.6 * k * (1 + todN * .2)); }));
   // Miner
@@ -810,7 +850,7 @@ export function mountMine(el, cfg) {
   let key_ = '', alive = true, last = performance.now(); const t0 = last;
   let fxK = '', spd = 1; const hemi = scene.children.find(o => o.isHemisphereLight);
   let TH = null, thK = 'x';
-  function setTheme(th) { const k = JSON.stringify(th || null); if (k === thK) return; thK = k; TH = th || null; const bg = TH ? TH.bg : '#120c08'; scene.background.set(bg); scene.fog.color.set(bg); const tc = TH ? new THREE.Color(TH.rock).multiplyScalar(.24) : null; envMats.forEach(([m, b]) => { m.color.copy(b); if (tc) m.color.lerp(tc, .62); }); lamps.forEach(([L, gl]) => { if (gl.material && gl.material.color) gl.material.color.set(TH ? TH.lamp : '#ffffff'); }); dust.material.color.set(TH ? TH.lamp : '#ffd8a0'); const f = fxK; fxK = '_'; setFx(f); if (typeof todK !== 'undefined' && todK >= 0) { const n = todK; todK = -1; setTod(n); } }
+  function setTheme(th) { const k = JSON.stringify(th || null); if (k === thK) return; thK = k; TH = th || null; buildAcc(TH); const bg = TH ? TH.bg : '#120c08'; scene.background.set(bg); scene.fog.color.set(bg); const tc = TH ? new THREE.Color(TH.rock).multiplyScalar(.24) : null; envMats.forEach(([m, b]) => { m.color.copy(b); if (tc) m.color.lerp(tc, .62); }); lamps.forEach(([L, gl]) => { if (gl.material && gl.material.color) gl.material.color.set(TH ? TH.lamp : '#ffffff'); }); dust.material.color.set(TH ? TH.lamp : '#ffd8a0'); const f = fxK; fxK = '_'; setFx(f); if (typeof todK !== 'undefined' && todK >= 0) { const n = todK; todK = -1; setTod(n); } }
   function setFx(k) { if (k === fxK) return; fxK = k; const col = { gold: '#ffd23a', glut: '#ff6a1a' }[k]; lamps.forEach(([L, gl]) => { L.color.set(col || (TH ? TH.lamp : '#ffc26a')); }); if (hemi) hemi.color.set(col ? col : (TH ? TH.sky : '#ffd8b0')); hemi && (hemi.intensity = col ? 1.15 : .75); spd = k === 'gold' ? 2 : 1; }
   let todK = -1;
   function setTod(n) { n = Math.round((n || 0) * 20) / 20; if (n === todK) return; todK = n; todN = n; if (hemi) hemi.intensity = .75 * (1 - n * .5); const bg = new THREE.Color(TH ? TH.bg : '#120c08').lerp(new THREE.Color('#03040c'), n * .7); scene.background.copy(bg); scene.fog.color.copy(bg); }
