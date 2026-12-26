@@ -1206,3 +1206,7 @@ button.go::after{left:0!important;width:40%;transform:translateX(-160%) skewX(-2
 nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.lowfx::after,.lowfx button.go::after{animation:none!important;display:none}
 @media (prefers-reduced-motion:reduce){html::after,button.go::after{animation:none!important}}
+/* v8.5 Meldungen unten über der Leiste statt über den Reitern */
+#toasts{top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}
+#ores{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:18px}
+.aofr span{display:block;line-height:1.25}.aofr small{display:block}
