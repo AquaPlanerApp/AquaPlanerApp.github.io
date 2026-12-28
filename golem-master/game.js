@@ -449,8 +449,61 @@ function nugGet(n){const r=Math.random(),ip=Math.max(5,incPS());let t='';
  else{S.gems=(S.gems||0)+3;t='💎 +3 Kristalle!'}
  cnt('nug',1);sfx.lvl&&sfx.lvl();buzz&&buzz(30);n.classList.add('got');n.style.left='50%';n.innerHTML=`<b>${t}</b>`;setTimeout(()=>n.remove(),1400);NUG.el=null;NUG.next=Date.now()+(window.__TEST?4000:150000+Math.random()*150000);toast('💰 Goldfund! '+t)}
 const MSTN=[100,1e3,1e4,1e5,1e6,1e7,1e8,1e9,1e10];
-function mstnChk(){if(tutOn()||F||document.querySelector('.modal'))return;const i=S.mst||0;if(i>=MSTN.length)return;const pm=incPS()*60;if(pm<MSTN[i])return;S.mst=i+1;const g=5*(i+1);S.gems+=g;sfx.lvl();try{confetti(50)}catch(e){}
+function mstnChk(){if(tutOn()||F||document.querySelector('.modal'))return;if(S.mst==null){let k=0;const p=incPS()*60;while(k<MSTN.length&&p>=MSTN[k])k++;S.mst=k;return}const i=S.mst;if(i>=MSTN.length)return;const pm=incPS()*60;if(pm<MSTN[i])return;S.mst=i+1;const g=5*(i+1);S.gems+=g;sfx.lvl();try{confetti(50)}catch(e){}
  note('🏆 Neuer Mine-Rekord!',`Deine Minen bringen jetzt über <b>${fmt(MSTN[i])} Münzen pro Minute</b>!<br><br>Belohnung: ${ic('gem')} <b>+${g} Kristalle</b>${MSTN[i+1]?`<br><small class="mut">Nächster Rekord: ${fmt(MSTN[i+1])}/Min</small>`:''}`)}
+
+// Nächstes Ziel
+let goalLast='';
+const AM=()=>S.mines&&S.mines.alt||S.mn;
+const GOALS=[
+ ['Sammle 30 Erz ein','📦',()=>[S.cnt.ore||0,30],'mine',{c:80}],
+ ['Bring Schacht 1 auf Level 5','⛏',()=>[AM().sh[0].lv,5],'mine',{c:150}],
+ ['Grabe Schacht 2','🕳',()=>[AM().sh.length,2],'mine',{g:3}],
+ ['Schmelze 6 Barren im Ofen','🔥',()=>[S.cnt.bar||0,6],'forge',{c:200}],
+ ['Schmiede deinen ersten Gegenstand','⚒',()=>[S.cnt.forge||0,1],'forge',{g:5}],
+ ['Gewinne 3 Kämpfe','⚔',()=>[S.cnt.win||0,3],'fight',{c:300}],
+ ['Schaffe den ersten Dungeon','🏆',()=>[dgClr(0,0)?1:0,1],'fight',{g:10}],
+ ['Grabe Schacht 3','🕳',()=>[AM().sh.length,3],'mine',{c:500}],
+ ['Bring deinen Golem auf Level 5','⭐',()=>[S.lvl,5],'golem',{g:5}],
+ ['Öffne 3 Kisten','🎁',()=>[S.cnt.chest||0,3],'shop',{c:800}],
+ ['Hol dir einen Schicht-Manager','👷',()=>[AM().mgr?1:0,1],'mine',{g:8}],
+ ['Grabe Schacht 5','🕳',()=>[AM().sh.length,5],'mine',{g:10}],
+ ['Schaffe den zweiten Dungeon','🏆',()=>[dgClr(1,0)?1:0,1],'fight',{g:10}],
+ ['Schick deinen Golem auf Expedition','🧭',()=>[S.cnt.exp||0,1],'fight',{g:5}],
+ ['Schmiede 10 Gegenstände','⚒',()=>[S.cnt.forge||0,10],'forge',{g:8}],
+ ['Grabe Schacht 7','🕳',()=>[AM().sh.length,7],'mine',{g:15}],
+ ['Schaffe den dritten Dungeon','🏆',()=>[dgClr(2,0)?1:0,1],'fight',{g:15}],
+ ['Bring deinen Golem auf Level 15','⭐',()=>[S.lvl,15],'golem',{g:10}],
+ ['Grabe Schacht 10','🕳',()=>[AM().sh.length,10],'mine',{g:20}],
+ ['Schaffe den fünften Dungeon','🏆',()=>[dgClr(4,0)?1:0,1],'fight',{g:20}]];
+const GCYC=[['Gewinne {n} Kämpfe','⚔','win',12,'fight'],['Öffne {n} Kisten','🎁','chest',3,'shop'],['Schmiede {n} Gegenstände','⚒','forge',5,'forge'],['Schmelze {n} Barren','🔥','bar',40,'forge'],['Finde {n} Goldklumpen','💰','nug',3,'mine']];
+function goalCur(){const i=S.gq?S.gq.i:0;if(i<GOALS.length){const [t,ic,p,go,rw]=GOALS[i];return {t,ic,p:p(),go,rw}}
+ const k=i-GOALS.length,c=GCYC[k%GCYC.length],n=Math.round(c[3]*(1+Math.floor(k/GCYC.length)*.5)),b=S.gq.b||0;return {t:c[0].replace('{n}',n),ic:c[1],p:[Math.max(0,(S.cnt[c[2]]||0)-b),n],go:c[4],rw:{g:8+Math.min(12,Math.floor(k/GCYC.length)*2)}}}
+function goalNext(){S.gq.i++;const i=S.gq.i;if(i>=GOALS.length){const c=GCYC[(i-GOALS.length)%GCYC.length];S.gq.b=S.cnt[c[2]]||0}}
+function goalMig(){if(S.gq)return;S.gq={i:0};while(S.gq.i<GOALS.length){const g=goalCur();if(g.p[0]>=g.p[1])goalNext();else break}}
+function goalBar(){if(tutOn())return '';if(!S.gq)goalMig();const g=goalCur(),d=g.p[0]>=g.p[1],pc=Math.min(100,g.p[0]/g.p[1]*100),rw=g.rw.g?`${ic('gem')}${g.rw.g}`:`${fmt(g.rw.c)}<i class="co"></i>`;
+ return `<div class="goalb${d?' done':''}" id="goalBar"><span class="gli">${g.ic}</span><div class="glt"><small>${d?'Geschafft!':'Nächstes Ziel'}</small><b>${g.t}</b><div class="glp"><i style="width:${pc}%"></i><em>${fmt(Math.min(g.p[0],g.p[1]))}/${fmt(g.p[1])}</em></div></div><button id="goalB" class="${d?'go':'mini'}">${d?'Abholen':'Los'}<span class="glr">${rw}</span></button></div>`}
+function goalClick(){const g=goalCur();if(g.p[0]>=g.p[1]){if(g.rw.c)S.coins+=g.rw.c;if(g.rw.g)S.gems+=g.rw.g;sfx.lvl();buzz(40);try{confetti(35)}catch(e){}toast(`🎯 Ziel geschafft! +${g.rw.g?g.rw.g+' Kristalle':fmt(g.rw.c)+' Münzen'}`);goalNext();render();saveGame(true);return}
+ if(g.go===S.tab){toast('🎯 '+g.t);return}go(g.go)}
+function helpTips(){const T=[];const it=id=>S.items.find(i=>i.id===id);
+ if(SLOTS.some(([sl])=>{const c=S.items.filter(i=>i.slot===sl).sort((a,b)=>power(b)-power(a))[0];return c&&(!S.eq[sl]||power(c)>power(it(S.eq[sl])||{q:0}))}))T.push(['🛡','Bessere Ausrüstung anlegen','Du hast stärkere Teile im Inventar!','heq']);
+ if(S.coins>=lvlCost())T.push(['⭐','Golem leveln',`Du kannst dir Level ${S.lvl+1} leisten`,'hlv']);
+ if(talFree()>0)T.push(['🌟','Talentpunkte verteilen',`${talFree()} Punkt${talFree()>1?'e':''} frei`,'htal']);
+ if(ORES.some(o=>S.bar[o.id]>=2))T.push(['⚒','Neue Ausrüstung schmieden','Du hast Barren im Lager','hfg']);
+ T.push(['⛏','Mine ausbauen','Mehr Münzen = schneller stärker','hmn']);
+ return T.slice(0,3)}
+function helpHTML(){return `<div class="htips"><div class="mut" style="font-size:12px;margin-bottom:4px">Das hilft dir jetzt am meisten:</div>${helpTips().map(([i,t,d,id])=>`<button class="htip" data-help="${id}"><span>${i}</span><span><b>${t}</b><small>${d}</small></span><em>›</em></button>`).join('')}</div>`}
+function helpDo(id){document.querySelectorAll('.modal').forEach(m=>m.remove());if(id==='heq'){bestEquip();gtab='aus';go('golem');toast('🛡 Beste Ausrüstung angelegt!')}else if(id==='hlv'){gtab='aus';go('golem')}else if(id==='htal'){gtab='kraft';go('golem')}else if(id==='hfg'){ftab='schmiede';go('forge')}else{mtab='mine';go('mine')}render()}
+const SAYS=['Steine sind meine Lieblingssnacks.','Ich bin nicht dick – ich bin aus Granit!','Hast du heute schon geschmiedet?','Mein Kern leuchtet nur für dich. ✨','Wer hämmert hier so laut? Ach, das war ich.','Ich träume von goldenen Erzadern…','Bereit für den nächsten Dungeon!','Einmal ölen, bitte. Es quietscht.','Ich zähle meine Steine… 1… 2… viele!','Die Miner graben, ich posiere. Faire Arbeitsteilung.','Kitzel mich nicht! … Okay, doch.','Ein Golem braucht keinen Schlaf. Nur Erz.','Heute fühle ich mich besonders steinig.','Ich habe einen Stein im Schuh. Ich BIN der Stein.'];
+const GS={t:0};
+function golemSay(){if(S.tab!=='golem'||tutOn()||document.hidden||document.querySelector('.modal'))return;const now=Date.now();if(now<GS.t)return;GS.t=now+(window.__TEST?3000:20000+Math.random()*15000);const box=document.getElementById('g3d');if(!box)return;
+ let t;if(expDone())t='Ich bin zurück! Wo bleibt meine Beute? 🧭';else if(talFree()>0&&Math.random()<.6)t=`Ich spüre neue Kraft… ${talFree()} Talentpunkt${talFree()>1?'e':''} frei! 🌟`;else if(S.coins>=lvlCost()&&Math.random()<.5)t='Ein Level-Up wäre jetzt richtig toll! ⭐';else t=SAYS[Math.floor(Math.random()*SAYS.length)];
+ box.querySelectorAll('.gsay').forEach(e=>e.remove());const b=document.createElement('div');b.className='gsay';b.textContent=t;box.appendChild(b);setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),400)},4200)}
+function bkChk(){if(tutOn()||F||!dgClr(0,0)||document.querySelector('.modal')||S.tab==='fight')return;const now=Date.now();if(!S.bkT){S.bkT=now-5*864e5;return}if(now-S.bkT<7*864e5)return;S.bkT=now;
+ const d=modal(`<h2>💾 Spielstand sichern</h2><p style="text-align:center">Du hast schon richtig viel geschafft! Damit beim <b>Handywechsel</b> oder <b>Löschen des Browsers</b> nichts verloren geht, kopier dir deinen Speicher-Code und heb ihn gut auf (z. B. in einer Notiz).</p><button class="go big-btn" id="bkC" style="width:100%">📋 Code kopieren</button>${navigator.share?'<button class="mini" id="bkS" style="width:100%;margin-top:8px">📤 Teilen / an mich schicken</button>':''}<button class="mini" id="bkX" style="width:100%;margin-top:8px">Später</button><p class="mut" style="font-size:11.5px;text-align:center;margin-top:8px">Einspielen kannst du ihn jederzeit in den Einstellungen.</p>`);
+ d.querySelector('#bkX').onclick=()=>{S.bkT=Date.now()-5*864e5;d.remove()};
+ d.querySelector('#bkC').onclick=()=>{saveGame(true);const c=saveCode();d.remove();try{navigator.clipboard.writeText(c).then(()=>toast('📋 Speicher-Code kopiert! Gut aufbewahren.'),()=>codeModal(c))}catch(e){codeModal(c)}};
+ const sh=d.querySelector('#bkS');if(sh)sh.onclick=()=>{saveGame(true);d.remove();navigator.share({title:'Golem Master Spielstand',text:saveCode()}).catch(()=>{})}}
 function digChk(){if(tutOn()||!S.mines)return;const M=S.mn,m=MI(),nx=M.sh.length;let k='',c=0,txt='';if(nx<m.len){c=depthC(m.o+nx);k=m.id+nx;txt=`Du kannst jetzt Schacht ${nx+1} graben: ${ORES[m.o+nx].n}!`}else{const nm=MINES[MINES.indexOf(m)+1];if(nm&&!S.mines[nm.id]&&mineOpen(nm)){c=nm.cost;k='M'+nm.id;txt=`Du kannst jetzt die ${nm.n} öffnen!`}}
  if(!k||S.coins<c||S.digN===k)return;S.digN=k;if(!document.hidden&&!F)toast('⛏ '+txt);notify('dig','⛏ Genug Münzen!',txt)}
 function mineTick(dt){if(!S.mines)S.mines={alt:S.mn};for(const m of MINES){const M=S.mines[m.id];if(M)mineTick1(M,m.o,dt)}}
@@ -475,7 +528,7 @@ const furnCost=()=>Math.round(180*Math.pow(2.1,S.furn.lv-1));
 const qBars=id=>S.furn.q.filter(j=>j.o===id).reduce((a,j)=>a+j.n,0);
 function smeltTick(dt){const f=S.furn;let got=0;if(S.aof&&!f.q.length&&!tutOn()){for(const o of ORES)if(S.ore[o.id]>=2)smeltAdd(o.id,'all')}dt*=(f.sl||1)*(mevOn('glut')?3:1);
  while(dt>0&&f.q.length){const j=f.q[0],o=ORE(j.o),bt=barTime(o),need=bt-f.p;
-  if(dt>=need){dt-=need;f.p=0;S.bar[j.o]++;got++;S.xp+=1+Math.floor(ORES.indexOf(ORE(j.o))/3);j.n--;if(j.n<=0){f.q.shift();if(!f.q.length&&!window.__off)notify('ofen','🔥 Ofen fertig!','Alle Barren sind geschmolzen. Leg neues Erz nach!')}}else{f.p+=dt;dt=0}}
+  if(dt>=need){dt-=need;f.p=0;S.bar[j.o]++;got++;S.cnt.bar=(S.cnt.bar||0)+1;S.xp+=1+Math.floor(ORES.indexOf(ORE(j.o))/3);j.n--;if(j.n<=0){f.q.shift();if(!f.q.length&&!window.__off)notify('ofen','🔥 Ofen fertig!','Alle Barren sind geschmolzen. Leg neues Erz nach!')}}else{f.p+=dt;dt=0}}
  if(!f.q.length)f.p=0;if(got&&S.tab==='forge'&&ftab==='ofen'&&!F){const fe=$('.fdrop');if(fe){fe.classList.remove('go');void fe.offsetWidth;fe.classList.add('go')}}return got}
 function smeltAdd(id,n){const have=Math.floor(S.ore[id]/2),k=Math.min(have,n==='all'?have:+n);if(k<1)return 0;
  const f=S.furn,same=f.q.find(j=>j.o===id);if(same)same.n+=k;else f.q.push({o:id,n:k});
@@ -503,7 +556,7 @@ function live(){
  {const ft=$('[data-l="freeT"]');if(ft){const n0=S.free.n;freeTick();if(S.free.n!==n0&&!F)render();else ft.textContent=tLeft(S.free.t-Date.now())}}
  for(const o of ORES)$$(`[data-l="bar-${o.id}"]`).forEach(e=>e.textContent=fmt(S.bar[o.id]));
  $$('[data-smelt]').forEach(b=>{const o=b.dataset.smelt,n=b.dataset.n;b.disabled=S.ore[o]<(n==='all'?2:2*n)});
- digChk();expTick();nugTick(.25);if(Math.random()<.05)mstnChk();
+ digChk();expTick();nugTick(.25);golemSay();if(Math.random()<.01)bkChk();{const gb=$('#goalBar');if(gb&&!tutOn()){const h=goalBar();if(h!==goalLast){goalLast=h;const tp=document.createElement('template');tp.innerHTML=h;gb.replaceWith(tp.content.firstChild)}}}if(Math.random()<.05)mstnChk();
  {const de=$('#digEta');if(de){const c=+($('#dig')||{}).dataset?.cost||0,need=c-S.coins,ip=incPS();const tx=need<=0?'✅ Du kannst graben!':ip>0?`⏱ noch ca. <b>${dur(need/ip)}</b>`:'';if(de.innerHTML!==tx)de.innerHTML=tx}}
  {const fb=$('#fbar');if(fb){const j=S.furn.q[0];fb.style.width=j?Math.min(100,S.furn.p/barTime(ORE(j.o))*100)+'%':'0%';const ft=$('#ftxt');const tot=S.furn.q.reduce((a,x)=>a+x.n,0);const txt=j?`${ORE(j.o).n}-Barren · noch ${tot}`:'Ofen ist leer';if(ft.textContent!==txt)ft.textContent=txt;const fr=$('#frest');if(fr){const sp=(S.furn.sl||1)*(mevOn('glut')?3:1),sec=Math.max(0,(S.furn.q.reduce((a,x)=>a+x.n*barTime(ORE(x.o)),0)-S.furn.p)/sp),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),z=Math.ceil(sec%60);const rt=j?`⏱ Alles fertig in <b>${h?h+' Std. '+m+' Min.':m?m+' Min. '+z+' Sek.':Math.ceil(sec)+' Sek.'}</b>`:'';if(fr.innerHTML!==rt)fr.innerHTML=rt}
   const fq=$('#fq'),qh=S.furn.q.map((x,i)=>`<button class="fqi" data-fqdel="${x.o}" aria-label="${ORE(x.o).n} aus dem Ofen nehmen">${barI(ORE(x.o).c)}${x.n}×${tutOn()?'':'<i>✕</i>'}</button>`).join('');if(fq&&fq.dataset.h!==qh){fq.dataset.h=qh;fq.innerHTML=qh}
@@ -777,7 +830,7 @@ function beastModal(){const K=S.kills||{},got=BEAST.filter(b=>K[b.n]).length,cel
 const dotd=()=>{let n=0;for(let i=0;i<DGN;i++)if(dgOpenD(i))n=i+1;let h=0;for(const ch of dStr())h=(h*31+ch.charCodeAt(0))>>>0;return n?h%n:0};
 const curMut=()=>F&&F.en&&F.en.dung&&S.dg.act?S.dg.act.mut:null;
 const kraft=(s=stats())=>Math.round(Math.sqrt(s.dmg*1000/s.cd*(1+(s.crit||0)*((s.critM||1.8)-1))*s.hp/(1-Math.min(.9,s.block||0)*.6))*10);
-function dgReq(d,t){const i=Math.max(1,d*7+TIERI[t]+6),mh=d||t?2.1:1.6*.72,md=d||t?1.2:.9;return Math.round(Math.sqrt(eHP(i)*mh*eDMG(i)*md)*10*.62*(d||t?1:.75))}
+function dgReq(d,t){const i=Math.max(1,d*7+TIERI[t]+6),e2=d===1&&!t,mh=d||t?(e2?1.85*.86:2.1):1.6*.72,md=d||t?(e2?1.2*.88:1.2):.9;return Math.round(Math.sqrt(eHP(i)*mh*eDMG(i)*md)*10*.62*(d||t?1:.75))}
 function reqTag(d,t){const k=kraft(),r=dgReq(d,t),q=k/r,c=q>=1?'#7ad36a':q>=.7?'#ffd23a':q>=.5?'#ff9a3a':'#ff5a4a';return `<div class="reqt"><span>Empfohlen <b>⚡ ${fmt(r)}</b></span><span>Du <b style="color:${c}">⚡ ${fmt(k)}</b></span><span style="color:${c}">${q>=1.4?'Leicht für dich':q>=1?'Gut machbar':q>=.7?'Knapp':q>=.5?'Schwer':'Zu stark'}</span></div>`}
 const PATHP=[[150,520],[70,455],[160,395],[245,335],[150,272],[62,212],[160,150],[150,64]];
 function dgModal(msg){const D=S.dg,A=D.act;if(!A)return;$$('.modal.dgfull').forEach(m=>m.remove());const mx=stats().hp,hp=A.hp===null?mx:A.hp,W=WORLDS[A.d];
@@ -795,7 +848,7 @@ function dgModal(msg){const D=S.dg,A=D.act;if(!A)return;$$('.modal.dgfull').forE
   <g class="ptok" style="--fx:${px-tx}px;--fy:${py-ty}px" transform="translate(${tx},${ty})"><g class="ptoki"><circle r="17" fill="${(SK(S.skin)||{}).c||'#8a7a6a'}" stroke="#fff" stroke-width="3"/><rect x="-9" y="-5" width="6" height="4" rx="1" fill="#ffd23a"/><rect x="3" y="-5" width="6" height="4" rx="1" fill="#ffd23a"/><rect x="-7" y="5" width="14" height="3" rx="1" fill="#1a120c"/></g></g>
  </svg>${msg?`<div class="dgmsg">${msg}</div>`:''}</div>
  <div class="dgbot"><div class="xpb hpb"><i style="width:${hp/mx*100}%"></i><span>${ic('heart')} ${fmt(Math.round(hp))} / ${fmt(mx)}</span></div>
- <div class="dgfoe${kind!=='kampf'?' '+kind:''}">${monSVG(e)}<div style="flex:1;min-width:0"><div class="mut">Raum ${A.f}/${DGF}${kind==='boss'?' · Endboss':kind==='elite'?' · Elite':''}</div><b style="font-size:18px">${e.n}</b>${e.easy?'<div class="mut" style="font-size:12px;color:#7ad36a">🛡 Anfänger-Schutz: Gegner sind beim ersten Mal schwächer</div>':''}<div class="mut">❤️ ${fmt(e.hp)} · ⚔ ${fmt(e.dmg)}${e.arm?` · <b style="color:#9fd8ff">🛡 Rüstung ${e.arm}</b>`:''}</div>${e.arm?'<div class="mut" style="font-size:12px;color:#9fd8ff">Knacke die Rüstung mit schweren Schlägen!</div>':''}${A.buf?`<div class="mut" style="font-size:12px;color:#ff9a5a">💪 Kraft-Elixier: +${Math.round(A.buf*100)} % Schaden</div>`:''}</div></div>
+ <div class="dgfoe${kind!=='kampf'?' '+kind:''}${e.gold?' goldf':''}">${monSVG(e)}<div style="flex:1;min-width:0"><div class="mut">Raum ${A.f}/${DGF}${kind==='boss'?' · Endboss':kind==='elite'?' · Elite':''}</div><b style="font-size:18px">${e.n}</b>${e.easy?'<div class="mut" style="font-size:12px;color:#7ad36a">🛡 Anfänger-Schutz: Gegner sind beim ersten Mal schwächer</div>':''}<div class="mut">❤️ ${fmt(e.hp)} · ⚔ ${fmt(e.dmg)}${e.arm?` · <b style="color:#9fd8ff">🛡 Rüstung ${e.arm}</b>`:''}</div>${e.arm?'<div class="mut" style="font-size:12px;color:#9fd8ff">Knacke die Rüstung mit schweren Schlägen!</div>':''}${A.buf?`<div class="mut" style="font-size:12px;color:#ff9a5a">💪 Kraft-Elixier: +${Math.round(A.buf*100)} % Schaden</div>`:''}</div></div>
  <button id="dgFight" class="go big-btn" style="width:100%;margin-top:8px">⚔ ${kind==='boss'?'Zum Boss':'Kämpfen'}</button>${dgClr(A.d,A.t)?`<button id="dgAuto" class="mini dgauto${A.auto?' on':''}" style="width:100%;margin-top:6px">${A.auto?'⏸ Auto-Kampf stoppen':'🤖 Auto-Kampf – schon geschafft, Golem kämpft allein'}</button>`:''}
  <div class="row" style="gap:8px;margin-top:6px;align-items:center"><span class="mut" style="font-size:12px;flex:1">${A.nopot?'🚫 Keine Tränke erlaubt':'🧪 '+S.potions+' Tränke'} · Beute nach dem Endboss</span></div></div>`,'dgfull');
  d.style.setProperty('--b0',W.bg[0]);d.style.setProperty('--b1',W.bg[1]);A.pf=A.f;
@@ -805,8 +858,9 @@ function dgModal(msg){const D=S.dg,A=D.act;if(!A)return;$$('.modal.dgfull').forE
  d.querySelector('#dgOut').onclick=()=>{const b=d.querySelector('#dgOut');if(b.dataset.c){D.act=null;d.remove();toast('Dungeon verlassen.');render()}else{b.dataset.c=1;b.textContent='Sicher? Beute weg!';b.classList.add('danger')}}}
 function dungeonFoe(kind){const A=S.dg.act,d=A.d,t=A.t,W=WORLDS[d],boss=kind==='boss',ff=boss?W.boss:W.foes[A.f%W.foes.length],idx=Math.max(1,d*7+TIERI[t]+(boss?6:Math.round(A.f*.6)));
  const z=season(),sf=!boss&&kind!=='elite'&&z&&!tutOn()&&((A.f*7+A.d*3+A.t)%5===2);const fz=sf?z.foe:ff;
- const e={sea:sf,n:(boss?'Wächter: ':kind==='elite'?'Elite-':'')+fz[0],bn:fz[0],type:fz[1],c:fz[2],boss,idx,hp:Math.round(eHP(idx)*(boss?(d||t?2.1:1.6):1)*(d||t?1:.72)),dmg:Math.round(eDMG(idx)*(boss?1.2:1)*(d||t?1:.75)),sc:boss?1.05:.8,dung:true,tw:d};
+ const e={sea:sf,n:(boss?'Wächter: ':kind==='elite'?'Elite-':'')+fz[0],bn:fz[0],type:fz[1],c:fz[2],boss,idx,hp:Math.round(eHP(idx)*(boss?(d||t?(d===1&&!t?1.85:2.1):1.6):1)*(d||t?(d===1&&!t?.86:1):.72)),dmg:Math.round(eDMG(idx)*(boss?1.2:1)*(d||t?(d===1&&!t?.88:1):.75)),sc:boss?1.05:.8,dung:true,tw:d};
  if(kind==='elite'){e.hp=Math.round(e.hp*1.45);e.dmg=Math.round(e.dmg*1.15);e.elite=true}
+ if(kind==='kampf'&&!tutOn()&&dgClr(0,0)){A.gfm=A.gfm||{};if(A.gfm[A.f]==null)A.gfm[A.f]=Math.random()<.07;if(A.gfm[A.f]){e.gold=true;e.n='✨ Goldener '+fz[0];e.c='#ffd23a';e.hp=Math.round(e.hp*.7);e.dmg=Math.round(e.dmg*.5)}}
  const mu=A.mut;if(mu==='feuer')e.dmg=Math.round(e.dmg*1.25);if(mu==='glas')e.dmg=Math.round(e.dmg*1.5);if(mu==='stein')e.hp=Math.round(e.hp*1.4);if(mu==='blut')e.hp=Math.round(e.hp*1.15);if(mu==='eile')e.spdM=.82;if(!d&&!t&&!dgClr(0,0)){e.hp=Math.round(e.hp*.85);e.dmg=Math.round(e.dmg*.8);e.easy=1}if((A.arm||[]).includes(boss?DGF:A.f)){e.arm=e.armMax=boss?4:kind==='elite'?3:2}return e}
 function dgRevive(A,f){const mx=stats().hp,eh=f.en.hp;sfx.bounce();
  const d=modal(`<div class="revw"><div class="revg">${golemSVG()}</div><h2>💥 Besiegt!</h2><p>Dein Golem liegt am Boden… aber noch ist nicht alles verloren!</p>
@@ -817,8 +871,9 @@ function dgRevive(A,f){const mx=stats().hp,eh=f.en.hp;sfx.bounce();
  d.querySelector('#rvAd').onclick=()=>{d.remove();adWatch(()=>{A.rev=1;A.hp=Math.round(mx/2);A.enHp=Math.max(1,eh);cnt('revive');sfx.lvl();screenBurst('#7ad36a');toast('❤️ Wiederbelebt mit halbem Leben!');startFight(false,false,false,false,true)})}}
 function dgResult(f){const A=S.dg.act;if(!A)return;if(f.win&&f.en&&f.en.sea)A.seaK=(A.seaK||0)+1;A.hp=Math.max(0,f.P.hp);S.dg.lastF=A.f;
  if(!f.win&&!A.rev&&!A.auto&&f.en&&f.en.hp>0)return dgRevive(A,f);
- if(!f.win){S.dg.act=null;trk('dgfail',1);const tp=Math.round((A.f-1)*25*(1+A.d*.9)*(1+A.t*.5));S.coins+=tp;note('Im Dungeon gefallen 💥',`<p>${WORLDS[A.d].n} (${tierN(A.t)}) war zu stark. Die Beute ist verloren.</p>${tp?`<p>Trostpreis für ${A.f-1} geschaffte Räume: +${fmt(tp)}<i class="co"></i></p>`:''}<p class="mut">Tipp: bessere Ausrüstung schmieden, Golem leveln oder eine leichtere Stufe farmen.</p>`,'Okay',()=>render());return}
+ if(!f.win){S.dg.act=null;trk('dgfail',1);const tp=Math.round((A.f-1)*25*(1+A.d*.9)*(1+A.t*.5));S.coins+=tp;note('Im Dungeon gefallen 💥',`<p>${WORLDS[A.d].n} (${tierN(A.t)}) war zu stark. Die Beute ist verloren.</p>${tp?`<p>Trostpreis für ${A.f-1} geschaffte Räume: +${fmt(tp)}<i class="co"></i></p>`:''}${helpHTML()}`,'Später',()=>render());return}
  if(A.kind==='boss')return A.auto?dgFinish(A,1):lockPick(A);
+ if(f.en&&f.en.gold){const gc=Math.round(dgPrice(A)*8);S.coins+=gc;cnt('goldfoe');A.f++;sfx.lvl();try{confetti(60)}catch(e){}toast(`✨ Schatz-Gegner besiegt! +${fmt(gc)} Münzen`);const ck=A.d>=3?'gold':'eisen';S.chs=S.chs||{};S.chs[ck]=(S.chs[ck]||0)+1;setTimeout(()=>toast(`📦 ${CT[ck].n} gespeichert – öffnen im Shop!`),900);return dgModal('✨ Schatz-Gegner! +'+fmt(gc)+' Münzen & eine Kiste')}
  A.f++;
  if(!A.auto&&A.f===A.trap)return trapGame(A);
  if(!A.auto&&A.f===A.rune)return runeGame(A);
@@ -1023,7 +1078,7 @@ const GSHOP=[
  {id:'egg',n:'Begleiter-Ei',d:()=>PETS.some(p=>!S.pets[p.id])?'Ein neuer Begleiter schlüpft':'Du hast alle Begleiter!',p:300,ic:'star'}];
 const PACKS=[[80,'0,99 €'],[500,'4,99 €',' +25 % extra'],[1200,'9,99 €',' Beliebt!'],[6500,'49,99 €',' Bester Wert']];
 function vShop(){const al=adsLeft(),pl=passLv();
- const seg=`<div class="seg" style="grid-template-columns:1fr 1fr">${[['kis','Kisten & Gratis','chest'],['kri','Kristall-Laden','gem']].map(([id,nm,i])=>`<button data-stb="${id}" class="${stab===id?'on':''}">${ICO[i]}<span>${nm}</span>${id==='kis'&&(adsLeft()>0||(S.chs&&S.chs.length))?'<i class="dot hot"></i>':''}</button>`).join('')}</div>`;
+ const seg=`<div class="seg" style="grid-template-columns:1fr 1fr">${[['kis','Kisten & Gratis','chest'],['kri','Kristall-Laden','gem']].map(([id,nm,i])=>`<button data-stb="${id}" class="${stab===id?'on':''}">${ICO[i]}<span>${nm}</span>${id==='kis'&&(adsLeft()>0||chCount()>0)?'<i class="dot hot"></i>':''}</button>`).join('')}</div>`;
  if(stab==='kis')return seg+`${chestCard()}
  <div class="card"><div class="sec"><h3>${ic('bolt')} Gratis-Belohnung</h3><span class="mut">${al}/3 heute</span></div>
  <div class="mut" style="font-size:13px;margin:4px 0 8px">${S.noAds?'Werbefrei aktiv: Belohnung sofort abholen.':'Kurzes Video ansehen und Belohnung bekommen.'}</div>
@@ -1212,7 +1267,7 @@ function step(dt){const T=F.t,P=F.P,E=F.E,en=F.en;
  P.kb*=.85;E.kb*=.85;F.shake*=.85;F.flash*=.9;
  const meet=en.arena?224:212;
  if(F.phase==='walk'){const ws=F.tower?.45:.17;P.x=Math.min(88,P.x+dt*ws);E.x=Math.max(meet,E.x-dt*ws);if(P.x>=88&&E.x<=meet){F.phase='fight';E.st='idle';E.t=T+1000;
-   if(en.boss&&!F.farm){big(en.n.toUpperCase(),'#ff4b3b');F.shake=14;sfx.boss();buzz(120);E.t=T+1600}else if(en.elite){big('ELITE!','#ffd23a');sfx.boss();if(!S.tips.has('elite'))tip('elite')}if(en.arm){fxT(ecx(),40,'🛡 Gepanzert!','#9fd8ff',18);if(!S.tips.has('arm'))setTimeout(()=>F&&tip('arm'),700)}}return}
+   if(en.boss&&!F.farm){big(en.n.toUpperCase(),'#ff4b3b');F.shake=14;sfx.boss();buzz(120);E.t=T+1600}else if(en.gold){big('✨ SCHATZ!','#ffd23a');sfx.coin()}else if(en.elite){big('ELITE!','#ffd23a');sfx.boss();if(!S.tips.has('elite'))tip('elite')}if(en.arm){fxT(ecx(),40,'🛡 Gepanzert!','#9fd8ff',18);if(!S.tips.has('arm'))setTimeout(()=>F&&tip('arm'),700)}}return}
  if(F.phase!=='fight')return;
  // Statuseffekte
  if(T>=P.tick){P.tick=T+500;
@@ -1450,7 +1505,7 @@ function result(){const f=F,e=f.en;F=null;document.body.classList.remove('infigh
   S.dch=dStr();S.gems+=15;const c=Math.round(6*Math.pow(1.14,e.idx)*4);S.coins+=c;gainXp(60);
   note('Tages-Boss besiegt! 🏆',`${summary(f,stars)}<p>+${fmt(c)}<i class="co"></i> · +15 ${ic('gem')} · +1 Glücksrad-Dreh</p><p class="mut">Morgen wartet ein neuer Tages-Boss.</p>`,isWE()?'Kristallkiste öffnen':'Goldkiste öffnen',()=>chest('Tages-Boss',isWE()?'kristall':'gold'));return}
  if(!f.win){if(f.arena)S.trophies=Math.max(0,S.trophies-10);
-  note('Besiegt 💥',`<p>${esc(e.n)} war zu stark.</p><p class="mut">Blocke gelbe Angriffe, weiche roten aus und nutze Schwer gegen Deckung. Bessere Ausrüstung und Level helfen auch.</p>`,'Okay');return}
+  note('Besiegt 💥',`<p>${esc(e.n)} war zu stark.</p><p class="mut" style="font-size:12.5px">Blocke gelbe Angriffe, weiche roten aus.</p>${helpHTML()}`,'Später');return}
  if(f.arena){const t=Math.round(R(18,30)),c=15+(S.trophies/5|0),r0=rank(S.trophies)[0];S.trophies+=t;S.coins+=c;const r1=rank(S.trophies)[0];if(r1!==r0){note(`Aufstieg: ${r1}! 🏆`,`${summary(f,stars)}<p>+${t} Trophäen · +${c}<i class="co"></i></p><p>Du bist jetzt in der Liga <b>${r1}</b>!</p>`,'Liga-Kiste öffnen',()=>chest('Liga-Kiste '+r1,r1==='Silber'?'eisen':r1==='Gold'?'gold':'kristall'));return}note('Arena-Sieg! 🏆',`${summary(f,stars)}<p>+${t} Trophäen · +${c}<i class="co"></i></p>`);return}
  if(f.farm){const c=Math.round(6*Math.pow(1.14,e.idx)*(e.boss?5:1)*.6*(1+.25*(stars-1)));S.coins+=c;let ex='';if(Math.random()<.3){const o=wOre(Math.floor(e.idx/10)),n=Math.round(R(1,3));S.ore[o.id]+=n;ex=` · ${gemI(o.c)} +${n} ${o.n}`}note('Gefarmt! 🔁',`${summary(f,stars)}<p>+${fmt(c)}<i class="co"></i>${ex}</p>`);return}
  S.stars[e.idx]=Math.max(S.stars[e.idx]||0,stars);
@@ -1536,7 +1591,7 @@ function reveal(it,q){const R0=it.rar;
 
 /* ================= Modals ================= */
 function modal(html,cls=''){const d=document.createElement('div');d.className='modal '+cls;d.innerHTML=`<div class="box">${html}</div>`;document.body.append(d);return d}
-function note(t,body,btn='Weiter',cb){const d=modal(`<h2>${t}</h2><div>${body}</div><button class="go big-btn" style="margin-top:14px">${btn}</button>`);d.querySelector('button').onclick=()=>{d.remove();(cb||render)()}}
+function note(t,body,btn='Weiter',cb){const d=modal(`<h2>${t}</h2><div>${body}</div><button class="go big-btn" style="margin-top:14px">${btn}</button>`);d.querySelector('.box>button.big-btn').onclick=()=>{d.remove();(cb||render)()}}
 const mainV=it=>it.dmg||it.hp;
 const fuCost=it=>({c:Math.round(250*Math.pow(1.7,it.fu||0)*(1+it.rar*.3)*(1+S.w*.6)),b:((it.fu||0)+1)*2});
 function fuGain(it,x){return Math.max(1,Math.round(mainV(x)*.25*(x.rar>=it.rar?1:.6)))}
@@ -2026,7 +2081,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>🫲 Knöpfe links</span><button id="tLefty">${S.lefty?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
  <h3 style="margin:12px 0 4px">💾 Spielstand sichern</h3><p class="mut" style="margin:0 0 8px">Wird automatisch auf diesem Gerät gespeichert. Für ein neues Handy: Code kopieren und dort einfügen.</p>
- <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v8.7</p>`);
+ <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v8.8</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -2039,9 +2094,9 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
   if(t.id==='tGfx'){try{if(gfxLow()){localStorage.setItem('gm-gfx','high');localStorage.setItem('gm-perf','0')}else if(perfLv()>=1)localStorage.setItem('gm-gfx','low');else localStorage.setItem('gm-perf','2')}catch(e){}saveGame(true);t.textContent='Lädt neu …';setTimeout(()=>location.reload(),400);return}
   if(t.id==='tOne'){S.one=S.one===false;t.textContent=S.one!==false?'An':'Aus';saveGame(true)}
   if(t.id==='tLefty'){S.lefty=!S.lefty;t.textContent=S.lefty?'An':'Aus';document.body.classList.toggle('lefty',!!S.lefty);saveGame(true)}
-  if(t.id==='svCopy'){saveGame(true);const c=saveCode();const done=()=>toast('📋 Speicher-Code kopiert! Gut aufbewahren.');try{navigator.clipboard.writeText(c).then(done,()=>codeModal(c))}catch(e){codeModal(c)}}
+  if(t.id==='svCopy'){S.bkT=Date.now();saveGame(true);const c=saveCode();const done=()=>toast('📋 Speicher-Code kopiert! Gut aufbewahren.');try{navigator.clipboard.writeText(c).then(done,()=>codeModal(c))}catch(e){codeModal(c)}}
   if(t.id==='svPaste'){d.remove();loadCodeModal()}
-  if(t.id==='svShare'){saveGame(true);navigator.share({title:'Golem Master Spielstand',text:saveCode()}).catch(()=>{})}
+  if(t.id==='svShare'){S.bkT=Date.now();saveGame(true);navigator.share({title:'Golem Master Spielstand',text:saveCode()}).catch(()=>{})}
   if(t.id==='newGame'){d.remove();const c=modal(`<h2>Neues Spiel?</h2><p>Dein ganzer Fortschritt wird gelöscht: Golem, Ausrüstung, Erze und Münzen. Das kann man nicht rückgängig machen.</p><div class="row" style="justify-content:center"><button id="ngNo">Abbrechen</button><button class="go" id="ngYes">Ja, alles löschen</button></div>`);
    c.querySelector('#ngNo').onclick=()=>{c.remove();render()};c.querySelector('#ngYes').onclick=()=>{try{localStorage.removeItem(SAVE)}catch(e){}S.name='';location.reload()}}
   if(t.id==='sClose'){d.remove();render()}})}
@@ -2110,7 +2165,7 @@ function badgeWall(){const n=Object.keys(S.ach).length,rd=achReady();
  ${rd?'<button class="go big-btn" id="bwGo" style="width:100%;margin-top:8px">🎁 Belohnungen abholen</button>':''}<button class="big-btn" id="bwX" style="width:100%;margin-top:8px">Schließen</button>`,'bwm');
  d.querySelector('#bwX').onclick=()=>d.remove();const g=d.querySelector('#bwGo');if(g)g.onclick=()=>{d.remove();qTab='a';questModal()};
  d.querySelectorAll('.bdg.rd').forEach(b=>b.onclick=()=>{d.remove();qTab='a';questModal()})}
-function achCheck(){for(const a of ACH){if(!S.ach[a.k]&&a.c()&&!S.achSeen[a.k]){S.achSeen[a.k]=1;toast(`${ic('medal')} Erfolg: ${a.n}!`);sfx.quest()}}}
+function achCheck(){const nw=[];for(const a of ACH){if(!S.ach[a.k]&&a.c()&&!S.achSeen[a.k]){S.achSeen[a.k]=1;nw.push(a.n)}}if(!nw.length)return;sfx.quest();toast(nw.length===1?`${ic('medal')} Erfolg: ${nw[0]}!`:`${ic('medal')} ${nw.length} neue Erfolge! Abholen bei den Erfolgen`)}
 const achRw=r=>r[0]==='coins'?`${fmt(r[1])}<i class="co"></i>`:r[0]==='pot'?`${r[1]}× Heiltrank`:CT[r[1]].n;
 function cnt(k,v=1,max){if(max)S.cnt[k]=Math.max(S.cnt[k]||0,v);else S.cnt[k]=(S.cnt[k]||0)+v}
 
@@ -2174,7 +2229,7 @@ function m3el(){const el=document.getElementById('m3d');if(!el)return;if(G3fail|
  if(!G3||!G3.mountMine){loadG3().then(()=>{if(G3)m3el();else{const e=document.getElementById('m3d');if(e){e.classList.add('fail');e.removeAttribute('data-keep')}}});return}
  if(!el._m3||!el._m3.alive){try{el._m3=M3=G3.mountMine(el,m3cfg());requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')))}catch(e){console.warn(e);el.classList.add('fail')}}else el._m3.update(m3cfg())}
 function render(){if(F)return;try{mineMusic()}catch(e){}try{if(!render.hT||Date.now()-render.hT>60000){render.hT=Date.now();histRec()}}catch(e){}{const z=season();document.body.dataset.sea=z&&!tutOn()?z.id:''}if(runeAuto())setTimeout(()=>toast('🔮 Runen verschmolzen!'),300);
- const v={mine:vMine,forge:vForge,golem:vGolem,fight:vFight,shop:vShop}[S.tab]();
+ const v=goalBar()+{mine:vMine,forge:vForge,golem:vGolem,fight:vFight,shop:vShop}[S.tab]();
  const tp=document.createElement('template');tp.innerHTML=v+'';morphKids($('#view'),tp.content);
  header();if(S.tab==='mine')m3el();if(S.tab==='golem')g3el('g3d',()=>g3cfg(),{camY:2.3,lookY:1.85,fitFrac:()=>{const st=document.getElementById('g3d'),sl=document.querySelector('.eqgrid .slot');return st&&sl&&st.clientWidth?1-2*(sl.getBoundingClientRect().width+6)/st.clientWidth:.9},onTap:a=>{a==='roar'?(sfx.boss(),buzz(80)):sfx.swing()}})}
 
@@ -2229,6 +2284,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.id==='dgSweep'){const d=Math.min(S.dgy.d,DGN-1),tt=S.dgy.t[d]||0;if(S.dg.act||dgStars(d,tt)<3||kraft()<dgReq(d,tt)*1.3)return;sfx.special();return dgFinish({d,t:tt,f:DGF,hp:null,bonus:0,mut:null,dotd:d===dotd(),elite:[],sweep:1},1)}
  if(t.id==='starB'){const c=S.starC||0;if(dgTotStars()<(c+1)*10)return toast(`Sammle ${(c+1)*10} Sterne in den Dungeons für die nächste Truhe.`);S.starC=c+1;S.gems+=10+c*5;return chest(`Sternen-Truhe ${c+1}`,c>=8?'sternen':c>=6?'drachen':c>=4?'kristall':c>=2?'gold':'eisen')}
  if(t.id==='talReset'){for(const k in S.tal)S.tal[k]=0;sfx.tap();return render()}
+ if(t.id==='goalB')return goalClick();
+ if(ds.help)return helpDo(ds.help);
  if(t.id==='aof'){S.aof=!S.aof;sfx.tap();toast(S.aof?'🤖 Auto-Ofen an':'Auto-Ofen aus');render();return}
  if(t.id==='collect'){const n=Object.keys(S.mines).length>1?MINES.reduce((a,m)=>a+(S.mines[m.id]?collect(S.mines[m.id]):0),0):collect();if(n){sfx.coin();toast(`📦 +${fmt(n)} Erz eingesammelt`)}else toast('Das Lager ist noch leer.');render();return tutCheck()}
  if(t.id==='laUp'||t.id==='elUp'){const M=S.mn,k=t.id==='laUp'?M.la:M.el,c=(t.id==='laUp'?laCost:elCost)(k.lv);if(S.coins<c)return;S.coins-=c;k.lv++;sfx.lvl();return render()}
@@ -2298,6 +2355,7 @@ function applySave(o){const t=o.t||Date.now();delete o.t;Object.assign(S,o,{bps:
  {const r0=S.runes||{},r1={};for(const k in r0){const nk=rMig(k);r1[nk]=(r1[nk]||0)+r0[k]}S.runes=r1;(S.items||[]).forEach(it=>{if(it.ru)it.ru=it.ru.map(rMig).slice(0,sockets(it))})}talMig();if(S.snd){Object.assign(SND,S.snd);if(SND.m)SND.m.gain.value=.45*SND.vol;if(SND.mm)SND.mm.gain.value=.4*SND.mvol}
  S.ore={...emptyM(),...(o.ore||{})};S.bar={...emptyM(),...(o.bar||{})};S.eq={waffe:null,schild:null,helm:null,ruestung:null,beine:null,amulett:null,...S.eq};if(!o.plv){S.plv=1;S.xp=0;const x0=(S.cnt.forge||0)*15+(S.cnt.win||0)*8;S.xp=0;let x=x0;while(x>=xpNeed(S.plv)){x-=xpNeed(S.plv);S.plv++}S.xp=x}if(!o.bar&&o.depth)S.depth=[1,3,4,5,7][Math.min(5,o.depth)-1];S.furn={lv:1,q:[],p:0,...(o.furn||{})};for(const k in S.ore)if(!(S.ore[k]>=0))S.ore[k]=0;S.tab='mine';S.tab=tutOn()&&S.tab!=='fight'?S.tab:'mine';if(!o.dgx){S.dgx={max:S.cleared?10:S.w,sel:S.cleared?10:S.w,clr:{},eb:0}}if(!o.mn){const n=Math.max(1,S.depth||1),b=Math.max(1,Math.round((S.miners||0)*1.6));S.mn={sh:Array.from({length:n},(_,i)=>({lv:o.miners?Math.max(1,b-i*3):0,st:0})),el:{lv:1+(S.pick||0)*3},la:{lv:1+(S.pick||0)*2,st:{}}}}
  if(o.mines&&o.mines.alt){S.mines=o.mines;S.mi=S.mines[o.mi]?o.mi:'alt'}else{S.mines={alt:S.mn};S.mi='alt'}S.mn=S.mines[S.mi];
+ goalMig();
  if(o.mst==null){let k=0;const pm=incPS()*60;while(k<MSTN.length&&pm>=MSTN[k])k++;S.mst=k}
  if(!o.dgy){S.dgy={d:0,t:{},clr:{},st:{}};const mx=Math.min(DGN,S.dgx.max||0);for(let d=0;d<mx;d++)for(let t=0;t<3;t++){S.dgy.clr[dk(d,t)]=1;S.dgy.st[dk(d,t)]=1}S.dgy.d=Math.min(DGN-1,mx);if(S.dg.act&&S.dg.act.d===undefined)S.dg.act=null}return t}
 function offlineGain(t){const raw=Math.max(0,(Date.now()-t)/1000),sec=Math.min(8*3600,raw);if(sec<60||(!totMiners()&&!S.furn.q.length)||tutOn())return null;
@@ -2308,7 +2366,7 @@ function welcomeBack(g){const h=Math.floor(g.sec/3600),m=Math.round(g.sec%3600/6
 addEventListener('visibilitychange',()=>{if(document.hidden)saveGame(true)});addEventListener('pagehide',()=>saveGame(true));
 
 /* ================= Test-Zugang (nur in Tests aktiv) ================= */
-if(window.__TEST)window.T={lvlFx,chestOpen,monSVG,rushModal,chest,dgShop,secretRoom,trophyModal,itemModal,upModal,enchModal,runeAuto,applySave,saveCode,dgWin,dgUnlock,dgOre,BP,SLOTS,dgClr,dgOpenT,dgOpenD,DGN,lvlCost,talFree,laSum,laCap,minerRate,dgStart,towerFoe,S,get F(){return F},act,startFight,go,makeItem,BPS,chest,render,stats,ORES,RAR,rarP,smeltTick,reveal};
+if(window.__TEST)window.T={lvlFx,chestOpen,dgModal,monSVG,rushModal,chest,dgShop,secretRoom,trophyModal,itemModal,upModal,enchModal,runeAuto,applySave,saveCode,dgWin,dgUnlock,dgOre,BP,SLOTS,dgClr,dgOpenT,dgOpenD,DGN,lvlCost,talFree,laSum,laCap,minerRate,dgStart,towerFoe,S,get F(){return F},act,startFight,go,makeItem,BPS,chest,render,stats,ORES,RAR,rarP,smeltTick,reveal};
 /* ================= Start ================= */
 let lastT=performance.now();
 setInterval(()=>{const n=performance.now();{let dt=(n-lastT)/1000*((window.__TEST&&window.__TEST.ms)||1);if(window.__TEST&&window.__TEST.sub){if(F&&F.phase!=='done'){dt=Math.max(0,(F.t-(window.__lft??F.t))/1000);window.__lft=F.t}else window.__lft=undefined;window.__simT=(window.__simT||0)+dt}if(!document.hidden&&!tutOn())S.cnt.time=(S.cnt.time||0)+(n-lastT)/1000;mineTick(dt);smeltTick(dt)}lastT=n;live();saveGame();veinTick();wormTick();mevTick();if(!tutOn()&&!F)achCheck();if(!$('.modal'))tutCheck()},250);
@@ -2335,8 +2393,9 @@ function splash(){const sp=document.createElement('button');sp.id='splash';sp.cl
  setTimeout(()=>g3el('g3s',()=>({skinId:'lava',skin:{b:'#3c2b26',d:'#1d1311',l:'#5c4239',core:'#ff5a1a',crack:'#ff7a2a',moss:null},lv:15,eq:{waffe:{bp:'runenklinge',c:'#f2c230',d:'#8e630a',l:'#fff3a8',gem:'#ff4d6d',el:{k:'feuer',c:'#ff6a1a'}},schild:{bp:'drachenschild',c:'#9aa7b4',d:'#4c5763',l:'#e1e8ef',gem:'#ffb020',el:null},helm:{bp:'hoerner',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null},ruestung:{bp:'platte',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null}}}),{spin:true,rotY:-.35,camZ:9.4}),30);
  sp.onclick=e=>{e.stopPropagation();ac();sfx.lvl();sp.disabled=true;let t=null;if(sv){t=applySave(sv);nav();render();tutHL()}document.body.classList.remove('booting');sp.classList.add('out');setTimeout(()=>{sp.remove();
   if(sv){const g=offlineGain(t);if(g)welcomeBack(g);else tutHL();setTimeout(newsPopup,1800)}else{S.seenV=APPV;nameModal(true)}},450)};document.body.append(sp)}
-const APPV=87;
+const APPV=88;
 const CHANGES=[
+ {v:88,t:'Nie mehr verloren!',it:[['🎯','Nächstes Ziel','Oben steht jetzt immer ein klares Ziel – mit Belohnung zum Abholen'],['💡','Hilfe nach Niederlagen','Dein Golem zeigt dir, was jetzt am meisten hilft – mit Knopf direkt dorthin'],['⚖','Dungeon 2 fairer','Der Sprung von Dungeon 1 zu Dungeon 2 ist jetzt sanfter'],['✨','Schatz-Gegner','Selten taucht ein goldener Gegner auf – schwach, aber mit viel Beute und einer Kiste!'],['💬','Dein Golem redet','Im Golem-Bereich sagt er ab und zu lustige Sachen – und gibt Tipps'],['💾','Spielstand-Sicherung','Einmal pro Woche erinnert dich das Spiel, deinen Speicher-Code zu sichern'],['🔕','Weniger Meldungen','Mehrere Erfolge auf einmal werden zusammengefasst']]},
  {v:87,t:'Jede Mine sieht anders aus',it:[['❄️','Eigene 3D-Deko pro Mine','Eiszapfen & Schnee, Lavarisse & Glut, leuchtende Kristalle, funkelnde Sterne – und Kisten & Goldbrocken in der Alten Mine'],['🔮','Runenkreis','Unter deinem Golem dreht sich jetzt ein leuchtender Runenkreis in der Farbe seines Kerns']]},
  {v:86,t:'Mehr Spaß in der Mine!',it:[['💰','Goldfunde','Ab und zu blitzt ein Goldklumpen in der Mine auf – schnell antippen! Münzen, Goldrausch (doppelt so schnell), Erz oder sogar Kristalle'],['🔥','Anfeuern','Tippe auf die Mine, um deine Miner anzufeuern: Solange der Balken voll ist, graben sie 1,5× so schnell'],['🏆','Mine-Rekorde','Schafft deine Mine 100, 1.000, 10.000 … Münzen pro Minute, gibt es Kristalle als Belohnung']]},
  {v:85,t:'Aufgeräumt',it:[['🧹','Weniger Durcheinander','Händler und Ofen zeigen nur noch Erze, die du wirklich hast'],['💬','Meldungen verdecken nichts mehr','Sie erscheinen jetzt unten über der Leiste'],['🧭','Expedition zurück?','Ein Punkt am Dungeon-Knopf zeigt es dir']]},
