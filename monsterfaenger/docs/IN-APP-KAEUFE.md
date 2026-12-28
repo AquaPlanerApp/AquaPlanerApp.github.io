@@ -109,6 +109,14 @@ Im Spiel unter Hafen → 🎨 Design. Freischalten über Münzen, Hafen-Kiste od
 
 Hafen-Kiste: Münzen, 30 💎 oder 10 % Chance pro erledigtem Pinnwand-Auftrag. Chancen: Ungewöhnlich 46 %, Selten 32 %, Episch 16 %, Legendär 6 % (exklusive Diamant-Designs sind nicht drin). Doppelte → Münzen.
 
+## Tester-Bonus statt Werbung (`TBONUS`)
+
+| Schalter in `index.html` | Wert jetzt | Was passiert |
+|---|---|---|
+| `const TBONUS=true;` | `true` | Alle Werbe-Knöpfe heißen „Tester-Bonus“ (🎁) und geben die Belohnung **sofort**, ohne Werbe-Platzhalter. Tageslimits bleiben. |
+
+Vor dem Einbau echter Werbung: `TBONUS=false` setzen. Dann erscheinen wieder ▶-Knöpfe mit Werbung, und die Texte müssen von „Tester-Bonus“ zurück auf „Werbung“ geändert werden (Stellen: Fangkarte „Tester-Bonus: Wert x3“, Gratis-Kiste, Bauen per Tester-Bonus, Schiff „Tester-Bonus · 1× täglich“, Ausbrüten „🎁 BONUS“).
+
 ## Versteckte Werbe-Funktionen (für den Release)
 
 | Funktion | Schalter in `game.js` | Was passiert |
