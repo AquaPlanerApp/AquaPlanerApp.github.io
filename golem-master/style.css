@@ -1243,3 +1243,5 @@ html.lowfx::after,.lowfx button.go::after{animation:none!important;display:none}
 .gsay.out{opacity:0;transition:opacity .4s}
 @keyframes gsIn{from{opacity:0;transform:translateX(-50%) translateY(6px) scale(.9)}}
 #g3d{position:relative}
+.shaft.dig .dgn{font-size:14px;color:#f2e6d0;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shaft.dig .deta{white-space:nowrap;font-size:12.5px}
