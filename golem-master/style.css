@@ -1262,3 +1262,4 @@ html.lowfx::after,.lowfx button.go::after{animation:none!important;display:none}
 body:has(.modal.bnm) #toasts{display:none}
 .modal.bnm .box{max-width:420px}
 .boon.r1{border-color:#6a8aa8!important}.boon.r2{border-color:#c77dff!important}.boon.r3{border-color:#ffb43a!important}
+.mhide{display:none}

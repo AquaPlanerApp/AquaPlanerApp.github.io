@@ -390,6 +390,6 @@ export function mountFight(el, cfg) {
   }
   function size() { const w = el.clientWidth || 360, h = el.clientHeight || Math.round(w * 240 / 400); renderer.setSize(w, h, false); const a = w / h; cam.aspect = a; cam.fov = Math.atan(Math.tan(FOV / 2 * Math.PI / 180) * (400 / 240) / a) * 360 / Math.PI; cam.updateProjectionMatrix(); }
   size(); const ro = new ResizeObserver(size); ro.observe(el);
-  function destroy() { if (!alive) return; alive = false; ro.disconnect(); renderer.dispose(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cv.remove(); }
+  function destroy() { if (!alive) return; alive = false; ro.disconnect(); renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { } scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cv.remove(); }
   return { sync, destroy };
 }

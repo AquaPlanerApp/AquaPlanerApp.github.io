@@ -474,6 +474,7 @@ export function mount(el, cfg, opts = {}) {
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const cv = renderer.domElement; cv.className = 'g3dc'; el.appendChild(cv);
+  cv.addEventListener('webglcontextlost', ev => { ev.preventDefault(); if (!alive) return; destroy(); if (window.__g3lost) setTimeout(() => window.__g3lost('g', el), 400); });
   const bloom = makeBloom(renderer, { alpha: true, strength: .35, threshold: 1.25 });
   const scene = new THREE.Scene(); scene.environment = envMap(renderer);
   const cam = new THREE.PerspectiveCamera(opts.fov || 32, 1, 0.1, 60);
@@ -593,7 +594,7 @@ export function mount(el, cfg, opts = {}) {
     bloom.render(scene, cam);
   }
   requestAnimationFrame(frame);
-  function destroy() { if (!alive) return; alive = false; ro.disconnect(); io.disconnect(); renderer.dispose(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cv.remove(); }
+  function destroy() { if (!alive) return; alive = false; ro.disconnect(); io.disconnect(); renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { } scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cv.remove(); }
   return { update, play, destroy, el };
 }
 
@@ -653,7 +654,7 @@ export function mountItem(el, it, opts = {}) {
     (bloomP || (bloomP = makeBloom(renderer, { alpha: true, strength: .4, threshold: 1.2 }))).render(scene, cam);
   }
   requestAnimationFrame(frame);
-  function destroy() { if (!alive) return; alive = false; ro.disconnect(); renderer.dispose(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cv.remove(); }
+  function destroy() { if (!alive) return; alive = false; ro.disconnect(); renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { } scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cv.remove(); }
   return { destroy };
 }
 
@@ -698,7 +699,7 @@ export function mountChest(el, c) {
     fxTick(dt); renderer.render(scene, cam);
   }
   requestAnimationFrame(frame);
-  function destroy() { if (!alive) return; alive = false; ro.disconnect(); renderer.dispose(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cv.remove(); }
+  function destroy() { if (!alive) return; alive = false; ro.disconnect(); renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { } scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cv.remove(); }
   return {
     hit(n) { taps = n; shake = .6 + n * .25; fxBurst(scene, 0, 1.1, .6, '#ffd27a', 10 + n * 6, 2.5, .5, .1); },
     open() { openT = (performance.now() - t0) / 1000; shake = 1.2; setTimeout(() => { fxBurst(scene, 0, 1.3, 0, c.glow, 70, 5, 1.2, .16); fxRing(scene, 0, .05, 0, c.glow, 4, .8); }, 120); },
@@ -749,6 +750,7 @@ export function mountMine(el, cfg) {
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const bloomM = makeBloom(renderer, { strength: .7, threshold: .95, vignette: .35 });
   const cv = renderer.domElement; cv.className = 'm3dc'; el.prepend(cv);
+  cv.addEventListener('webglcontextlost', ev => { ev.preventDefault(); if (!alive) return; destroy(); if (window.__g3lost) setTimeout(() => window.__g3lost('m', el), 400); });
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#120c08'); scene.fog = new THREE.Fog('#120c08', 9, 22); scene.environment = envMap(renderer);
   const cam = new THREE.PerspectiveCamera(34, 2, .1, 50); cam.position.set(0, 2.5, 6.6); cam.lookAt(0, 1.25, -.4);
   scene.add(new THREE.HemisphereLight('#ffd8b0', '#1a0f08', .75));
@@ -872,7 +874,7 @@ export function mountMine(el, cfg) {
     bloomM.render(scene, cam);
   }
   requestAnimationFrame(frame);
-  function destroy() { if (!alive) return; alive = false; ro.disconnect(); io.disconnect(); renderer.dispose(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cv.remove(); }
+  function destroy() { if (!alive) return; alive = false; ro.disconnect(); io.disconnect(); renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { } scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cv.remove(); }
   return {
     update, destroy, get alive() { return alive; },
     pop(color) { if (!mlist.length || flying.length > 12) return; const m = mlist[Math.floor(Math.random() * mlist.length)]; if (Math.random() < .12 && clock_t - m.userData.ch > 4) m.userData.ch = clock_t; const ch = new THREE.Mesh(new THREE.OctahedronGeometry(.12), M.emis(color, .5)); ch.castShadow = true; ch.position.set(m.position.x, 1, -1.3); scene.add(ch); flying.push({ m: ch, a: ch.position.clone(), t: 0 }); }
