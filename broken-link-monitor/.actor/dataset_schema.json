@@ -1,0 +1,126 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "The checked link."
+      },
+      "status": {
+        "type": "string",
+        "description": "ok, problem or check (please check by hand)."
+      },
+      "problem": {
+        "type": "string",
+        "description": "Type of problem, for example not-found or redirect.",
+        "nullable": true
+      },
+      "severity": {
+        "type": "string",
+        "description": "high, medium, low or check.",
+        "nullable": true
+      },
+      "statusCode": {
+        "type": "integer",
+        "description": "HTTP status code.",
+        "nullable": true
+      },
+      "finalUrl": {
+        "type": "string",
+        "description": "Address after all redirects.",
+        "nullable": true
+      },
+      "foundOn": {
+        "type": "string",
+        "description": "First page that has the link.",
+        "nullable": true
+      },
+      "linkText": {
+        "type": "string",
+        "description": "Text of the link.",
+        "nullable": true
+      },
+      "linkType": {
+        "type": "string",
+        "description": "link, image, script, style, media, page-tag, start, list or sitemap."
+      },
+      "internal": {
+        "type": "boolean",
+        "description": "True if the link stays on the website."
+      },
+      "pagesWithLink": {
+        "type": "integer",
+        "description": "Number of places with this link."
+      },
+      "advice": {
+        "type": "string",
+        "description": "What to do.",
+        "nullable": true
+      },
+      "detail": {
+        "type": "string",
+        "description": "More about the problem.",
+        "nullable": true
+      },
+      "isNew": {
+        "type": "boolean",
+        "description": "True if the problem was not there in the last run."
+      },
+      "redirects": {
+        "type": "array",
+        "description": "All redirect steps.",
+        "items": {
+          "type": "object"
+        }
+      },
+      "responseTimeMs": {
+        "type": "integer",
+        "description": "Response time.",
+        "nullable": true
+      },
+      "allSources": {
+        "type": "array",
+        "description": "Up to 20 places with page and link text.",
+        "items": {
+          "type": "object"
+        }
+      }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "severity",
+          "problem",
+          "url",
+          "foundOn",
+          "linkText",
+          "statusCode",
+          "finalUrl",
+          "isNew",
+          "advice"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "url": {
+            "label": "Link",
+            "format": "link"
+          },
+          "foundOn": {
+            "label": "Found on",
+            "format": "link"
+          },
+          "finalUrl": {
+            "label": "Leads to",
+            "format": "link"
+          }
+        }
+      }
+    }
+  }
+}

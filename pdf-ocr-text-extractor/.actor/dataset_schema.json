@@ -1,0 +1,118 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "The file link from the input."
+      },
+      "fileName": {
+        "type": "string",
+        "description": "Name of the file."
+      },
+      "status": {
+        "type": "string",
+        "description": "ok or error."
+      },
+      "error": {
+        "type": "string",
+        "description": "Why the file could not be read."
+      },
+      "pageCount": {
+        "type": "integer",
+        "description": "Number of pages in the file."
+      },
+      "pagesRead": {
+        "type": "integer",
+        "description": "Number of pages that were read."
+      },
+      "ocrPages": {
+        "type": "integer",
+        "description": "Number of pages read with OCR."
+      },
+      "page": {
+        "type": "integer",
+        "description": "Page number. Only with one row per page."
+      },
+      "method": {
+        "type": "string",
+        "description": "text, ocr or empty. Only with one row per page."
+      },
+      "wordCount": {
+        "type": "integer",
+        "description": "Number of words."
+      },
+      "ocrConfidence": {
+        "type": "number",
+        "description": "Average OCR confidence from 0 to 100."
+      },
+      "text": {
+        "type": "string",
+        "description": "Plain text in reading order."
+      },
+      "markdown": {
+        "type": "string",
+        "description": "Text as Markdown."
+      },
+      "tables": {
+        "type": "array",
+        "description": "Tables with page, rows and Markdown.",
+        "items": {
+          "type": "object"
+        }
+      },
+      "chunks": {
+        "type": "array",
+        "description": "Text chunks with index, page and text.",
+        "items": {
+          "type": "object"
+        }
+      },
+      "metadata": {
+        "type": "object",
+        "description": "Title, author and dates from the PDF."
+      },
+      "warnings": {
+        "type": "array",
+        "description": "Notes about skipped or limited pages.",
+        "items": {
+          "type": "string"
+        }
+      },
+      "textFileUrl": {
+        "type": "string",
+        "description": "Link to the saved text file."
+      }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "fileName",
+          "status",
+          "page",
+          "pageCount",
+          "ocrPages",
+          "ocrConfidence",
+          "wordCount",
+          "text",
+          "error"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "text": {
+            "label": "Text"
+          },
+          "ocrPages": {
+            "label": "OCR pages"
+          }
+        }
+      }
+    }
+  }
+}

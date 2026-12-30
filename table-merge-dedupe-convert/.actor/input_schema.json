@@ -1,0 +1,255 @@
+{
+  "title": "Merge, dedupe and convert tables",
+  "description": "Add files, links or datasets. The result is one clean table.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "fileUrls": {
+      "title": "File links",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Direct links to CSV, TSV, Excel (.xlsx), JSON, JSON Lines, ZIP or GZ files. Public Google Sheets, Google Drive and Dropbox links work too.",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [
+        "https://raw.githubusercontent.com/datasets/country-list/main/data.csv"
+      ]
+    },
+    "uploadedFiles": {
+      "title": "Upload files",
+      "type": "array",
+      "editor": "fileupload",
+      "description": "Upload files from your computer.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "datasetIds": {
+      "title": "Apify datasets",
+      "type": "array",
+      "editor": "resourcePicker",
+      "resourceType": "dataset",
+      "resourcePermissions": [
+        "READ"
+      ],
+      "description": "Results of earlier runs. They are only read, never changed."
+    },
+    "dedupe": {
+      "title": "Remove duplicates",
+      "type": "boolean",
+      "description": "Remove rows that appear more than once. Upper and lower case and extra spaces are ignored.",
+      "default": true,
+      "sectionCaption": "Duplicates"
+    },
+    "dedupeColumns": {
+      "title": "Compare only these columns",
+      "type": "array",
+      "editor": "stringList",
+      "description": "For example: email. Leave empty to compare whole rows. Rows with an empty value in these columns are always kept.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "keep": {
+      "title": "Which row to keep",
+      "type": "string",
+      "description": "What happens when rows are duplicates.",
+      "editor": "select",
+      "enum": [
+        "first",
+        "last",
+        "mostComplete",
+        "combine"
+      ],
+      "enumTitles": [
+        "First row",
+        "Last row",
+        "Row with the most filled cells",
+        "Combine: fill empty cells from the duplicates"
+      ],
+      "default": "first"
+    },
+    "matchColumnNames": {
+      "title": "Match similar column names",
+      "type": "boolean",
+      "description": "Treat E-Mail, e_mail and EMAIL as the same column when files are merged.",
+      "default": true,
+      "sectionCaption": "Cleaning"
+    },
+    "trim": {
+      "title": "Remove extra spaces",
+      "type": "boolean",
+      "description": "Remove spaces at the start and end and repeated spaces inside text.",
+      "default": true
+    },
+    "removeEmptyRows": {
+      "title": "Remove empty rows",
+      "type": "boolean",
+      "description": "Remove rows without any value.",
+      "default": true
+    },
+    "flatten": {
+      "title": "Flatten nested data",
+      "type": "boolean",
+      "description": "Turn nested JSON objects into columns such as address.city.",
+      "default": true
+    },
+    "addSourceColumn": {
+      "title": "Add source column",
+      "type": "boolean",
+      "description": "Add a _source column with the name of the file or dataset.",
+      "default": false
+    },
+    "filters": {
+      "title": "Filters",
+      "type": "array",
+      "editor": "json",
+      "description": "Only keep rows that match all filters. Example: [{\"column\": \"price\", \"operator\": \"lessThan\", \"value\": \"100\"}]. Operators: equals, notEquals, contains, notContains, startsWith, endsWith, matches, greaterThan, lessThan, atLeast, atMost, isEmpty, isNotEmpty.",
+      "sectionCaption": "Filter, sort and columns",
+      "items": {
+        "type": "object"
+      }
+    },
+    "sortBy": {
+      "title": "Sort by column",
+      "type": "string",
+      "description": "Name of the column. Numbers such as 1.234,50 or 1,234.50 are understood.",
+      "editor": "textfield"
+    },
+    "sortDescending": {
+      "title": "Sort from high to low",
+      "type": "boolean",
+      "description": "Turn the order around.",
+      "default": false
+    },
+    "keepColumns": {
+      "title": "Keep only these columns",
+      "type": "array",
+      "editor": "stringList",
+      "description": "The result has these columns in this order. Leave empty to keep all.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "dropColumns": {
+      "title": "Remove these columns",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Columns that should not be in the result.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "renameColumns": {
+      "title": "Rename columns",
+      "type": "object",
+      "editor": "json",
+      "description": "Old and new names. Example: {\"tel\": \"phone\"}. Renaming happens before filters and duplicates."
+    },
+    "maxRows": {
+      "title": "Maximum rows",
+      "type": "integer",
+      "description": "Only write this many rows.",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "outputFormats": {
+      "title": "Files to create",
+      "type": "array",
+      "editor": "select",
+      "description": "The result is always in the dataset too, unless you switch that off.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "xlsx",
+          "csv",
+          "json",
+          "jsonl"
+        ],
+        "enumTitles": [
+          "Excel (.xlsx)",
+          "CSV",
+          "JSON",
+          "JSON Lines"
+        ]
+      },
+      "uniqueItems": true,
+      "default": [
+        "xlsx"
+      ],
+      "prefill": [
+        "xlsx",
+        "csv"
+      ],
+      "sectionCaption": "Output"
+    },
+    "outputDelimiter": {
+      "title": "Delimiter of the CSV file",
+      "type": "string",
+      "description": "German Excel opens files with semicolons directly.",
+      "editor": "select",
+      "enum": [
+        "comma",
+        "semicolon",
+        "tab"
+      ],
+      "enumTitles": [
+        "Comma",
+        "Semicolon",
+        "Tab"
+      ],
+      "default": "comma"
+    },
+    "writeToDataset": {
+      "title": "Write rows to the dataset",
+      "type": "boolean",
+      "description": "Needed if another tool reads the result from the dataset.",
+      "default": true
+    },
+    "sheetName": {
+      "title": "Excel sheet to read",
+      "type": "string",
+      "description": "Leave empty to read all sheets.",
+      "editor": "textfield",
+      "sectionCaption": "Reading options"
+    },
+    "csvDelimiter": {
+      "title": "Delimiter of the source files",
+      "type": "string",
+      "description": "Automatic works for almost all files.",
+      "editor": "select",
+      "enum": [
+        "",
+        ",",
+        ";",
+        "tab",
+        "|"
+      ],
+      "enumTitles": [
+        "Automatic",
+        "Comma",
+        "Semicolon",
+        "Tab",
+        "Pipe"
+      ],
+      "default": ""
+    },
+    "maxFileSizeMb": {
+      "title": "Maximum file size",
+      "type": "integer",
+      "description": "Larger files are skipped.",
+      "minimum": 1,
+      "maximum": 500,
+      "default": 200,
+      "unit": "MB"
+    },
+    "stopOnError": {
+      "title": "Stop if a source cannot be read",
+      "type": "boolean",
+      "description": "Off: the other sources are still processed and the problem is listed in the summary.",
+      "default": false
+    }
+  },
+  "required": []
+}

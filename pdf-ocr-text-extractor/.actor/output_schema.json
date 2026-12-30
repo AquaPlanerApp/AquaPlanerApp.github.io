@@ -1,0 +1,18 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Extracted text",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Extracted text and tables",
+      "description": "One row per document or per page.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "files": {
+      "type": "string",
+      "title": "Saved text files",
+      "description": "Text files, if you switched them on.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys"
+    }
+  }
+}

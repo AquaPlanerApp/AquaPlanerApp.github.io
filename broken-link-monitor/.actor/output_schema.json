@@ -1,0 +1,24 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Link check",
+  "properties": {
+    "report": {
+      "type": "string",
+      "title": "Report",
+      "description": "Readable report to open in the browser or send on.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/REPORT.html"
+    },
+    "links": {
+      "type": "string",
+      "title": "Links",
+      "description": "One row per link.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Summary",
+      "description": "Numbers, new and fixed problems.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    }
+  }
+}

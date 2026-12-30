@@ -1,0 +1,18 @@
+{
+  "actorSpecification": 1,
+  "name": "table-merge-dedupe-convert",
+  "title": "Merge, Dedupe & Convert CSV, Excel and JSON",
+  "description": "Combine CSV, Excel, JSON files, Google Sheets and Apify datasets into one clean table. Remove duplicates, filter, sort and export to Excel, CSV or JSON.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "minMemoryMbytes": 1024,
+  "maxMemoryMbytes": 16384,
+  "defaultMemoryMbytes": 2048,
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md"
+}

@@ -1,0 +1,181 @@
+{
+  "title": "PDF & Scan to Text input",
+  "description": "Add file links or upload files. Everything else has sensible defaults.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "fileUrls": {
+      "title": "File links",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Direct links to PDF, PNG, JPG, TIFF, WebP, BMP or GIF files. Public share links from Google Drive, Dropbox and GitHub work too.",
+      "prefill": [
+        "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "uploadedFiles": {
+      "title": "Upload files",
+      "type": "array",
+      "editor": "fileupload",
+      "description": "Upload files from your computer instead of using links.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rowPer": {
+      "title": "One result row per",
+      "type": "string",
+      "editor": "select",
+      "description": "Choose if a result row holds a whole document or a single page.",
+      "enum": [
+        "document",
+        "page"
+      ],
+      "enumTitles": [
+        "Document",
+        "Page"
+      ],
+      "default": "document"
+    },
+    "markdown": {
+      "title": "Add Markdown",
+      "type": "boolean",
+      "description": "Also return the text as Markdown with headings, lists and joined paragraphs. Good for AI tools.",
+      "default": true
+    },
+    "extractTables": {
+      "title": "Extract tables",
+      "type": "boolean",
+      "description": "Return tables that have visible lines as rows and as Markdown. Works on PDFs with real text, not on scans.",
+      "default": false
+    },
+    "ocrMode": {
+      "title": "Text recognition (OCR)",
+      "type": "string",
+      "editor": "select",
+      "description": "Automatic only uses OCR on pages without readable text. This is the cheapest and most exact choice.",
+      "enum": [
+        "auto",
+        "always",
+        "never"
+      ],
+      "enumTitles": [
+        "Automatic (recommended)",
+        "On every page",
+        "Never"
+      ],
+      "default": "auto",
+      "sectionCaption": "Scans and photos"
+    },
+    "ocrLanguages": {
+      "title": "Languages in the scans",
+      "type": "array",
+      "editor": "select",
+      "description": "Pick only the languages that really occur. Fewer languages give faster and better results.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "eng",
+          "deu",
+          "fra",
+          "spa",
+          "ita",
+          "por",
+          "nld",
+          "pol",
+          "ces",
+          "tur",
+          "ukr",
+          "rus",
+          "ara",
+          "hin",
+          "chi_sim",
+          "chi_tra",
+          "jpn",
+          "kor"
+        ],
+        "enumTitles": [
+          "English",
+          "German",
+          "French",
+          "Spanish",
+          "Italian",
+          "Portuguese",
+          "Dutch",
+          "Polish",
+          "Czech",
+          "Turkish",
+          "Ukrainian",
+          "Russian",
+          "Arabic",
+          "Hindi",
+          "Chinese (simplified)",
+          "Chinese (traditional)",
+          "Japanese",
+          "Korean"
+        ]
+      },
+      "uniqueItems": true,
+      "default": [
+        "eng"
+      ],
+      "prefill": [
+        "eng"
+      ]
+    },
+    "chunkSize": {
+      "title": "Chunk size in characters",
+      "type": "integer",
+      "description": "Split the text into chunks for a vector database (RAG). Every chunk keeps its page number. 0 switches chunks off. Only for one row per document.",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 20000,
+      "unit": "characters",
+      "sectionCaption": "Chunks for AI search"
+    },
+    "chunkOverlap": {
+      "title": "Chunk overlap",
+      "type": "integer",
+      "description": "How many characters neighbouring chunks share.",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 5000,
+      "unit": "characters"
+    },
+    "saveTextFiles": {
+      "title": "Save a text file per document",
+      "type": "boolean",
+      "description": "Store the full text as a .md or .txt file and add its link to the result.",
+      "default": false,
+      "sectionCaption": "More options"
+    },
+    "pdfPassword": {
+      "title": "PDF password",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true,
+      "description": "Password for protected PDFs. It is stored encrypted."
+    },
+    "maxPagesPerFile": {
+      "title": "Maximum pages per file",
+      "type": "integer",
+      "description": "Stop after this many pages in each file.",
+      "default": 500,
+      "minimum": 1,
+      "maximum": 5000
+    },
+    "maxFileSizeMb": {
+      "title": "Maximum file size",
+      "type": "integer",
+      "description": "Skip larger files.",
+      "default": 100,
+      "minimum": 1,
+      "maximum": 300,
+      "unit": "MB"
+    }
+  },
+  "required": []
+}

@@ -1,0 +1,16 @@
+{
+  "actorSpecification": 1,
+  "name": "pdf-ocr-text-extractor",
+  "title": "PDF & Scan to Text, Markdown and Tables (OCR)",
+  "description": "Turn PDFs, scans and photos into clean text, Markdown and tables. Scanned pages are found and read automatically with OCR in 18 languages. Only pay per page.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "minMemoryMbytes": 1024,
+  "maxMemoryMbytes": 16384,
+  "defaultMemoryMbytes": 2048,
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": { "dataset": "./dataset_schema.json" },
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md"
+}

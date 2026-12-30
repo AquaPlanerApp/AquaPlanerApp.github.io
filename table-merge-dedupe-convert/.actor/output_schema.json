@@ -1,0 +1,24 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Merged table",
+  "properties": {
+    "rows": {
+      "type": "string",
+      "title": "Rows",
+      "description": "The merged table as dataset.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "files": {
+      "type": "string",
+      "title": "Files",
+      "description": "The created Excel, CSV and JSON files.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Summary",
+      "description": "Counts, columns, file links and problems per source.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    }
+  }
+}

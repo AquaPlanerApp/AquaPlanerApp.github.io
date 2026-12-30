@@ -1,0 +1,18 @@
+{
+  "actorSpecification": 1,
+  "name": "broken-link-monitor",
+  "title": "Broken Link Checker & Website Monitor",
+  "description": "Find broken links, dead images, hidden 404 pages, redirects and missing anchors on a website. Shows where each link is, what to do and what is new since the last run.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "minMemoryMbytes": 512,
+  "maxMemoryMbytes": 8192,
+  "defaultMemoryMbytes": 1024,
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md"
+}

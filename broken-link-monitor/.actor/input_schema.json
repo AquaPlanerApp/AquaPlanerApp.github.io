@@ -1,0 +1,125 @@
+{
+  "title": "Broken Link Checker input",
+  "description": "Enter a website and start. Everything else is optional.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "startUrls": {
+      "title": "Website or addresses",
+      "type": "array",
+      "editor": "requestListSources",
+      "description": "The website to check, or a list of single addresses if you choose that below.",
+      "prefill": [
+        {
+          "url": "https://books.toscrape.com"
+        }
+      ]
+    },
+    "mode": {
+      "title": "What to check",
+      "type": "string",
+      "description": "Whole website follows all links from the start page. Sitemap and list only check the addresses themselves.",
+      "editor": "select",
+      "enum": [
+        "crawl",
+        "sitemap",
+        "list"
+      ],
+      "enumTitles": [
+        "Whole website",
+        "All pages in the sitemap",
+        "Only the addresses above"
+      ],
+      "default": "crawl"
+    },
+    "maxPages": {
+      "title": "Maximum pages",
+      "type": "integer",
+      "description": "How many pages of the website are read.",
+      "minimum": 1,
+      "maximum": 20000,
+      "default": 200,
+      "prefill": 50
+    },
+    "maxLinks": {
+      "title": "Maximum links",
+      "type": "integer",
+      "description": "How many different links are checked. This also limits the price.",
+      "minimum": 1,
+      "maximum": 100000,
+      "default": 5000,
+      "prefill": 1000
+    },
+    "checkExternalLinks": {
+      "title": "Check links to other websites",
+      "type": "boolean",
+      "description": "Also check links that leave your website.",
+      "default": true,
+      "sectionCaption": "What counts as a link"
+    },
+    "checkImagesAndFiles": {
+      "title": "Check images, scripts and styles",
+      "type": "boolean",
+      "description": "Also find missing images, videos, scripts and style files.",
+      "default": true
+    },
+    "checkAnchors": {
+      "title": "Check anchors",
+      "type": "boolean",
+      "description": "Find links such as /page#prices where the section does not exist. No extra cost.",
+      "default": true
+    },
+    "includeSubdomains": {
+      "title": "Include subdomains",
+      "type": "boolean",
+      "description": "Also read pages on subdomains such as blog.example.com.",
+      "default": false
+    },
+    "ignorePatterns": {
+      "title": "Ignore addresses",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Skip addresses that contain this text. Use * as placeholder, for example /tag/* or linkedin.com.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "onlyProblems": {
+      "title": "Only return problems",
+      "type": "boolean",
+      "description": "Off: the dataset also lists all working links.",
+      "default": true,
+      "sectionCaption": "Result"
+    },
+    "reportRedirects": {
+      "title": "Report permanent redirects",
+      "type": "boolean",
+      "description": "List links that work but point to an old address.",
+      "default": true
+    },
+    "compareWithLastRun": {
+      "title": "Compare with the last run",
+      "type": "boolean",
+      "description": "Marks new problems and lists fixed ones. Useful with a weekly schedule.",
+      "default": true
+    },
+    "requestsPerSite": {
+      "title": "Requests per website at the same time",
+      "type": "integer",
+      "description": "Lower this for slow websites.",
+      "minimum": 1,
+      "maximum": 20,
+      "default": 4,
+      "sectionCaption": "Speed and rules"
+    },
+    "respectRobotsTxt": {
+      "title": "Respect robots.txt",
+      "type": "boolean",
+      "description": "Only switch this off for your own website.",
+      "default": true
+    }
+  },
+  "required": [
+    "startUrls"
+  ]
+}
