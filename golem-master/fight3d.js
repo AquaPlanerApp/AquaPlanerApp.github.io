@@ -393,3 +393,5 @@ export function mountFight(el, cfg) {
   function destroy() { if (!alive) return; alive = false; ro.disconnect(); renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { } scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cv.remove(); }
   return { sync, destroy };
 }
+
+export { MON3, normalize, WTH };

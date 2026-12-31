@@ -1269,3 +1269,47 @@ button.mini{min-height:36px}
 .setl button,.sets button,.modal .set button,#tSnd,#tMus,#tGfx,#tNtf,#tOne,#tVib{min-width:56px;min-height:40px}
 .dgtop button,#dgOut{min-height:36px;padding-left:12px;padding-right:12px}
 #tInfo,#tLefty,#tName{min-width:56px;min-height:40px}
+/* ===== Dungeon-Arena ===== */
+#arena{position:fixed;inset:0;z-index:900;background:#000;touch-action:none;user-select:none;-webkit-user-select:none}
+.arw{position:absolute;inset:0;overflow:hidden;touch-action:none}
+.arc{position:absolute;inset:0;width:100%;height:100%;display:block}
+.arh{position:absolute;inset:0;pointer-events:none;font-family:var(--disp,inherit)}
+.arh button{pointer-events:auto}
+.arTop{position:absolute;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px}
+.arRoom{background:#000a;border:1px solid #ffffff22;border-radius:12px;padding:5px 10px;color:#e8dcc8;font-size:13px;white-space:nowrap}.arRoom b{color:#ffd27a;font-size:16px}
+.arHp{flex:1;position:relative;height:20px;border-radius:11px;background:#000b;border:2px solid #5a1a1a;overflow:hidden}
+.arHp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ff7a7a,#d82a3a);transition:width .15s;border-radius:9px}
+.arHp span{position:absolute;inset:0;text-align:center;font-size:12px;line-height:16px;color:#fff;text-shadow:0 1px 2px #000;font-family:system-ui,sans-serif;font-weight:700}
+.arPause{width:40px;height:40px;border-radius:12px;background:#000a;border:1px solid #ffffff33;color:#fff;font-size:17px;padding:0}
+.arSk{position:absolute;left:10px;top:calc(56px + env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:4px;max-width:70%}
+.arSk span{background:#000a;border:1px solid #ffffff22;border-radius:9px;padding:2px 6px;font-size:16px}.arSk sub{font-size:10px;color:#ffd23a;font-weight:700}
+.arBoss{position:absolute;left:12%;right:12%;top:calc(92px + env(safe-area-inset-top));text-align:center}
+.arBoss b{display:block;color:#ffb0a0;font-size:13px;text-shadow:0 1px 3px #000;margin-bottom:3px}
+.arBoss div{height:12px;border-radius:7px;background:#000b;border:2px solid #7a1a1a;overflow:hidden}.arBoss i{display:block;height:100%;background:linear-gradient(90deg,#ff3a3a,#ff9a3a);transition:width .15s}
+.arMsg{position:absolute;left:0;right:0;top:32%;text-align:center;font-size:34px;font-weight:900;text-shadow:0 3px 0 #000,0 0 20px #000;opacity:0;pointer-events:none}
+.arMsg.on{animation:arMsg 1.4s ease-out forwards}
+@keyframes arMsg{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.12)}30%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
+.arJoy{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:3px solid #ffffff55;background:radial-gradient(#ffffff14,#ffffff05);opacity:0;transition:opacity .12s;pointer-events:none}
+.arJoy.on{opacity:1}.arJoy i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd27a 60%,#c8862a);box-shadow:0 2px 8px #000a}
+.arNums{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.arN{position:absolute;transform:translate(-50%,-50%);font-family:system-ui,sans-serif;font-weight:900;font-size:16px;color:#fff;text-shadow:0 2px 0 #000,0 0 4px #000;animation:arN .75s ease-out forwards;white-space:nowrap}
+.arN.cr{color:#ffd23a;font-size:21px}.arN.pl{color:#ff5a5a;font-size:18px}.arN.hl{color:#7ad36a}.arN.co{color:#ffd23a}
+@keyframes arN{0%{opacity:0;margin-top:0}15%{opacity:1}100%{opacity:0;margin-top:-46px}}
+.arSp{position:absolute;right:14px;bottom:calc(22px + env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;padding:0;border:0;background:radial-gradient(circle at 35% 30%,#7a5a3a,#3a2614);box-shadow:0 4px 0 #0008;opacity:.75}
+.arSp svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.arSp .bg{fill:none;stroke:#0007;stroke-width:5}.arSp .fg{fill:none;stroke:#ffb43a;stroke-width:5;stroke-dasharray:119.4;stroke-linecap:round;transition:stroke-dashoffset .2s}
+.arSp span{position:relative;font-size:30px}.arSp.rdy{opacity:1;animation:arSpR 1s ease-in-out infinite;background:radial-gradient(circle at 35% 30%,#ffd27a,#e07a1a)}
+@keyframes arSpR{50%{transform:scale(1.08);box-shadow:0 0 22px #ffb43a,0 4px 0 #0008}}
+.arPot{position:absolute;left:14px;bottom:calc(26px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;padding:0;border:0;background:radial-gradient(circle at 35% 30%,#4a3a5a,#241a2e);box-shadow:0 4px 0 #0008}
+.arPot span{font-size:26px}.arPot b{position:absolute;right:-2px;top:-2px;min-width:20px;height:20px;border-radius:10px;background:#7ad36a;color:#123;font-size:12px;line-height:20px}.arPot.off{opacity:.4}
+.arHint{position:absolute;left:8%;right:8%;bottom:24%;text-align:center;color:#fff;font-family:system-ui,sans-serif;font-size:15px;line-height:1.35;background:#000b;border:1px solid #ffffff33;border-radius:14px;padding:10px 12px;pointer-events:none;transition:opacity .4s}
+.arHint.gone{opacity:0}
+/* Fähigkeiten-Wahl */
+.modal.skm{z-index:1000}.modal.skm .box{max-width:420px}
+.sks{display:grid;gap:9px;margin-top:6px}
+.skc{display:grid;grid-template-columns:50px 1fr;grid-template-rows:auto auto auto;column-gap:10px;align-items:center;text-align:left;padding:11px 12px;border-radius:16px;height:auto;color:#f2e6d0;background:linear-gradient(135deg,#3a2c22,#241a12);border:2px solid #6a8aa8;box-shadow:0 4px 0 #0007;animation:bnIn .35s ease-out both}
+.skc:nth-child(2){animation-delay:.08s}.skc:nth-child(3){animation-delay:.16s}
+.skc.r2{border-color:#c77dff;background:linear-gradient(135deg,#3a2448,#20142a)}.skc.r3{border-color:#ffb43a;background:linear-gradient(135deg,#4a3410,#2a1c08);box-shadow:0 0 16px #ffb43a55,0 4px 0 #0007}
+.skc .si{grid-row:1/4;font-size:34px;text-align:center}.skc b{font-size:16px}.skc b em{font-style:normal;color:#7ad36a;font-size:13px}.skc small{font-size:12.5px;color:#d8c8b0}.skc i{font-style:normal;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.arintro{display:grid;gap:6px;margin:8px 0 10px}.arintro div{background:#0005;border-radius:10px;padding:7px 10px;font-size:14px}
+body.inarena #nav,body.inarena header{visibility:hidden}
+body.inarena .modal{z-index:1001}

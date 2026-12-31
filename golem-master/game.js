@@ -793,7 +793,7 @@ function vFight(){
  <div class="next">${monSVG(f)}<div><h3 style="font-size:22px">${f.n}</h3><div class="mut">❤️ ${fmt(f.hp)} Leben · ⚔ ${f.dmg} pro Schlag</div>
  <button class="go big-btn" id="startFight" style="margin-top:10px">⚔ Kämpfen</button></div></div></div>`}
  const Y=S.dgy,d=Math.min(Y.d,DGN-1),W=WORLDS[d],t=dgOpenT(d,Y.t[d]||0)?(Y.t[d]||0):0,A=S.dg.act;
- return `${A?`<div class="card dgrun"><b>Du bist noch unterwegs:</b> ${WORLDS[A.d].n} · ${tierN(A.t)} · Raum ${A.f}/${DGF}<button id="dgGo" class="go" style="width:100%;margin-top:8px">Weiter ▶</button></div>`:''}
+ return `${A?`<div class="card dgrun"><b>Du bist noch unterwegs:</b> ${WORLDS[A.d].n} · ${tierN(A.t)} · Raum ${A.ar||A.f}/${A.arena?AR_ROOMS:DGF}<button id="dgGo" class="go" style="width:100%;margin-top:8px">Weiter ▶</button></div>`:''}
  ${wkCard()}<div class="dgcards" id="dgcards">${WORLDS.map((w,i)=>{const op=dgOpenD(i),st=[0,1,2,3,4].reduce((a,k)=>a+dgStars(i,k),0),cl=[0,1,2,3,4].filter(k=>dgClr(i,k)).length;
   return `<button class="dgc${i===d?' on':''}${op?'':' lk'}" data-dgd="${i}" style="--a:${w.acc};--b0:${w.bg[0]};--b1:${w.bg[1]}" ${op?'':'disabled'}>
   <span class="dgn">${i+1}</span><span class="dgmon">${monSVG({type:w.boss[1],c:w.boss[2]})}</span>
@@ -807,11 +807,11 @@ function vFight(){
   <button id="troB" class="htile"><span class="hti">🏆</span><b>Trophäen</b><small>${Object.keys(S.troph||{}).length}/${DGN} Bosse</small><span class="hbar"><i style="width:${Object.keys(S.troph||{}).length/DGN*100}%"></i></span></button>
   <button id="starB" class="htile${ok?' ok':''}"><span class="hti">⭐</span><b>Sternen-Truhe</b><small>${Math.min(have,need)}/${need} Sterne</small><span class="hbar"><i style="width:${Math.min(100,(have-c*10)/10*100)}%"></i></span></button>`})()}</div>
  <div class="card dghero" style="background:linear-gradient(160deg,${W.bg[1]},${W.bg[0]})"><div class="mut">Dungeon ${d+1}</div><h2 style="font-size:26px">${W.n}</h2>
- <div class="mut" style="margin:-2px 0 8px">8 Räume, jeder ein Kampf. Dein Leben füllt sich nicht auf, nur Tränke heilen. Am Ende wartet ${W.boss[0]}.</div>
+ <div class="mut" style="margin:-2px 0 8px">10 Räume voller Monster: ziehen zum Laufen, loslassen zum Werfen. Nach jedem Raum eine neue Fähigkeit. In Raum 5 ein Zwischenboss, am Ende ${W.boss[0]}.</div>
  <div class="tiers">${TIERN.map((n,k)=>{const op=dgOpenT(d,k);return `<button class="tier${k===t?' on':''}${op?'':' lk'}" data-tier="${k}" style="--tc:${TIERC[k]}" ${op?'':'disabled'}><b>${op?'':'🔒 '}${n}</b><small>${op?starStr(dgStars(d,k)):k===3?'nach Schwer':'nach '+TIERN[k-1]}</small></button>`}).join('')}</div>
  <div class="tinfo" style="--tc:${tierC(t)}">${reqTag(d,t)}<b>${tierN(t)}</b>${dgClr(d,t)?'':' · <span style="color:#ffd23a">Erstabschluss-Bonus!</span>'}<div class="mut">Beute am Ende: Ausrüstung bis ${ORES[dgOre(d,t,'boss')].n}, Münzen, Kristalle, Runen.</div>
  <div class="mut">★ = gewonnen · ★★ = mit über 30 % Leben · ★★★ = mit über 60 % Leben</div>${t>=2?`<div class="mut" style="margin-top:4px">${t>=3?'☠ Jeder Lauf hat einen <b>Fluch</b>: härter, aber mehr Beute.':'☠ Manchmal mit <b>Fluch</b>: härter, aber mehr Beute.'}</div>`:''}</div>
- <button id="dgGo" class="go big-btn" style="width:100%;margin-top:10px" ${A?'disabled':''}>${A?'Erst den laufenden Dungeon beenden':'⚔ Dungeon betreten'}</button>${!A&&dgStars(d,t)>=3?(()=>{const ok=kraft()>=dgReq(d,t)*1.3;return `<button id="dgSweep" style="width:100%;margin-top:8px" ${ok?'':'disabled'}>⏩ Schnell-Lauf <small>${ok?'(halbe Beute, sofort)':'(ab ⚡ '+fmt(Math.ceil(dgReq(d,t)*1.3))+')'}</small></button>`})():''}</div>
+ <button id="dgGo" class="go big-btn" style="width:100%;margin-top:10px" ${A?'disabled':''}>${A?'Erst den laufenden Dungeon beenden':'⚔ Dungeon betreten'}</button>${!A&&dgClr(d,t)?`<button id="dgAutoT" class="mini dgauto${S.dgAuto?' on':''}" style="width:100%;margin-top:8px">${S.dgAuto?'🤖 Auto-Kampf: AN – dein Golem kämpft allein':'🤖 Auto-Kampf: aus (schon geschafft)'}</button>`:''}${!A&&dgStars(d,t)>=3?(()=>{const ok=kraft()>=dgReq(d,t)*1.3;return `<button id="dgSweep" style="width:100%;margin-top:8px" ${ok?'':'disabled'}>⏩ Schnell-Lauf <small>${ok?'(halbe Beute, sofort)':'(ab ⚡ '+fmt(Math.ceil(dgReq(d,t)*1.3))+')'}</small></button>`})():''}</div>
  <div class="card endl" style="background:linear-gradient(160deg,#2a1d3a,#15101e)"><div class="row" style="justify-content:space-between"><div><h3>🕳 Der Abgrund</h3><div class="mut">Raum für Raum tiefer, bis du fällst. Wie weit kommst du?</div></div>
  <div style="text-align:right"><b class="num" style="font-size:22px;color:var(--glow)">Tiefe ${S.tw.floor}</b><div class="mut">Rekord: ${S.tw.best}</div></div></div>
  <div class="twm">${[10,20,30,40,50].map(m=>`<span class="${S.tw.best>=m?'ok':''}${m===Math.ceil((S.tw.best+1)/10)*10?' nx':''}">👑${m}</span>`).join('')}</div>
@@ -831,11 +831,59 @@ function wkCard(){if(tutOn()||!dgClr(0,0))return '';const c=wkCh(),done=S.wkc===
  <button id="wkGo" class="${done?'':'go'}" style="width:100%;margin-top:8px" ${S.dg.act?'disabled':''}>${done?'Nochmal spielen (ohne Bonus)':'⚔ Herausforderung starten'}</button></div>`}
 function wkStart(){if(S.dg.act)return;const c=wkCh();if(c.r==='golem'&&S.golem!==c.g)return toast(`Wechsle zuerst zu ${GOLS[c.g].n} (Golem-Tab).`);
  S.dg.act={d:c.d,t:c.t,f:1,hp:null,trap:3,rune:6,bonus:0,elite:[4,7],mut:c.r==='mut'?c.mut:null,dotd:false,wk:c.w,nopot:c.r==='nopot'};sfx.boss();cnt('dgrun');dgModal(`🏆 Wochen-Herausforderung! Regel: ${wkRuleTxt(c)}`)}
-function dgStart(){const D=S.dg;if(D.act&&D.act.d===undefined)D.act=null;if(D.act)return dgModal();
+function dgStart(){const D=S.dg;if(D.act&&D.act.d===undefined)D.act=null;if(D.act){if(!D.act.arena){D.act.arena=1;D.act.ar=Math.max(1,Math.round((D.act.f||1)*1.6));D.act.sk={}}return arenaRun(D.act)}
  const d=Math.min(S.dgy.d,DGN-1),t=S.dgy.t[d]||0;if(!dgOpenT(d,t))return toast('Diese Stufe ist noch gesperrt.');
  const mg=2+Math.floor(Math.random()*3),trap=Math.random()<.5?mg:0,rune=trap?0:mg;
  const fr=[2,3,4,5].filter(x=>x!==mg),shop=fr.includes(4)?4:pick(fr),sec=Math.random()<.25?pick(fr.filter(x=>x!==shop)):0,arm=d||t?[1,2,3,4,5].filter(x=>Math.random()<(t>=3?.5:t>=1?.3:.15)||(x===3&&t>=2)):[];if(t>=3)arm.push(DGF);
- cnt('dgrun');D.act={d,t,f:1,hp:null,trap,rune,shop,sec,arm,buf:0,bonus:0,elite:[3,t>=3?5:0],mut:t>=3||t===2&&Math.random()<.4?pick(Object.keys(MUTS)):null,dotd:d===dotd()};sfx.boss();trk('dgrun',1);dgModal()}
+ cnt('dgrun');D.act={auto:!!(S.dgAuto&&dgClr(d,t)),d,t,f:1,ar:1,sk:{},hp:null,trap,rune,shop,sec,arm,buf:0,bonus:0,elite:[3,t>=3?5:0],mut:t>=3||t===2&&Math.random()<.4?pick(Object.keys(MUTS)):null,dotd:d===dotd(),arena:1};sfx.boss();trk('dgrun',1);arIntro(D.act)}
+function arIntro(A){const mu=A.mut?MUTS[A.mut]:null;if(A.auto||S.cnt.dgarena)return arenaRun(A);const d=modal(`<h2>⚔ ${WORLDS[A.d].n}</h2><p style="text-align:center;color:${tierC(A.t)}"><b>${tierN(A.t)}</b> · ${AR_ROOMS} Räume · Boss in Raum ${AR_ROOMS}</p><div class="arintro"><div>👆 <b>Ziehen</b> = laufen & ausweichen</div><div>✋ <b>Loslassen</b> = automatisch werfen</div><div>🟥 Rote Flächen = gleich kommt ein Angriff!</div><div>✨ Nach jedem Raum eine neue Fähigkeit</div><div>💥 Volle Ladung = Erdbeben (Knopf rechts)</div></div>${mu?`<p style="text-align:center;color:${mu.c}">${mu.ic} Fluch: <b>${mu.n}</b> – ${mu.d}</p>`:''}<button class="go big-btn" id="arGo" style="width:100%">Los geht’s!</button>`,'skm');d.querySelector('#arGo').onclick=()=>{d.remove();arenaRun(A)}}
+
+/* ================= Dungeon-Arena ================= */
+let ARm=null,ARc=null;const AR_ROOMS=10;
+const arLoad=()=>ARm||(ARm=import('./arena.js').catch(e=>{ARm=null;throw e}));
+function arFoe(A,room,kind,i){const d=A.d,t=A.t,W=WORLDS[d],boss=kind==='boss',mini=kind==='mini',elite=kind==='elite';
+ const ff=boss?W.boss:W.foes[mini?(d+1)%W.foes.length:(room*2+i)%W.foes.length];
+ const idx=Math.max(1,d*7+TIERI[t]+(boss?6:mini?4:Math.round(room*.35)));
+ const hm=d||t?(d===1&&!t?.86:1):.72,dm=d||t?(d===1&&!t?.88:1):.75;
+ const kf=boss?[2.6,1]:mini?[1.5,.9]:elite?[.62,.85]:[.3,.7];
+ let hp=eHP(idx)*hm*kf[0],dmg=eDMG(idx)*dm*kf[1];
+ const mu=A.mut;if(mu==='feuer')dmg*=1.25;if(mu==='glas')dmg*=1.5;if(mu==='stein')hp*=1.4;if(mu==='blut')hp*=1.15;
+ if(!d&&!t&&!dgClr(0,0)){hp*=.8;dmg*=.75}
+ const e={n:(boss?'👑 ':mini?'💀 ':elite?'Elite-':'')+ff[0],bn:ff[0],type:ff[1],c:ff[2],hp:Math.max(5,Math.round(hp)),dmg:Math.max(1,Math.round(dmg)),boss,mini,elite,spd:mu==='eile'?1.2:1};
+ return e}
+function arPlan(A,r){const W=WORLDS[A.d];if(r===AR_ROOMS)return [arFoe(A,r,'boss',0)];if(r===5)return [arFoe(A,r,'mini',0),...(A.t>=2?[arFoe(A,r,'kampf',1)]:[])];
+ const n=Math.min(7,2+Math.floor(r/2.5)+(A.t>=2?1:0)),L=[];for(let i=0;i<n;i++){const k=(r===4||r===8)&&i===0||A.t>=3&&r>=6&&i===1?'elite':'kampf';const f=arFoe(A,r,k,i);f.wave=r>=6&&i>=Math.ceil(n/2)?1:0;L.push(f)}
+ if(!tutOn()&&dgClr(0,0)&&Math.random()<.08){const g=arFoe(A,r,'kampf',0);g.gold=true;g.n='✨ Goldener '+g.bn;g.c='#ffd23a';g.hp=Math.round(g.hp*1.2);g.dmg=Math.round(g.dmg*.4);L.push(g)}
+ return L}
+function arBase(){const s=stats();return {dmg:Math.max(1,s.dmg*.95),cd:Math.max(300,s.cd*.78),crit:s.crit||0,critM:s.critM||1.8,leech:s.leech||0,thorns:s.thorns||0,rgn:s.rgn||0,hp:s.hp}}
+function arSfx(k){try{({throw:()=>sfx.tap&&sfx.tap(),hurt:()=>sfx.hurt?sfx.hurt():sfx.bounce&&sfx.bounce(),rage:()=>sfx.boss&&sfx.boss(),special:()=>{sfx.boss&&sfx.boss();buzz([30,20,60])}})[k]?.()}catch(e){}}
+function arenaRun(A){if(ARc&&ARc.alive){try{ARc.destroy()}catch(e){}}ARc=null;$$('.modal').forEach(m=>m.remove());document.getElementById('arena')?.remove();
+ A.ar=A.ar||1;A.sk=A.sk||{};const box=document.createElement('div');box.id='arena';document.body.appendChild(box);document.body.classList.add('inarena');
+ const no3d=A.no3d||G3fail||gfxLow()||(window.__TEST&&!window.__TEST.f3);
+ arLoad().then(Mo=>{if(!box.isConnected)return;const mx=arBase().hp;
+  ARc=Mo.startArena(box,{world:A.d,golem:no3d?null:g3cfg(),pet:S.pet,petEvo:S.pet?petEvo(petLv(S.pet)):0,use3d:!no3d,base:arBase(),hp:A.hp==null?mx:Math.min(mx,A.hp),max:mx,room:A.ar,rooms:AR_ROOMS,skills:A.sk,auto:!!A.auto,speed:window.__TEST&&window.__TEST.arsp||1,
+   roomPlan:r=>arPlan(A,r),minion:r=>arFoe(A,r,'kampf',Math.floor(Math.random()*3)),potions:()=>S.potions||0,usePotion:()=>{S.potions--;cnt('potion')},fmt,sfx:arSfx,
+   monSVG:e=>monSVG({type:e.type,c:e.c}),golemSVG:()=>golemSVG(),
+   onKill:e=>{killReg(e);cnt('kill');if(e.gold){const gc=Math.max(Math.round(dgPrice(A)*8),Math.round(cpm()*3));S.coins+=gc;cnt('goldfoe');toast(`✨ Schatz-Gegner! +${fmt(gc)} Münzen`)}},
+   onCoin:()=>{},onDodge:()=>{cnt('dodge');trk('dodge')},onSpecial:()=>{cnt('special');trk('special')},
+   onRoomClear:(r,last)=>{cnt('win');trk('win');A.ar=r+1;saveGame(true)},
+   onDoor:(r,hp,cb)=>{A.hp=hp.hp;arSkill(A,Mo,hp,r,cb)},
+   onDeath:(rev,give)=>{if(A.rev||A.auto)return give();A.rev=1;const d=modal(`<div class="revw"><div class="revg">${golemSVG()}</div><h2>💥 Besiegt!</h2><p>Raum ${A.ar} von ${AR_ROOMS}. Noch ist nicht alles verloren!</p><button class="go big-btn" id="rvAd" style="width:100%">${S.noAds?'❤️ Wiederbeleben':'▶ Werbung ansehen & wiederbeleben'}</button><button class="big-btn" id="rvNo" style="width:100%;margin-top:8px">Aufgeben</button><p class="mut" style="text-align:center;font-size:12px;margin:6px 0 0">Geht einmal pro Lauf.</p>`,'skm');
+    d.querySelector('#rvNo').onclick=()=>{d.remove();give()};d.querySelector('#rvAd').onclick=()=>{d.remove();adWatch(()=>{cnt('revive');sfx.lvl();rev()})}},
+   onPause:(res,quit)=>{const d=modal(`<h2>⏸ Pause</h2><p style="text-align:center">${WORLDS[A.d].n} · ${tierN(A.t)} · Raum ${A.ar}/${AR_ROOMS}</p><button class="go big-btn" id="psGo" style="width:100%">▶ Weiter</button><button class="big-btn" id="psQ" style="width:100%;margin-top:8px">🏳 Lauf aufgeben</button>`,'skm');
+    d.querySelector('#psGo').onclick=()=>{d.remove();res()};d.querySelector('#psQ').onclick=()=>{d.remove();quit()}},
+   onLost:()=>{A.no3d=1;setTimeout(()=>arenaRun(A),300)},
+   onEnd:r=>arEnd(A,r)})}).catch(e=>{console.warn('Arena',e);box.remove();document.body.classList.remove('inarena');A.arena=0;A.f=Math.max(1,Math.min(DGF,Math.ceil((A.ar||1)*.6)));dgModal()})}
+function arSkill(A,Mo,hp,room,cb){const off=Mo.skillOffer(A.sk,hp.hp<hp.max*.75),bonusHeal=room===5?hp.max*.3:0;
+ const take=k=>{A.sk[k]=(A.sk[k]||0)+1;cnt('boon');let heal=bonusHeal;if(k==='heal')heal+=hp.max*.45;if(k==='hp')heal+=hp.max*.25;ARc&&ARc.setSkills(A.sk);cb(heal)};
+ if(A.auto){return setTimeout(()=>take(off[0]),200)}
+ const SK=Mo.SK;const d=modal(`<h2>✨ Wähle eine Fähigkeit</h2><p class="mut" style="text-align:center;font-size:13px;margin-top:-4px">Raum ${room} geschafft!${bonusHeal?' Zwischenboss besiegt: +30 % Leben.':''} Gilt bis zum Ende des Laufs.</p><div class="sks">${off.map(k=>{const [i,n,t,r]=SK[k],have=A.sk[k]||0;return `<button class="skc r${r}" data-sk="${k}"><span class="si">${i}</span><b>${n}${have?` <em>×${have+1}</em>`:''}</b><small>${t}</small><i style="color:${Mo.SKC[r]}">${Mo.SKR[r]}</i></button>`}).join('')}</div>`,'skm');
+ sfx.reveal&&sfx.reveal(2);d.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{d.remove();sfx.lvl();take(b.dataset.sk)})}
+function arEnd(A,r){try{ARc&&ARc.destroy()}catch(e){}ARc=null;document.getElementById('arena')?.remove();document.body.classList.remove('inarena');
+ A.bn={gier:A.sk&&A.sk.gier||0};
+ if(r.win){A.hp=r.hp;S.dg.lastF=AR_ROOMS;cnt('dgarena');return A.auto?dgFinish(A,1):lockPick(A)}
+ S.dg.act=null;trk('dgfail',1);const done=Math.max(0,r.room-1),tp=Math.max(Math.round(done*25*(1+A.d*.9)*(1+A.t*.5)),Math.round(cpm()*done*.25));S.coins+=tp;saveGame(true);
+ note(r.quit?'Lauf aufgegeben 🏳':'Im Dungeon gefallen 💥',`<p>${WORLDS[A.d].n} (${tierN(A.t)}): ${done} von ${AR_ROOMS} Räumen geschafft.</p>${tp?`<p>Trostpreis: +${fmt(tp)}<i class="co"></i></p>`:''}${r.quit?'':helpHTML()}`,'Später',()=>render())}
 function dgItem(d,t,kind){const own=[...S.bps];if(!own.length)return null;const bp=BP(pick(own)),oi=Math.max(0,dgOre(d,t,kind)-(Math.random()<.4?1:0)),span=bp.max-bp.min;
  return makeItem(bp.id,{[ORES[oi].id]:bp.min+Math.round(span*Math.min(1,.2+t*.1+d*.04)*R(.5,1))},kind==='boss'?R(.6,.95):R(.35,.8))}
 const MUTS={feuer:{n:'Feuerboden',ic:'🔥',c:'#ff6a1a',d:'Gegner +25 % Schaden · +1 Beute-Teil'},glas:{n:'Glaskanone',ic:'💥',c:'#ff4bd8',d:'Alle machen +50 % Schaden · +60 % Münzen'},
@@ -2085,7 +2133,7 @@ function bestEquip(){for(const[s] of SLOTS){const c=S.items.filter(i=>i.slot===s
 const HELP=[['⚔','Kämpfen','<b>Leicht</b> ist schnell, <b>Schwer</b> langsam aber stark und unterbricht. Jede Aktion kostet Ausdauer (gelber Balken).'],
  ['🛡','Blocken & Ausweichen','Gelbes <b>!</b> = blocken. Rotes <b>!!</b> = ausweichen. Blockst du genau im letzten Moment, gibt es einen <b>PERFEKT</b>-Block und der Gegner ist kurz betäubt. Dann konterst du!'],
  ['♪','Rhythmus-Kombo','Schläge genau im Takt (sobald der Leicht-Knopf wieder bereit ist) geben bis zu <b>+50 % Schaden</b>. Wirst du getroffen, ist der Rhythmus weg.'],
- ['🗝','Dungeons','8 Räume, jeder ein Kampf. Dein Leben füllt sich nicht auf, nur Tränke heilen. Beute gibt es erst nach dem Boss. Unterwegs warten Fallen, Rätsel und am Ende das Schloss der Schatzkammer.'],
+ ['🗝','Dungeons','10 Räume Action: Ziehe mit einem Finger, um zu laufen und auszuweichen. Lässt du los, wirft dein Golem automatisch. Rote Flächen warnen vor Angriffen. Nach jedem Raum wählst du eine Fähigkeit. Beute gibt es nach dem Boss im Schloss der Schatzkammer.'],
  ['⭐','Sterne & Stufen','Leicht → Mittel → Schwer → Elite → Albtraum. Schaffst du Schwer, öffnet sich der nächste Dungeon. Sterne gibt es für übrig gebliebenes Leben, alle 10 Sterne eine Sternen-Truhe.'],
  ['☠','Flüche','Elite und Albtraum haben immer einen Fluch: härter, aber mit Extra-Beute.'],
  ['⚡','Kampfkraft','Zeigt, wie stark dein Golem ist. Beim Dungeon steht die empfohlene Kraft. Grün = gut machbar, gelb = knapp, rot = zu stark.'],
@@ -2111,7 +2159,7 @@ function settingsModal(){const d=modal(`<h2>Einstellungen</h2><button id="helpB"
  <div><span>🫲 Knöpfe links</span><button id="tLefty">${S.lefty?'An':'Aus'}</button></div>
  <div><span>✏️ Golem-Name</span><button id="tName">Ändern</button></div></div>
  <h3 style="margin:12px 0 4px">💾 Spielstand sichern</h3><p class="mut" style="margin:0 0 8px">Wird automatisch auf diesem Gerät gespeichert. Für ein neues Handy: Code kopieren und dort einfügen.</p>
- <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v9.3</p>`);
+ <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button id="svCopy" style="flex:1">📋 Kopieren</button>${navigator.share?'<button id="svShare" style="flex:1">📤 Teilen</button>':''}<button id="svPaste" style="flex:1">📥 Laden</button></div><button id="newGame" style="width:100%;margin-bottom:10px">Neues Spiel starten</button><button id="sClose" class="big-btn">Schließen</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">${location.protocol.startsWith('http')&&!/claude/.test(location.host)?'<a href="datenschutz.html" style="color:var(--hot)">Datenschutz</a> · <a href="impressum.html" style="color:var(--hot)">Impressum</a> · ':''}Golem Master v9.4</p>`);
  d.querySelector('#vS').oninput=e=>{SND.vol=e.target.value/100;if(SND.m)SND.m.gain.value=.45*SND.vol};d.querySelector('#vS').onchange=()=>sfx.coin();
  d.querySelector('#vM').oninput=e=>{SND.mvol=e.target.value/100;if(SND.mm)SND.mm.gain.value=.4*SND.mvol};
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
@@ -2363,6 +2411,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.id==='flee'&&F&&F.train){const f=F;F=null;musicStop();document.body.classList.remove('infight');return trainResult(f)}
  if(t.id==='flee'){if(F&&F.tower){twStat(S.tw.floor-1);S.tw.floor=1;S.tw.hp=null}F=null;musicStop();document.body.classList.remove('infight');return render()}
  if(t.id==='gift'||t.id==='tGift')return giftModal();
+ if(t.id==='dgAutoT'){S.dgAuto=!S.dgAuto;sfx.tap();render();return}
  if(t.id==='dgGo'){if(expOn()){toast(`🧭 ${GN()} ist gerade auf Expedition!`);return expModal()}return dgStart()}
  if(t.id==='profB')return profModal();
  if(t.id==='tFree'){if(S.free.n<1)return toast('Die nächste Gratis-Kiste lädt noch.');freeClaim();return render()}
@@ -2398,7 +2447,7 @@ function welcomeBack(g){const h=Math.floor(g.sec/3600),m=Math.round(g.sec%3600/6
 addEventListener('visibilitychange',()=>{if(document.hidden)saveGame(true)});addEventListener('pagehide',()=>saveGame(true));
 
 /* ================= Test-Zugang (nur in Tests aktiv) ================= */
-if(window.__TEST)window.T={lvlFx,chestOpen,dgModal,monSVG,rushModal,chest,dgShop,secretRoom,trophyModal,itemModal,upModal,enchModal,runeAuto,applySave,saveCode,dgWin,dgUnlock,dgOre,BP,SLOTS,dgClr,dgOpenT,dgOpenD,DGN,lvlCost,talFree,laSum,laCap,minerRate,dgStart,towerFoe,S,get F(){return F},act,startFight,go,makeItem,BPS,chest,render,stats,ORES,RAR,rarP,smeltTick,reveal};
+if(window.__TEST)window.T={arc:()=>ARc,lvlFx,chestOpen,dgModal,arenaRun,kraft,dgReq,bestEquip,monSVG,rushModal,chest,dgShop,secretRoom,trophyModal,itemModal,upModal,enchModal,runeAuto,applySave,saveCode,dgWin,dgUnlock,dgOre,BP,SLOTS,dgClr,dgOpenT,dgOpenD,DGN,lvlCost,talFree,laSum,laCap,minerRate,dgStart,towerFoe,S,get F(){return F},act,startFight,go,makeItem,BPS,chest,render,stats,ORES,RAR,rarP,smeltTick,reveal};
 /* ================= Start ================= */
 let lastT=performance.now();
 setInterval(()=>{const n=performance.now();{let dt=(n-lastT)/1000*((window.__TEST&&window.__TEST.ms)||1);if(window.__TEST&&window.__TEST.sub){if(F&&F.phase!=='done'){dt=Math.max(0,(F.t-(window.__lft??F.t))/1000);window.__lft=F.t}else window.__lft=undefined;window.__simT=(window.__simT||0)+dt}if(!document.hidden&&!tutOn())S.cnt.time=(S.cnt.time||0)+(n-lastT)/1000;mineTick(dt);smeltTick(dt)}lastT=n;live();saveGame();veinTick();wormTick();mevTick();if(!tutOn()&&!F)achCheck();if(!$('.modal'))tutCheck()},250);
@@ -2425,11 +2474,12 @@ function splash(){const sp=document.createElement('button');sp.id='splash';sp.cl
  setTimeout(()=>g3el('g3s',()=>({skinId:'lava',skin:{b:'#3c2b26',d:'#1d1311',l:'#5c4239',core:'#ff5a1a',crack:'#ff7a2a',moss:null},lv:15,eq:{waffe:{bp:'runenklinge',c:'#f2c230',d:'#8e630a',l:'#fff3a8',gem:'#ff4d6d',el:{k:'feuer',c:'#ff6a1a'}},schild:{bp:'drachenschild',c:'#9aa7b4',d:'#4c5763',l:'#e1e8ef',gem:'#ffb020',el:null},helm:{bp:'hoerner',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null},ruestung:{bp:'platte',c:'#5a3f78',d:'#1a0e28',l:'#a888d0',gem:'#c77dff',el:null}}}),{spin:true,rotY:-.35,camZ:9.4}),30);
  sp.onclick=e=>{e.stopPropagation();ac();sfx.lvl();sp.disabled=true;let t=null;if(sv){t=applySave(sv);nav();render();tutHL()}document.body.classList.remove('booting');sp.classList.add('out');setTimeout(()=>{sp.remove();
   if(sv){const g=offlineGain(t);if(g)welcomeBack(g);else tutHL();setTimeout(newsPopup,1800)}else{S.seenV=APPV;nameModal(true)}},450)};document.body.append(sp)}
-const APPV=93;
+const APPV=94;
 const CHANGES=[
  {v:93,t:'Großer Bug-Check',it:[['🔍','Alles durchgetestet','Alle Bereiche, alte Spielstände und 3D wurden gründlich geprüft'],['👆','Größere Knöpfe','Kleine Knöpfe (Später, Aufgeben, An/Aus, ✕ …) sind jetzt leichter zu treffen'],['🎁','Tagesbonus wächst mit','Der Tagesbonus gibt jetzt Münzen passend zu deinem Einkommen'],['🛡','Robuster Spielstand','Beschädigte Werte im Spielstand werden automatisch repariert']]},
  {v:92,t:'Schwarze Mine behoben',it:[['🔧','3D-Mine bleibt sichtbar','Nach dem Verkaufen beim Händler oder vielen Wechseln wurde die Mine manchmal schwarz – behoben'],['♻️','Selbstheilung','Falls das Handy die 3D-Ansicht doch einmal verliert, startet sie automatisch neu']]},
  {v:91,t:'Dungeons mit Entscheidungen!',it:[['✨','Segen wählen','Nach Raum 1 und 3 (und nach jeder Elite) wählst du 1 von 3 Kräften für den Lauf: Wut, Lebensraub, Dornen, Eile, Titanenschlag … stapelbar!'],['🚪','Weg wählen','Nach jedem Kampf entscheidest du: Kampf, Elite (extra Segen), Heilquelle oder Schatzkammer'],['🍀','Seltene Segen','Epische und legendäre Segen sind besonders stark – jeder Lauf wird anders!']]},
+ {v:94,t:'Neue Dungeons: Action-Arena!',it:[['🕹','Selbst kämpfen','Ziehe mit einem Finger, um deinen Golem zu steuern und Angriffen auszuweichen. Lässt du los, wirft er automatisch auf das nächste Monster.'],['🟥','Rote Warnungen','Jedes Monster kämpft anders: hüpfen, schießen, sprinten, stampfen. Rote Flächen zeigen, wo gleich ein Angriff einschlägt.'],['✨','19 Fähigkeiten','Nach jedem Raum wählst du eine von drei: Mehrfachwurf, Feuer, Blitz, Frost, Lebensraub und mehr. Jeder Lauf wird anders.'],['👹','10 Räume','Raum 5 hat einen Zwischenboss, Raum 10 den Boss mit eigenen Angriffsmustern. Beute und Kisten bleiben wie gewohnt.'],['💥','Erdbeben','Volle Ladung? Tippe rechts für ein gewaltiges Erdbeben.']]},
  {v:90,t:'Flottere Dungeons',it:[['⚡','Kürzere Läufe','Ein Dungeon hat jetzt 6 statt 8 Räume und nur noch ein Minispiel – gleiche Beute, weniger Warten'],['😡','Wütende Bosse','Unter halbem Leben werden Bosse wütend: schneller und stärker. Halte durch!']]},
  {v:89,t:'Belohnungen, die sich lohnen',it:[['💰','Münzen wachsen mit','Ziele, Kisten, Dungeons, Kämpfe & Funde geben jetzt Münzen passend zu deinem Mine-Einkommen'],['⚔','Dungeons lohnen sich richtig','Ein Dungeon-Lauf bringt jetzt so viel wie viele Minuten Mine-Arbeit – beim ersten Mal doppelt'],['🔧','Kleinigkeiten','Restzeit beim Graben aufgeräumt, Fehler „Kiste -1“ behoben']]},
  {v:88,t:'Nie mehr verloren!',it:[['🎯','Nächstes Ziel','Oben steht jetzt immer ein klares Ziel – mit Belohnung zum Abholen'],['💡','Hilfe nach Niederlagen','Dein Golem zeigt dir, was jetzt am meisten hilft – mit Knopf direkt dorthin'],['⚖','Dungeon 2 fairer','Der Sprung von Dungeon 1 zu Dungeon 2 ist jetzt sanfter'],['✨','Schatz-Gegner','Selten taucht ein goldener Gegner auf – schwach, aber mit viel Beute und einer Kiste!'],['💬','Dein Golem redet','Im Golem-Bereich sagt er ab und zu lustige Sachen – und gibt Tipps'],['💾','Spielstand-Sicherung','Einmal pro Woche erinnert dich das Spiel, deinen Speicher-Code zu sichern'],['🔕','Weniger Meldungen','Mehrere Erfolge auf einmal werden zusammengefasst']]},
