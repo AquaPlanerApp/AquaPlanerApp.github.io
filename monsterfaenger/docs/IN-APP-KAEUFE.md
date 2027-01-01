@@ -1,4 +1,26 @@
-# Monsterfänger – In-App-Käufe (gespeichert, für Tester ausgeblendet)
+# Monsterfänger – In-App-Käufe
+
+## Google Play Billing (seit v97)
+
+Die Käufe laufen über die Digital Goods API und Payment Request (App-Bundle ab versionCode 10 mit `playBilling`).
+`IAP` wird **automatisch** `true`, sobald die App aus dem Play Store läuft und Google Play mindestens ein Produkt liefert. Im Browser bleibt alles ausgeblendet.
+Jeder Kauf wird nach der Gutschrift per `consume()` bestätigt (ohne Server). Premium-Käufe werden beim Start über `listPurchaseHistory()` wiederhergestellt, offene Käufe über `listPurchases()`.
+„Keine Werbung“ bleibt ausgeblendet, solange `TBONUS=true` ist (es gibt dann ja keine Werbung).
+
+| Produkt-ID | Was |
+|---|---|
+| diamanten_100 / _550 / _1200 / _2600 | Diamanten-Pakete |
+| premium_autofischer, premium_muenzplus, premium_keine_werbung, premium_xpplus, premium_offline_plus, premium_kisten_meister, premium_pinnwand, premium_staffelpass | Premium |
+| kiste_smaragd_1, kiste_smaragd_5, kiste_kristall_1, kiste_kristall_5, kiste_drache_1, kiste_monster_1 | Kisten-Angebote |
+| paket_starter, paket_kraken, paket_weltraum, paket_ozean, paket_drache | Pakete |
+| deal_kisten_kracher, deal_leben, deal_drachen, deal_monster_mega, deal_sparpaket | Tagesangebote |
+| ei_sofort | Ei sofort ausbrüten |
+
+Kaufoptions-ID in der Play Console jeweils `standard`.
+
+---
+
+# Alte Übersicht (Preise und Inhalte)
 
 Stand: 17.12.2026 · Spielversion v43
 
