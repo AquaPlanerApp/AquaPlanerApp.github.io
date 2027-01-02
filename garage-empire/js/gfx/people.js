@@ -46,7 +46,7 @@ export class Person extends T.Group {
     const face = o.face ?? s % 5;
     if (face === 1) b.add(caps(.024, .07, 8), hair, .205, H - .062, 0, Math.PI / 2); // Schnurrbart
     else b.add(tor(.045, .01, 5, 10, 2.4), 0x8a3b35, .19, H - .05, 0, 0, Math.PI / 2, Math.PI + .37);
-    if (face === 2) { for (const z of [-.075, .075]) b.add(tor(.048, .01, 5, 14), 0x22262e, .208, H + .02, z, 0, Math.PI / 2, 0); b.add(box(.01, .012, .05), 0x22262e, .215, H + .03, 0); }
+    if (face === 2 || o.specs) { for (const z of [-.075, .075]) b.add(tor(.048, .01, 5, 14), 0x22262e, .208, H + .02, z, 0, Math.PI / 2, 0); b.add(box(.01, .012, .05), 0x22262e, .215, H + .03, 0); }
     if (face === 3) b.add(sph(.16, 12, 9), hair, .05, H - .1, 0, 0, 0, 0, [.95, .7, 1.1]);
     // Haare und Kopfbedeckung
     b.add(sph(.222, 16, 12), hair, -.03, H + .035, 0, 0, 0, 0, [.95, .93, 1.0]);
@@ -71,6 +71,7 @@ export class Person extends T.Group {
       case 'high': { const s = Math.sin(t * 12); ax = 2.5 + s * .15; bx = 2.6 - s * .35; lean = .08; tw = Math.sin(t * 2) * .12; break; }
       case 'rub': { ax = 1.3 + Math.sin(t * 9) * .4; bx = 1.3 + Math.cos(t * 9) * .4; tw = Math.sin(t * 9) * .16; lean = -.18; break; }
       case 'cheer': { const s = Math.abs(Math.sin(t * 8)); ax = bx = 2.9 - s * .3; oz = .5; y = s * .16; break; }
+      case 'talk': { const s = Math.sin(t * 6), c = Math.cos(t * 6); ax = .75 + s * .35; bx = .55 - c * .3; oz = .32 + c * .08; y = Math.abs(s) * .012; lean = s * .035; tw = c * .09; break; } // gestikulieren beim Erklären
       case 'wave': { bx = 2.7; oz = .25 + Math.sin(t * 12) * .25; break; }
       default: { const s = Math.sin(t * 2.2); ax = s * .06; bx = -s * .06; y = s * .006; tw = Math.sin(t * .7) * .22; }
     }

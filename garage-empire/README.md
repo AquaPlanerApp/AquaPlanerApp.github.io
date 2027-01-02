@@ -10,6 +10,7 @@
 - Mechaniker (einstellen, verbessern, Outfits), Kunden, Einnahmen, Offline-Einnahmen
 - 3 Minispiele: Autowäsche, Perfektes Timing, Überraschungs-Lieferung
 - Aufgaben, Erfolge, Tagesgeschenk, Deutsch/Englisch, Geräusche und Musik getrennt abschaltbar
+- Kurzes Tutorial zum Mitmachen mit Opa Kalle (`js/ui/tutorial.js`), überspringbar, in den Einstellungen erneut abspielbar
 - Speichert automatisch im `localStorage` unter `garage-empire-save-v1`
 
 ## Noch nicht enthalten
