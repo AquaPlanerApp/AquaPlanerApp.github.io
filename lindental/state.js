@@ -52,6 +52,7 @@ function fresh(){S={lvl:1,xp:0,coins:60,tix:3,inv:{wheat:20,bread:5},plots:Array
  S.orders=[{who:1,it:[['wheat',20]],c:30,x:14},{who:0,it:[['bread',10]],c:56,x:20}];S.orders.push(newOrder());S.train=newTrain(1);say(0,'Schön, dass der Bahnhof wieder aufmacht! Wir packen alle mit an.')}
 // ergänzt fehlende Felder, auch bei Spielständen aus Version 1 und 2
 function extend(){const old=S.reg===undefined&&S.tut===undefined;S.reg??=[4,0,0,0,0,0,0,0];S.mat??={};S.locos??={emma:{lv:0}};S.loco??='emma';S.photos??=0;S.mg??={sort:1,link:1,find:1};S.vol??={m:S.snd?.6:0,s:S.snd?.8:0,a:S.snd?.6:0};S.hap??=1;S.rq??={};S.bag??=[];S.act??=0;S.exp??=null;S.ev??=null;S.offer??=null;S.seen??={};
+ if(old&&S.lvl===1&&!S.xp&&!S.built)return fresh(); // v2 nur kurz geöffnet, nichts gespielt: Einführung zeigen
  if(old){S.tut=99;S.news=1;const m=S.train?.mine||{};S.inv??={};for(const k in m)add(k,m[k]);S.train=newTrain(1)}
  if(!S.train?.need||S.train.r===undefined)S.train=newTrain(story()||1)}
 function load(d){try{S=d||JSON.parse(localStorage.getItem(KEY))}catch{}if(!S?.plots)fresh();else extend()}
