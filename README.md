@@ -8,6 +8,13 @@ Alle Spiele, gehostet über GitHub Pages unter https://aquaplanerapp.github.io/
 | `golem-master/` | Golem Master – Schmiede- und Kampfspiel (PWA, Play-Store-Vorbereitung in `golem-master/store/`) | Neu |
 | `choo-chomp/` | Choo Chomp – 3D-Zugspiel im Querformat (PWA, installierbar über Chrome) | Neu |
 
+## Website (Hauptordner)
+
+- `index.html`: Startseite mit allen Spielen (enthält den AdSense-Code)
+- `ratgeber/monsterfaenger.html`: ausführlicher Monsterfänger-Ratgeber
+- `ueber-uns.html`, `impressum.html`, `datenschutz.html`, gemeinsames `style.css`
+- `ads.txt`: AdSense-Freigabe, muss im Hauptordner bleiben
+
 ## Wichtig
 
 - `monsterfaenger/` darf **nicht** umbenannt oder verschoben werden: Die Play-Store-App (`io.github.aquaplanerapp.monsterfaenger`) lädt das Spiel von genau dieser Adresse.
