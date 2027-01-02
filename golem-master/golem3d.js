@@ -262,6 +262,20 @@ function buildGolem(cfg) {
       w.traverse(o => { if (o.isMesh && o.material.metalness > 0.5) { o.material = o.material.clone(); o.material.emissive = new THREE.Color(ec); o.material.emissiveIntensity = 0.25; } });
     }
   }
+  // Seltenheit sichtbar machen: Episch leuchtet, Glorreich glüht, Astral strahlt
+  const rq = it => !it ? 0 : it.rar >= 12 ? 3 : it.rar >= 8 ? 2 : it.rar >= 3 ? 1 : 0;
+  if (R.weapon && rq(eq.waffe)) { const q = rq(eq.waffe), c = eq.waffe.rc, w = R.weapon; const mid = w.userData.mid ? w.userData.mid.clone() : new THREE.Vector3(0, 1, 0);
+    const gw = glow(c, .9 + q * .45, .55 + q * .12); gw.position.copy(mid); w.add(gw); R.wGlow = gw;
+    if (q >= 2) w.traverse(o => { if (o.isMesh && o.material && o.material.metalness > .5) { o.material = o.material.clone(); o.material.emissive = new THREE.Color(c); o.material.emissiveIntensity = .35 * q; } });
+    if (q >= 3) { const wl = new THREE.PointLight(c, 3, 3, 2); wl.position.copy(mid); w.add(wl); } }
+  if (eq.ruestung && rq(eq.ruestung)) { const q = rq(eq.ruestung), c = eq.ruestung.rc;
+    const tr = mesh(new THREE.TorusGeometry(1.0, .03, 6, 24, 2.1), M.emis(c, .8 + q * .6), 0, 1.5, -.42, torso); tr.rotation.set(Math.PI / 2, 0, -Math.PI / 2 - 1.05 + Math.PI);
+    const rg = glow(c, 1.6 + q * .5, .2 + q * .1); rg.position.set(0, .95, .75); torso.add(rg); }
+  if (eq.helm && rq(eq.helm)) { const q = rq(eq.helm), c = eq.helm.rc; const gm = mesh(new THREE.OctahedronGeometry(.09 + q * .02), M.emis(c, 1.6 + q * .6), 0, .72, .46, head); const hg = glow(c, .5 + q * .25, .7); hg.position.set(0, .72, .52); head.add(hg); }
+  if (eq.schild && rq(eq.schild) && R.shield) { const q = rq(eq.schild), c = eq.schild.rc; const sg = glow(c, 1.3 + q * .4, .3 + q * .1); sg.position.set(0, 0, .2); R.shield.add(sg); }
+  if (eq.beine && rq(eq.beine)) { const q = rq(eq.beine), c = eq.beine.rc; for (const leg of legs) mesh(new THREE.TorusGeometry(.37, .025, 6, 16), M.emis(c, 1 + q * .5), 0, -.2, 0, leg).rotation.x = Math.PI / 2; }
+  { const its = ['waffe', 'ruestung', 'helm', 'schild', 'beine', 'amulett'].map(k => eq[k]).filter(Boolean), tot = its.reduce((a, it) => a + rq(it), 0);
+    if (tot >= 6) { const best = its.reduce((a, b) => (b.rar > a.rar ? b : a)); const au = new THREE.Mesh(new THREE.RingGeometry(1.5, 1.95, 48), new THREE.MeshBasicMaterial({ color: best.rc, transparent: true, opacity: .45, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })); au.rotation.x = -Math.PI / 2; au.position.y = .05; au.name = 'rarAura'; root.add(au); } }
   // Level-Effekte
   if (cfg.lv >= 5) { const r = new THREE.Mesh(new THREE.RingGeometry(1.25, 1.55, 40), new THREE.MeshBasicMaterial({ color: k.core, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.position.y = 0.02; root.add(r); R.ring = r; }
   const ev = cfg.evo || 0, spm = M.emis(k.crack || k.core, 1.4);
@@ -564,6 +578,7 @@ export function mount(el, cfg, opts = {}) {
     { const r2 = G.root.getObjectByName('runenOrb2'); if (r2) r2.rotation.y = -t * 1.3; G.root.traverse(o => { if (o.name === 'flame') o.scale.set(1, .85 + Math.sin(t * 14 + o.position.x) * .18, 1); }); }
     { const ob = G.root.getObjectByName('evoOrb'); if (ob) ob.children.forEach((m, i) => { const a = t * .9 + i * TAU / 5; m.position.set(Math.cos(a) * 1.9, 3.4 + Math.sin(t * 1.7 + i) * .25, Math.sin(a) * 1.9); m.rotation.set(t, t * 2, 0); }); }
     if (R.runes) R.runes.children.forEach((m, i) => { const a = t * 1.2 + i * TAU / 3; m.position.set(Math.cos(a) * 1.5, 1.8 + Math.sin(t * 2 + i) * 0.4, Math.sin(a) * 1.5); m.rotation.y = t * 3; });
+    { const ra = G.root.getObjectByName('rarAura'); if (ra) { ra.rotation.z = t * .4; ra.material.opacity = .3 + Math.sin(t * 2) * .15; } if (R.wGlow) R.wGlow.material.opacity = .5 + Math.sin(t * 3.3) * .2; }
     if (R.weapon) { const f = R.weapon.getObjectByName('flail'); if (f) f.position.x = 0.25 + Math.sin(t * 3) * 0.08; }
     // Element-Partikel um die Waffe
     if (R.elem) {
@@ -879,4 +894,85 @@ export function mountMine(el, cfg) {
     update, destroy, get alive() { return alive; },
     pop(color) { if (!mlist.length || flying.length > 12) return; const m = mlist[Math.floor(Math.random() * mlist.length)]; if (Math.random() < .12 && clock_t - m.userData.ch > 4) m.userData.ch = clock_t; const ch = new THREE.Mesh(new THREE.OctahedronGeometry(.12), M.emis(color, .5)); ch.castShadow = true; ch.position.set(m.position.x, 1, -1.3); scene.add(ch); flying.push({ m: ch, a: ch.position.clone(), t: 0 }); }
   };
+}
+
+/* ---------- Evolutions-Sequenz: Energiesog → Lichtsäule → Blitz → neue Gestalt → Schockwelle ---------- */
+export function evoCinematic(el, before, after, opt = {}) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const bloom = makeBloom(renderer, { strength: .9, threshold: .85, vignette: .55 });
+  const cv = renderer.domElement; cv.className = 'evc'; el.appendChild(cv);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#07040a'); scene.environment = envMap(renderer);
+  const core = before.skin.core;
+  const cam = new THREE.PerspectiveCamera(36, 1, .1, 80);
+  const hemi = new THREE.HemisphereLight('#ffe6cc', '#140a06', .5); scene.add(hemi);
+  const key = new THREE.DirectionalLight('#fff2e0', 1.6); key.position.set(3, 6, 5); scene.add(key);
+  const rim = new THREE.PointLight(core, 40, 14, 2); rim.position.set(-2.5, 3.5, -3); scene.add(rim);
+  const top = new THREE.PointLight('#ffffff', 0, 12, 1.6); top.position.set(0, 7, 1); scene.add(top);
+  // Boden: dunkle Steinscheibe mit Runenkreis
+  const flo = mesh(new THREE.CylinderGeometry(4.2, 4.6, .4, 12), M.stone('#1e1612'), 0, -.2, 0, scene);
+  const rMat = M.emis(core, .6), runes = new THREE.Group(); scene.add(runes);
+  for (const r of [2.2, 2.9, 3.6]) { const m = new THREE.Mesh(new THREE.RingGeometry(r, r + .05, 64), rMat); m.rotation.x = -Math.PI / 2; m.position.y = .02; runes.add(m); }
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, g = new THREE.Mesh(new THREE.BoxGeometry(.22, .02, .3), rMat); g.position.set(Math.cos(a) * 3.25, .03, Math.sin(a) * 3.25); g.rotation.y = -a; runes.add(g); }
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + TAU / 16; const p = mesh(rockGeo(.45, 1.2 + (i % 3) * .5, .45, .25, 2, i * 3), M.stone('#2a201a'), Math.cos(a) * 4.1, .5, Math.sin(a) * 4.1, scene); const c = mesh(new THREE.OctahedronGeometry(.16), M.emis(core, 1.2), Math.cos(a) * 4.1, 1.5 + (i % 3) * .5, Math.sin(a) * 4.1, scene); c.scale.y = 1.8; c.name = 'pc'; }
+  // Golem
+  const pivot = new THREE.Group(); scene.add(pivot);
+  let G = buildGolem(before); pivot.add(G.root);
+  // Lichtsäule
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.6, 14, 24, 1, true), new THREE.MeshBasicMaterial({ color: core, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); beam.position.y = 7; scene.add(beam);
+  const beam2 = new THREE.Mesh(new THREE.CylinderGeometry(.45, .6, 14, 16, 1, true), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); beam2.position.y = 7; scene.add(beam2);
+  // Energie-Teilchen, die in den Kern gesogen werden
+  const N = 260, pg = new THREE.BufferGeometry(), pp = new Float32Array(N * 3), pd = [];
+  for (let i = 0; i < N; i++) pd.push({ a: Math.random() * TAU, r: 3 + Math.random() * 4, y: Math.random() * 5, s: .6 + Math.random() * .8, o: Math.random() });
+  pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+  const pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: core, size: .13, map: (GLOW = GLOW || glowTex()), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); pts.frustumCulled = false; scene.add(pts);
+  const coreG = glow(core, 2, 0); scene.add(coreG);
+  const rings = [];
+  function shock(c, r, d) { const m = new THREE.Mesh(new THREE.RingGeometry(.6, .9, 48), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.y = .08; scene.add(m); rings.push({ m, t: 0, r, d }); }
+  function size() { const w = el.clientWidth || 360, h = el.clientHeight || 640; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  size(); const ro = new ResizeObserver(size); ro.observe(el);
+  let alive = true, swapped = false, last = performance.now(); const t0 = last, D = opt.dur || 6.2;
+  const shakeAt = t => t < 1 ? 0 : t < 2.75 ? (t - 1) / 1.75 : Math.max(0, 1 - (t - 2.75) * 1.8) * 1.4;
+  function frame(now) {
+    if (!alive) return; requestAnimationFrame(frame);
+    const dt = Math.min(.05, (now - last) / 1000); last = now; const t = (now - t0) / 1000;
+    const R = G.R, charge = Math.min(1, t / 2.7), post = t > 2.75;
+    // Kamera: Anflug, dann Umkreisen
+    const af = Math.max(1, .8 / (cam.aspect || 1)), orb = post ? (t - 2.75) * .55 : -.35 + t * .08, dist = (post ? 10.5 - Math.min(1.2, (t - 2.75) * .7) : 13 - charge * 3) * af, sh = shakeAt(t) * .12;
+    cam.position.set(Math.sin(orb) * dist + (Math.random() - .5) * sh, 2.6 + (post ? .4 : charge * .6) + (Math.random() - .5) * sh, Math.cos(orb) * dist); cam.lookAt(0, 2.3, 0);
+    // Aufladung
+    pts.material.opacity = post ? Math.max(0, .9 - (t - 2.75) * 2) : Math.min(.95, t * .9);
+    for (let i = 0; i < N; i++) { const d = pd[i], k = post ? 1 : ((t * d.s * .55 + d.o) % 1); const r = d.r * (1 - k) * (post ? 0 : 1), a = d.a + k * 5 + t; pp[i * 3] = Math.cos(a) * r; pp[i * 3 + 1] = 2.1 + (d.y - 2.1) * (1 - k); pp[i * 3 + 2] = Math.sin(a) * r; }
+    pg.attributes.position.needsUpdate = true;
+    if (!post) { pivot.position.x = (Math.random() - .5) * charge * .08; pivot.position.y = Math.sin(Math.min(1, t / 2.7) * Math.PI * .5) * .6; }
+    coreG.position.set(0, 2.25 + pivot.position.y, .6); coreG.material.opacity = post ? Math.max(0, 1 - (t - 2.75)) * .9 : charge; coreG.scale.setScalar(1.5 + charge * 4 + (post ? (t - 2.75) * 8 : 0));
+    if (R.core) R.core.material.emissiveIntensity = 2.5 + charge * 8;
+    beam.material.opacity = t < 1.3 ? 0 : post ? Math.max(0, .55 - (t - 2.75) * .5) : (t - 1.3) / 1.45 * .55; beam2.material.opacity = beam.material.opacity * 1.2; beam.rotation.y += dt * 2;
+    top.intensity = beam.material.opacity * 60;
+    rMat.emissiveIntensity = .6 + charge * 3 + (post ? 2 : 0); runes.rotation.y += dt * (.3 + charge * 3);
+    scene.traverse(o => { if (o.name === 'pc') o.rotation.y += dt * (1 + charge * 6); });
+    // Verwandlung
+    if (!swapped && t >= 2.75) {
+      swapped = true; pivot.remove(G.root); G.root.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      G = buildGolem(after); pivot.add(G.root); pivot.position.set(0, 0, 0);
+      shock('#ffffff', 9, .7); shock(after.skin.core, 12, 1.1); setTimeout(() => alive && shock(after.skin.core, 7, .9), 180);
+      fxBurst(scene, 0, 2.2, 0, after.skin.core, 90, 7, 1.1, .16); fxBurst(scene, 0, .3, 0, '#ffffff', 50, 5, .8, .12);
+      opt.onSwap && opt.onSwap();
+    }
+    if (post) {
+      // Brüllen der neuen Gestalt
+      const p = t - 2.75, k = Math.sin(Math.min(1, p / 1.3) * Math.PI), [L, Ar] = G.R.arms;
+      L.sh.rotation.set(-.3 - k * .6, 0, .12 + k * 1.9); Ar.sh.rotation.set(-.3 - k * .6, 0, -.12 - k * 1.9); G.R.head.rotation.x = -k * .45;
+      G.R.torso.position.y = 1.32 + Math.sin(t * 2.1) * .03; if (G.R.core) G.R.core.material.emissiveIntensity = 2.6 + k * 5;
+      const ob = G.root.getObjectByName('evoOrb'); if (ob) ob.children.forEach((m, i) => { const a = t * .9 + i * TAU / 5; m.position.set(Math.cos(a) * 1.9, 3.4 + Math.sin(t * 1.7 + i) * .25, Math.sin(a) * 1.9); });
+      const r2 = G.root.getObjectByName('runenOrb2'); if (r2) r2.rotation.y = -t * 1.3; const ro_ = G.root.getObjectByName('runenOrb'); if (ro_) ro_.rotation.y = t * .8;
+    }
+    for (let i = rings.length - 1; i >= 0; i--) { const r = rings[i]; r.t += dt; const k = r.t / r.d; r.m.scale.setScalar(1 + k * r.r); r.m.material.opacity = .9 * (1 - k); if (k >= 1) { scene.remove(r.m); rings.splice(i, 1); } }
+    fxTick(dt);
+    bloom.render(scene, cam);
+    if (t > D && opt.onEnd && !frame.done) { frame.done = 1; opt.onEnd(); }
+  }
+  requestAnimationFrame(frame);
+  function destroy() { if (!alive) return; alive = false; ro.disconnect(); renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { } scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cv.remove(); }
+  return { destroy };
 }
