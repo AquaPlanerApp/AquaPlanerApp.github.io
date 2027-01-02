@@ -1,0 +1,7 @@
+// Bahnhof Lindental Service Worker: zuerst Netz, offline aus dem Speicher
+const C="lindental-v1";
+const CORE=["./","index.html","style.css","assets.js","state.js","world.js","ui.js","world.webp","atlas.webp","ui.webp","hero.webp","board2.webp","board3.webp","board4.webp","board5.webp","manifest.json","icon-192.png","icon-512.png","fonts/titan-one-latin-400-normal.woff2","fonts/titan-one-latin-ext-400-normal.woff2","fonts/nunito-latin-800-normal.woff2","fonts/nunito-latin-ext-800-normal.woff2","fonts/nunito-latin-900-normal.woff2","fonts/nunito-latin-ext-900-normal.woff2","datenschutz.html","impressum.html"];
+self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:"no-cache"})))).then(()=>self.skipWaiting()))});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("lindental-")&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||new URL(e.request.url).origin!==location.origin||/version\.json/.test(e.request.url))return;
+e.respondWith(fetch(new Request(e.request.url,{cache:"no-cache",credentials:"same-origin"})).then(r=>{if(r.ok){const cp=r.clone();e.waitUntil(caches.open(C).then(c=>c.put(e.request,cp)))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||(e.request.mode==="navigate"?caches.match("index.html"):Response.error()))))});

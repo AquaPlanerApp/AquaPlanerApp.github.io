@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Bahnhof Lindental</title>
+<meta name="claude:search" content="Bahnhof Lindental is a German-language isometric village and farming game for phones and tablets, played in landscape, in the genre of Township and Hay Day. Players pan and zoom a rendered 3D miniature landscape, swipe fields to sow and harvest, run four workshops, serve market customers, load a shared steam train with computer-controlled neighbours, rebuild the station and play a railway-switch mini-game. Warm toy-diorama look with wooden panels and blue enamel signs.">
+<meta name="theme-color" content="#3f7f2c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<canvas id="cv" aria-label="Dein Dorf von oben. Ziehen zum Bewegen, zwei Finger zum Zoomen, tippen zum Öffnen."></canvas>
+<div id="bubs"></div>
+<div id="hud">
+ <button id="lvb" data-a="tasks" aria-label="Stufe und Aufgaben"><span id="star"></span><b id="lv">1</b><span class="xp"><i id="xpb"></i><em id="xpt"></em></span></button>
+ <div class="res"><div class="pill" id="pc"><span id="ci"></span><b id="co">0</b></div><div class="pill" id="pt"><span id="tii"></span><b id="ti">0</b></div></div>
+ <button id="gear" data-a="menu" aria-label="Einstellungen"></button>
+</div>
+<div id="tip" hidden><span id="tipf"></span><p></p></div>
+<div id="dock"><div id="seeds" hidden></div><nav id="nav"></nav></div>
+<div id="veil" data-a="close"></div>
+<section id="pan" role="dialog" aria-modal="true" aria-labelledby="pt_"><h2 id="pt_" class="sign"></h2><button class="x" data-a="close" aria-label="Schließen"></button><div class="wood"><div class="paper" id="body"></div></div></section>
+<section id="sw" hidden></section>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg" tabindex="-1"><div id="dlgb"></div></dialog>
+<div id="fx" aria-hidden="true"></div>
+<div id="turn" hidden><div class="sign big">Bitte quer halten</div><span id="turni"></span><p>Im Querformat siehst du viel mehr von deinem Dorf.</p><button class="b q" data-a="upright">Trotzdem hochkant spielen</button></div>
+<div id="load"><div class="sign big">Bahnhof Lindental</div><div class="lb"><i id="lbar"></i></div><p id="ltx">Das Dorf wird aufgebaut</p></div>
+<script src="assets.js"></script><script src="state.js"></script><script src="world.js"></script><script src="ui.js"></script>
+<script>if("serviceWorker"in navigator&&location.hostname.endsWith("github.io"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body></html>
