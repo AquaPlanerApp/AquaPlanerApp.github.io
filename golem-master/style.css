@@ -1336,3 +1336,26 @@ body.inarena .modal{z-index:1001}
 #evoCine.done .evTap{opacity:1;animation:evoP 1.2s ease-in-out infinite}@keyframes evoP{50%{opacity:.45}}
 #evoCine .evSkip{z-index:2;position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));min-height:34px;padding:4px 12px;font-size:13px;background:#0008;border:1px solid #fff3;color:#ddd;border-radius:12px}
 #evoCine.done .evSkip{display:none}
+/* ===== Bereichs-Identität: eigenes Material je Tab (Texturen aus theme.js) ===== */
+:root{--rv:radial-gradient(circle at 9px 9px,var(--rvc,#c8a06a) 0 2.2px,#00000080 2.7px,transparent 3.3px),radial-gradient(circle at calc(100% - 9px) 9px,var(--rvc,#c8a06a) 0 2.2px,#00000080 2.7px,transparent 3.3px),radial-gradient(circle at 9px calc(100% - 9px),var(--rvc,#c8a06a) 0 2.2px,#00000080 2.7px,transparent 3.3px),radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),var(--rvc,#c8a06a) 0 2.2px,#00000080 2.7px,transparent 3.3px)}
+body[data-tab]{background-attachment:fixed;background-size:auto,auto,auto}
+:where(body[data-tab]) .card::after{background:linear-gradient(90deg,transparent,var(--acc,#ffc27a)66,transparent)}
+/* Mine: Felsgestein im Holzrahmen */
+body[data-tab=mine]{--acc:#ffb35a;--rvc:#d8b07a;background:radial-gradient(120% 60% at 50% 0%,#3a241488,transparent 60%),linear-gradient(#0b0806a0,#0b0806e4),var(--tx-rockbg) #0b0806}
+:where(body[data-tab=mine]) .card{background:var(--rv),linear-gradient(#2e2219c4,#1d1510e0),var(--tx-rock);border-color:#8a6440;box-shadow:0 6px 0 #120d0a,0 10px 24px #0008,inset 0 0 0 3px #3e2a18,inset 0 0 0 4px #00000066,inset 0 1px 0 #ffffff22}
+/* Schmiede: gehämmertes Eisen vor Ziegelwand, Glut von unten */
+body[data-tab=forge]{--acc:#ff6a2a;--rvc:#b8bcc4;background:radial-gradient(90% 45% at 50% 105%,#ff5a1a55,transparent 70%),linear-gradient(#0e080690,#0e0806e0),var(--tx-brick) #0e0806}
+:where(body[data-tab=forge]) .card{background:var(--rv),linear-gradient(#2a2a30b0,#18181cd8),var(--tx-iron);border-color:#6e6e7a;box-shadow:0 6px 0 #0a0a0c,0 10px 24px #000a,inset 0 1px 0 #ffffff26,inset 0 -18px 26px -18px #ff6a2a66,inset 0 0 0 1px #00000080}
+:where(body[data-tab=forge]) .card h3{text-shadow:0 2px 0 #000,0 0 14px #ff6a2a55}
+/* Golem: Runen-Schiefer mit kühlem Leuchten */
+body[data-tab=golem]{--acc:#7ae0ff;--rvc:#9ac8e8;background:radial-gradient(100% 55% at 50% 10%,#1a3a5a66,transparent 65%),linear-gradient(#07090e9c,#07090ee4),var(--tx-rune) #07090e}
+:where(body[data-tab=golem]) .card{background:var(--rv),linear-gradient(#1c2230b8,#121620dc),var(--tx-rune);border-color:#4e6488;box-shadow:0 6px 0 #06080c,0 10px 24px #000a,inset 0 1px 0 #bfe8ff22,inset 0 18px 30px -20px #7ae0ff30,inset 0 0 0 1px #00000080}
+/* Dungeon: Quadersteine, Blutrot */
+body[data-tab=fight]{--acc:#ff4a3a;--rvc:#a0a0a8;background:radial-gradient(110% 50% at 50% 0%,#4a0e0a66,transparent 60%),linear-gradient(#0805059c,#080505e4),var(--tx-ashlar) #080505}
+:where(body[data-tab=fight]) .card{background:var(--rv),linear-gradient(#261c1cbc,#160f0fdc),var(--tx-ashlar);border-color:#6a3430;box-shadow:0 6px 0 #0a0505,0 10px 24px #000b,inset 0 1px 0 #ffffff1a,inset 0 -16px 24px -18px #ff3a2a44,inset 0 0 0 1px #00000088}
+/* Shop: Marktstand aus Holz mit Goldkante */
+body[data-tab=shop]{--acc:#ffd23a;--rvc:#ffd86a;background:radial-gradient(100% 50% at 50% 0%,#5a3a1466,transparent 60%),linear-gradient(#0c080598,#0c0805e0),var(--tx-plank) #0c0805}
+:where(body[data-tab=shop]) .card{background:var(--rv),linear-gradient(#3a2614b0,#22160cd8),var(--tx-plank);border-color:#c0902e;box-shadow:0 6px 0 #140c06,0 10px 24px #0009,inset 0 0 0 2px #5a3a18,inset 0 0 0 3px #ffd23a22,inset 0 1px 0 #fff3c030}
+/* aktiver Tab-Knopf in Bereichsfarbe */
+body[data-tab] #nav button.on{box-shadow:0 0 0 2px var(--acc),0 0 18px color-mix(in srgb,var(--acc) 55%,transparent),0 4px 0 #0008}
+body.pro .hlp{display:none!important}
