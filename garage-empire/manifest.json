@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Garage Empire",
+  "short_name": "Garage Empire",
+  "description": "Baue deine Autowerkstatt Etage für Etage aus, stelle Mechaniker ein und sammle 20 einzigartige 3D-Autos.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#f2791e",
+  "theme_color": "#22304a",
+  "categories": ["games"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
