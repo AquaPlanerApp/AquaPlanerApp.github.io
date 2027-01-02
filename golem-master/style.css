@@ -1313,3 +1313,12 @@ button.mini{min-height:36px}
 .arintro{display:grid;gap:6px;margin:8px 0 10px}.arintro div{background:#0005;border-radius:10px;padding:7px 10px;font-size:14px}
 body.inarena #nav,body.inarena header{visibility:hidden}
 body.inarena .modal{z-index:1001}
+/* Arena: Runen-Buffs, Treffer-Blitz */
+.arBuf{position:absolute;right:10px;top:calc(92px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:5px;align-items:flex-end;pointer-events:none}
+.arBuf span{position:relative;display:flex;align-items:center;gap:5px;background:#000b;border:1.5px solid var(--c);border-radius:12px;padding:3px 9px 5px 4px;box-shadow:0 0 12px color-mix(in srgb,var(--c) 45%,transparent);overflow:hidden;animation:bufIn .35s cubic-bezier(.3,1.6,.5,1)}
+.arBuf .ic{width:22px;height:22px}.arBuf em{font-style:normal;font:13px var(--disp);color:#fff;letter-spacing:.3px}
+.arBuf b{position:absolute;left:0;bottom:0;height:3px;background:var(--c);transition:width .1s linear}
+@keyframes bufIn{from{transform:translateX(40px) scale(.6);opacity:0}}
+.arFx{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,var(--c,#f00) 130%)}
+.arFx.on{animation:arFx .45s ease-out}@keyframes arFx{0%{opacity:.9}100%{opacity:0}}
+.arSk span .ic{width:18px;height:18px}
